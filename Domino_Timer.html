@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domino Timer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: a full-window stage. Countdown up top, the domino row on a wooden
+     table across the middle, teacher controls in a bar along the bottom. */
+  :root {
+    color-scheme: dark;
+    --wall-top: #24377a;
+    --wall-bottom: #131b40;
+    --ink: #fff5dc;
+    --ink-soft: rgba(255, 245, 220, .72);
+    --accent: #ff5d4d;
+    --panel: rgba(12, 17, 44, .86);
+    --panel-line: rgba(255, 245, 220, .18);
+    --display: "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --body: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--wall-bottom);
+    color: var(--ink);
+    font-family: var(--body);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body.quiet { cursor: none; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #track {
+    position: absolute; left: 0; right: 0; top: 0; height: 12px;
+    background: #333; overflow: hidden;
+  }
+  #spent { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(8, 11, 30, .86); }
+
+  #readout {
+    position: absolute; left: 0; right: 0; top: 4.5vh;
+    display: flex; flex-direction: column; align-items: center; gap: .4vh;
+    pointer-events: none;
+    text-shadow: 0 .06em 0 rgba(0, 0, 0, .35);
+  }
+  #digits {
+    font-family: var(--display); font-weight: 700; line-height: 1;
+    font-size: min(21vh, 24vw);
+    display: flex;
+  }
+  #digits.long { font-size: min(18vh, 16vw); }
+  #digits span { display: inline-block; text-align: center; width: .64em; }
+  #digits span.sep { width: .3em; }
+  #caption {
+    font-family: var(--display); font-weight: 600;
+    font-size: min(4.6vh, 6vw); min-height: 1.2em; color: var(--ink-soft);
+  }
+  body.last10 #digits, body.done #digits { color: var(--accent); }
+  body.done #caption { color: var(--ink); }
+  #digits.pulse { animation: pulse .5s ease-out; }
+  body.done #digits { animation: blink 1s steps(2, jump-none) infinite; }
+  @keyframes pulse { from { transform: scale(1.09); } to { transform: scale(1); } }
+  @keyframes blink { from { opacity: 1; } to { opacity: .35; } }
+
+  #panel {
+    position: absolute; left: 50%; bottom: max(16px, 2.2vh);
+    transform: translateX(-50%);
+    width: max-content; max-width: calc(100% - 32px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 10px 18px; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 18px;
+    backdrop-filter: blur(6px);
+    transition: opacity .35s, transform .35s;
+  }
+  body.quiet #panel { opacity: 0; transform: translateX(-50%) translateY(12px); pointer-events: none; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .group-label { font-size: 14px; color: var(--ink-soft); margin-right: 2px; }
+  button, input[type="number"] {
+    font: 600 16px var(--body); color: var(--ink);
+    background: rgba(255, 245, 220, .1); border: 1px solid var(--panel-line);
+    border-radius: 10px; height: 40px;
+  }
+  button { padding: 0 13px; cursor: pointer; }
+  button:hover:not(:disabled) { background: rgba(255, 245, 220, .2); }
+  button:disabled, input:disabled { opacity: .4; cursor: default; }
+  button[aria-pressed="true"] { background: var(--ink); color: #1a2350; border-color: var(--ink); }
+  button.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    font-size: 18px; padding: 0 24px; min-width: 112px;
+  }
+  button.primary:hover:not(:disabled) { background: #ff7466; }
+  input[type="number"] { width: 64px; padding: 0 8px; text-align: center; user-select: text; -webkit-user-select: text; }
+  label { font-size: 15px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+  :focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    #digits.pulse, body.done #digits { animation: none; }
+    #panel { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="track" aria-hidden="true"><div id="spent"></div></div>
+
+<div id="readout">
+  <div id="digits" role="timer" aria-label="Time remaining"></div>
+  <div id="caption"></div>
+</div>
+
+<div id="panel" role="group" aria-label="Timer controls">
+  <div class="group" id="presets"><span class="group-label">Minutes</span></div>
+  <div class="group">
+    <label for="min">Custom</label>
+    <input id="min" type="number" min="0" max="180" step="1" inputmode="numeric" aria-label="Minutes">
+    <span class="group-label">min</span>
+    <input id="sec" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Seconds">
+    <span class="group-label">sec</span>
+  </div>
+  <div class="group">
+    <button id="go" class="primary" type="button">Start</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+  <div class="group">
+    <label for="optClack"><input type="checkbox" id="optClack"> Clack sounds</label>
+    <label for="optChime"><input type="checkbox" id="optChime" checked> End chime</label>
+    <button id="fs" type="button">Full screen</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cv = $('stage'), ctx = cv.getContext('2d');
+  const digitsEl = $('digits'), captionEl = $('caption'), spentEl = $('spent');
+  const goBtn = $('go'), resetBtn = $('reset'), fsBtn = $('fs');
+  const minIn = $('min'), secIn = $('sec'), optClack = $('optClack'), optChime = $('optChime');
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- settings ---------- */
+  const PRESETS = [1, 2, 3, 5, 10, 15, 20, 30, 45];
+  const MIN_SEC = 5, MAX_SEC = 180 * 60;
+  const STORE = 'dominoTimer.v1';
+  let duration = 300;            // seconds; one domino per second
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s) {
+      if (s.duration >= MIN_SEC && s.duration <= MAX_SEC) duration = Math.round(s.duration);
+      optClack.checked = !!s.clack;
+      optChime.checked = s.chime !== false;
+    }
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ duration, clack: optClack.checked, chime: optChime.checked })); } catch (e) {}
+  }
+
+  /* ---------- timer state ---------- */
+  let state = 'idle';            // idle | running | paused | done
+  let elapsed = 0, startRef = 0; // seconds, ms
+  let lastFront = -1, lastShown = '', lastSecond = -1;
+  let confetti = [], wakeLock = null;
+
+  function currentT() {
+    if (state === 'running') return Math.min(duration, (Date.now() - startRef) / 1000);
+    return elapsed;
+  }
+
+  /* ---------- domino geometry (all ratios of domino height) ---------- */
+  const SR = 0.42, TR = 0.13;                    // spacing, thickness
+  const TH_HIT = Math.asin(SR - TR);             // angle at which a domino touches the next
+  // Angle of a domino that is resting against the next one (which is at angle `next`).
+  function leanOn(next) {
+    const cornerOnFace = next + Math.asin(Math.max(-1, Math.min(1, SR * Math.cos(next) - TR)));
+    const faceOnCorner = Math.atan2(SR - TR * Math.cos(next), TR * Math.sin(next));
+    return Math.min(cornerOnFace, faceOnCorner);
+  }
+  function frontAngle(t) {
+    const n = duration;
+    const k = Math.max(0, Math.min(n - 1, Math.floor(t)));
+    const u = Math.max(0, Math.min(1, t - k));
+    const th = k === n - 1
+      ? (Math.PI / 2) * (0.06 * u + 0.94 * u * u)       // last one falls flat
+      : TH_HIT * (0.35 * u + 0.65 * u * u);
+    return { k, th };
+  }
+
+  function hash(i, salt) {
+    let x = Math.imul(i + 1, 2654435761) ^ Math.imul(salt + 7, 1597334677);
+    x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13;
+    return x >>> 0;
+  }
+  function hueOf(i) { return 215 - 215 * (duration > 1 ? i / (duration - 1) : 1); } // blue -> red
+  const PIPS = (() => {
+    const TL = [.26, .22], TRt = [.74, .22], ML = [.26, .5], MR = [.74, .5], BL = [.26, .78], BRt = [.74, .78], C = [.5, .5];
+    return [[], [C], [TL, BRt], [TL, C, BRt], [TL, TRt, BL, BRt], [TL, TRt, C, BL, BRt], [TL, TRt, ML, MR, BL, BRt]];
+  })();
+
+  /* ---------- canvas sizing ---------- */
+  let W = 0, HH = 0, dpr = 1, DH = 100, S = 42, T = 13, DX = 30, DY = 19, GY = 300;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; HH = cv.clientHeight;
+    cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(HH * dpr));
+    DH = Math.max(36, Math.min(HH * 0.23, W * 0.17));
+    S = DH * SR; T = DH * TR; DX = DH * 0.30; DY = DH * 0.19;
+    GY = Math.round(HH * 0.73);
+  }
+  window.addEventListener('resize', resize);
+
+  /* ---------- drawing ---------- */
+  function poly(pts, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function drawDomino(i, th, px) {
+    const c = Math.cos(th), s = Math.sin(th);
+    const pt = (x, y) => [px + x * c + y * s, GY - (-x * s + y * c)];
+    const BR = pt(0, 0), BL = pt(-T, 0), TL = pt(-T, DH), TRc = pt(0, DH);
+    const off = p => [p[0] - DX, p[1] - DY];
+    const hue = hueOf(i), sat = 80;
+    const light = 55 + (i % 2 ? 3 : 0);
+    const line = 'rgba(10,14,40,.55)';
+    ctx.lineWidth = Math.max(1, DH * 0.012); ctx.lineJoin = 'round';
+
+    // which thin faces can be seen from the upper left
+    if (s * DX - c * DY > 0) poly([BR, BL, off(BL), off(BR)], `hsl(${hue} ${sat}% ${light - 26}%)`, line);
+    if (-s * DX + c * DY > 0) poly([TL, TRc, off(TRc), off(TL)], `hsl(${hue} ${sat}% ${light + 14}%)`, line);
+    // the big face with the pips
+    poly([BL, TL, off(TL), off(BL)], `hsl(${hue} ${sat}% ${light + 9 * s}%)`, line);
+    ctx.save();
+    ctx.transform(-DX, -DY, TL[0] - BL[0], TL[1] - BL[1], BL[0], BL[1]);
+    ctx.fillStyle = 'rgba(14,18,48,.82)';
+    ctx.fillRect(0.14, 0.494, 0.72, 0.012);
+    const a = PIPS[hash(i, 1) % 7], b = PIPS[hash(i, 2) % 7];
+    ctx.beginPath();
+    for (const p of a) { ctx.moveTo(p[0] + 0.1, 0.045 + p[1] * 0.42); ctx.ellipse(p[0], 0.045 + p[1] * 0.42, 0.1, 0.046, 0, 0, 6.2832); }
+    for (const p of b) { ctx.moveTo(p[0] + 0.1, 0.535 + p[1] * 0.42); ctx.ellipse(p[0], 0.535 + p[1] * 0.42, 0.1, 0.046, 0, 0, 6.2832); }
+    ctx.fill();
+    ctx.restore();
+    // the near edge
+    poly([BR, BL, TL, TRc], `hsl(${hue} ${sat - 8}% ${light - 17}%)`, line);
+  }
+
+  function drawSign(x, text) {
+    const bx = x - DX * 1.7, by = GY - DY * 1.7;
+    const fs = Math.max(12, DH * 0.2);
+    ctx.font = `600 ${fs}px Fredoka, "Trebuchet MS", sans-serif`;
+    const tw = ctx.measureText(text).width, bw = tw + fs * 1.1, bh = fs * 1.7;
+    const top = by - DH * 1.42;
+    ctx.fillStyle = '#6d4520';
+    ctx.fillRect(bx - DH * 0.025, top + bh * 0.5, DH * 0.05, by - top - bh * 0.5);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx - bw / 2, top, bw, bh, fs * 0.35); else ctx.rect(bx - bw / 2, top, bw, bh);
+    ctx.fillStyle = '#fff5dc'; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, DH * 0.018); ctx.strokeStyle = '#6d4520'; ctx.stroke();
+    ctx.fillStyle = '#1a2350'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx, top + bh / 2 + fs * 0.04);
+  }
+
+  function drawFlag(x) {
+    const bx = x - DX * 0.5, by = GY - DY * 0.5, top = by - DH * 1.75;
+    ctx.fillStyle = '#e9e2cf';
+    ctx.fillRect(bx - DH * 0.022, top, DH * 0.044, by - top);
+    const q = DH * 0.14;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      ctx.fillStyle = (r + c) % 2 ? '#fff5dc' : '#161b3a';
+      ctx.fillRect(bx + DH * 0.022 + c * q, top + r * q, q, q);
+    }
+  }
+
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = duration;
+    const lead = Math.min(t, n);
+    const camX = Math.max(0, lead * S - W * 0.28);
+    const X0 = W * 0.12 - camX;                 // screen x of the row's start
+
+    // wall
+    const wall = ctx.createLinearGradient(0, 0, 0, HH);
+    wall.addColorStop(0, '#24377a'); wall.addColorStop(0.75, '#131b40'); wall.addColorStop(1, '#0c1130');
+    ctx.fillStyle = wall; ctx.fillRect(0, 0, W, HH);
+    // slow-moving dots on the wall so the scroll reads from across the room
+    const gap = DH * 0.9, shift = ((-camX * 0.35) % gap + gap) % gap;
+    ctx.fillStyle = 'rgba(255,245,220,.05)';
+    for (let r = 0; r < 4; r++) {
+      const y = GY - DH * 0.75 - r * gap * 0.8;
+      for (let x = shift - gap + (r % 2 ? gap / 2 : 0); x < W + gap; x += gap) {
+        ctx.beginPath(); ctx.arc(x, y, DH * 0.045, 0, 6.2832); ctx.fill();
+      }
+    }
+
+    // table
+    const yb = GY - DY - DH * 0.24, yf = GY + DH * 0.2;
+    const wood = ctx.createLinearGradient(0, yb, 0, yf);
+    wood.addColorStop(0, '#c98f48'); wood.addColorStop(1, '#e6b46c');
+    ctx.fillStyle = wood; ctx.fillRect(0, yb, W, yf - yb);
+    const plank = S * 4, slant = (yf - yb) * DX / DY;
+    ctx.strokeStyle = 'rgba(90,52,16,.28)'; ctx.lineWidth = Math.max(1, DH * 0.012);
+    ctx.beginPath();
+    for (let x = ((X0 % plank) + plank) % plank - plank; x < W + slant + plank; x += plank) {
+      ctx.moveTo(x, yf); ctx.lineTo(x - slant, yb);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#9a5f27'; ctx.fillRect(0, yf, W, DH * 0.1);
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, yf + DH * 0.1, W, DH * 0.05);
+
+    // soft shadow under the row
+    const xs = Math.max(-DH, X0), xe = Math.min(W + DH, X0 + (n - 1) * S + T);
+    if (xe > xs) poly([[xs, GY + 2], [xe, GY + 2], [xe - DX, GY - DY], [xs - DX, GY - DY]], 'rgba(60,30,5,.16)');
+
+    // minute signs and the finish flag
+    const first = Math.max(0, Math.floor((-X0 - DH * 1.4) / S));
+    const last = Math.min(n - 1, Math.ceil((W - X0 + DX) / S));
+    for (let m = Math.floor((n - 1 - first) / 60); m >= 1; m--) {
+      const j = n - m * 60;
+      if (j <= 0 || j > last + 8) continue;
+      if (j < first - 8) break;
+      drawSign(X0 + j * S + T / 2, m + ' min left');
+    }
+    const flagX = X0 + (n - 1) * S + T + DH * 1.3;
+    if (flagX < W + DH) drawFlag(flagX);
+
+    // dominoes: work out the lean of everything behind the falling front
+    const { k, th } = frontAngle(t);
+    const started = state !== 'idle' || t > 0;
+    const lean = new Map();
+    if (started) {
+      let a = th; lean.set(k, a);
+      for (let i = k - 1; i >= first; i--) { a = leanOn(a); lean.set(i, a); }
+    }
+    for (let i = last; i >= first; i--) drawDomino(i, lean.get(i) || 0, X0 + i * S + T);
+
+    // confetti
+    if (confetti.length) {
+      for (const p of confetti) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      }
+    }
+    return { flagX };
+  }
+
+  function stepConfetti(dt) {
+    if (!confetti.length) return;
+    for (const p of confetti) {
+      p.vy += 900 * dt; p.vx *= 0.992;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    }
+    confetti = confetti.filter(p => p.y < HH + 40);
+  }
+  function launchConfetti(x) {
+    if (reduceMotion) return;
+    const cols = ['#ff5d4d', '#ffd166', '#4fd1c5', '#fff5dc', '#7aa2ff', '#ff9f43'];
+    for (let i = 0; i < 220; i++) {
+      const fromTop = i % 2 === 0;
+      confetti.push({
+        x: fromTop ? Math.random() * W : Math.min(W - 20, Math.max(20, x)),
+        y: fromTop ? -20 - Math.random() * HH * 0.4 : GY - DH,
+        vx: (Math.random() - 0.5) * (fromTop ? 160 : 900),
+        vy: fromTop ? Math.random() * 200 : -500 - Math.random() * 700,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        s: 8 + Math.random() * Math.max(8, DH * 0.08),
+        c: cols[i % cols.length]
+      });
+    }
+  }
+
+  /* ---------- sound ---------- */
+  let actx = null, noiseBuf = null;
+  function audio() {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+    } catch (e) { actx = null; }
+    return actx;
+  }
+  function clack() {
+    if (!actx || actx.state !== 'running') return;
+    try {
+      if (!noiseBuf) {
+        noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.06), actx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const t0 = actx.currentTime, src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+      src.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 700; bp.Q.value = 2.5;
+      g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
+      src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start(t0);
+    } catch (e) {}
+  }
+  function chime() {
+    if (!actx) return;
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let rep = 0; rep < 3; rep++) notes.forEach((f, i) => {
+        const t0 = actx.currentTime + rep * 1.15 + i * 0.16;
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+        o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 1);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- readout ---------- */
+  function fmt(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+  }
+  function showTime(t) {
+    const left = Math.max(0, Math.ceil(duration - t - 1e-6));
+    const text = fmt(left);
+    if (text !== lastShown) {
+      lastShown = text;
+      digitsEl.textContent = '';
+      for (const ch of text) {
+        const sp = document.createElement('span');
+        sp.textContent = ch; if (ch === ':') sp.className = 'sep';
+        digitsEl.appendChild(sp);
+      }
+      digitsEl.classList.toggle('long', text.length > 5);
+      document.title = (state === 'idle' ? '' : text + ' · ') + 'Domino Timer';
+    }
+    const last10 = state === 'running' && left <= 10 && left > 0;
+    document.body.classList.toggle('last10', last10);
+    if (last10 && left !== lastSecond && !reduceMotion) {
+      digitsEl.classList.remove('pulse'); void digitsEl.offsetWidth; digitsEl.classList.add('pulse');
+    }
+    lastSecond = left;
+    spentEl.style.width = (100 * Math.min(1, t / duration)).toFixed(2) + '%';
+  }
+
+  /* ---------- controls ---------- */
+  function syncUI() {
+    const setup = state === 'idle';
+    goBtn.textContent = { idle: 'Start', running: 'Pause', paused: 'Resume', done: 'Restart' }[state];
+    captionEl.textContent = { idle: 'One domino falls every second', running: '', paused: 'Paused', done: "Time's up!" }[state];
+    resetBtn.disabled = setup;
+    minIn.disabled = secIn.disabled = !setup;
+    for (const b of document.querySelectorAll('#presets button')) {
+      b.disabled = !setup;
+      b.setAttribute('aria-pressed', String(Number(b.dataset.sec) === duration));
+    }
+    document.body.classList.toggle('done', state === 'done');
+    if (state !== 'running') document.body.classList.remove('quiet');
+  }
+  function setDuration(sec, fromInputs) {
+    duration = Math.max(MIN_SEC, Math.min(MAX_SEC, Math.round(sec) || 0));
+    if (!fromInputs || duration !== sec) { minIn.value = Math.floor(duration / 60); secIn.value = duration % 60; }
+    elapsed = 0; lastShown = ''; lastFront = -1;
+    $('track').style.background = `linear-gradient(90deg, hsl(215 80% 56%), hsl(160 80% 50%), hsl(108 80% 54%), hsl(54 85% 56%), hsl(0 80% 58%))`;
+    save(); syncUI();
+  }
+  async function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { wakeLock = null; }
+  }
+  function start() {
+    audio();
+    if (state === 'done') { elapsed = 0; confetti = []; lastFront = -1; }
+    startRef = Date.now() - elapsed * 1000;
+    state = 'running'; keepAwake(true); syncUI(); poke();
+  }
+  function pause() { elapsed = currentT(); state = 'paused'; keepAwake(false); syncUI(); }
+  function reset() { elapsed = 0; state = 'idle'; confetti = []; lastFront = -1; lastShown = ''; keepAwake(false); syncUI(); }
+  function finish() {
+    elapsed = duration; state = 'done'; keepAwake(false);
+    if (optChime.checked) chime();
+    const { flagX } = draw(duration);
+    launchConfetti(flagX - DH * 0.6);
+    syncUI();
+  }
+  function toggle() { if (state === 'running') pause(); else start(); }
+
+  for (const m of PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = m; b.dataset.sec = m * 60;
+    b.setAttribute('aria-label', m + (m === 1 ? ' minute' : ' minutes'));
+    b.addEventListener('click', () => { setDuration(m * 60); b.blur(); });
+    $('presets').appendChild(b);
+  }
+  function readInputs() {
+    const m = Math.max(0, Math.floor(Number(minIn.value) || 0)), s = Math.max(0, Math.floor(Number(secIn.value) || 0));
+    setDuration(m * 60 + s, false);
+  }
+  minIn.addEventListener('change', readInputs);
+  secIn.addEventListener('change', readInputs);
+  for (const el of [minIn, secIn]) el.addEventListener('keydown', e => { if (e.key === 'Enter') { readInputs(); el.blur(); start(); } });
+  goBtn.addEventListener('click', () => { toggle(); goBtn.blur(); });
+  resetBtn.addEventListener('click', () => { reset(); resetBtn.blur(); });
+  optClack.addEventListener('change', () => { if (optClack.checked) { audio(); setTimeout(clack, 60); } save(); });
+  optChime.addEventListener('change', save);
+
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    } catch (e) {}
+  }
+  fsBtn.addEventListener('click', () => { toggleFullscreen(); fsBtn.blur(); });
+  document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+
+  document.addEventListener('keydown', e => {
+    poke();
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'button' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.key === 'r' || e.key === 'R') { if (state !== 'idle') reset(); }
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  });
+
+  // hide the controls while the class works; any mouse movement brings them back
+  let quietTimer = 0;
+  function poke() {
+    document.body.classList.remove('quiet');
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(() => {
+      if (state === 'running' && !$('panel').matches(':hover')) document.body.classList.add('quiet');
+    }, 3000);
+  }
+  for (const ev of ['mousemove', 'mousedown', 'touchstart']) window.addEventListener(ev, poke, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'running') keepAwake(true); });
+
+  /* ---------- main loop ---------- */
+  function check() {
+    const t = currentT();
+    if (state === 'running' && t >= duration) { finish(); return duration; }
+    return t;
+  }
+  let prevFrame = 0;
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - prevFrame) / 1000 || 0); prevFrame = ts;
+    const t = check();
+    if (state === 'running') {
+      const k = Math.min(duration - 1, Math.floor(t));
+      if (k !== lastFront) { if (lastFront >= 0 && optClack.checked) clack(); lastFront = k; }
+    }
+    showTime(t);
+    stepConfetti(dt);
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+  setInterval(() => { if (document.hidden) { const t = check(); showTime(t); } }, 250); // keeps time in a background tab
+
+  resize();
+  setDuration(duration);
+  requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastShown = ''; });
+})();
+</script>
+</body>
+</html>
