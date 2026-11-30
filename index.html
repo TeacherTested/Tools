@@ -6,53 +6,267 @@
   <title>My Applications</title>
 
   <style>
+    :root {
+      --bg: #f3f5f9;
+      --ink: #243047;
+      --muted: #5f6b80;
+      --card: #ffffff;
+      --line: #dce2eb;
+      --accent: #174ea6;
+      --accent-soft: #e8f0fe;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f3f5f9;
-      color: #243047;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
       max-width: 650px;
       margin: 60px auto;
       padding: 0 20px;
+      line-height: 1.4;
     }
 
     h1 {
-      margin-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 32px;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
     }
 
     .app-link {
-      display: block;
-      background: white;
-      color: #174ea6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      color: var(--accent);
       text-decoration: none;
-      padding: 22px;
-      margin: 16px 0;
-      border: 1px solid #dce2eb;
+      padding: 20px 22px;
+      margin: 14px 0;
+      border: 1px solid var(--line);
       border-radius: 12px;
       font-size: 20px;
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .app-link:hover,
     .app-link:focus-visible {
-      background: #e8f0fe;
-      border-color: #174ea6;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .app-name { flex: 1; }
+
+    .app-folder {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .app-arrow {
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .status {
+      color: var(--muted);
+      padding: 20px 0;
     }
   </style>
 </head>
 
 <body>
   <h1>My Applications</h1>
-  <p>Choose an application below.</p>
+  <p class="intro">Choose an application below.</p>
 
-  <a class="app-link" href="./essay-tool.html">
-    Essay Tool
-  </a>
+  <nav id="apps" aria-label="Applications"></nav>
+  <p id="status" class="status" role="status">Loading…</p>
 
-  <a class="app-link" href="./writing-prompts.html">
-    Writing Prompts
-  </a>
+  <script>
+    /*
+      This page builds its own list of links. Every .html file in the
+      GitHub repository gets a link, so there is nothing to edit here
+      when you upload a new file.
 
-  <a class="app-link" href="./grade-calculator.html">
-    Grade Calculator
-  </a>
+      The link text comes from the file name:
+        Sentence_Builder.html  ->  "Sentence Builder"
+        grade-calculator.html  ->  "grade calculator"
+      A file in a folder (e.g. games/Word_Race.html) shows the folder
+      name as a small tag.
+    */
+
+    // Used when the page is opened somewhere other than GitHub Pages
+    // (for example, opened straight from your computer).
+    const DEFAULT_OWNER = 'jeffsarcade';
+    const DEFAULT_REPO = 'Useable';
+    const BRANCH = 'main';
+
+    // Files that should never get a link.
+    const HIDDEN = ['index.html', '404.html'];
+
+    const site = detectSite();
+    const listEl = document.getElementById('apps');
+    const statusEl = document.getElementById('status');
+    const CACHE_KEY = 'app-list:' + site.owner + '/' + site.repo;
+
+    // Works out which GitHub account and repository this page belongs to
+    // from its own address, e.g. jeffsarcade.github.io/Useable/.
+    function detectSite() {
+      const host = location.hostname;
+      if (/\.github\.io$/i.test(host)) {
+        const owner = host.split('.')[0];
+        const first = location.pathname.split('/').filter(Boolean)[0];
+        const isUserSite = !first || /\.html?$/i.test(first);
+        const repo = isUserSite ? owner + '.github.io' : first;
+        const base = location.origin + '/' + (isUserSite ? '' : first + '/');
+        return { owner, repo, base };
+      }
+      return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO, base: './' };
+    }
+
+    async function getJSON(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(url + ' returned ' + res.status);
+      return res.json();
+    }
+
+    // Main source: GitHub's own file list (always up to date).
+    async function fromGitHub() {
+      const data = await getJSON(
+        'https://api.github.com/repos/' + site.owner + '/' + site.repo +
+        '/git/trees/' + BRANCH + '?recursive=1'
+      );
+      return data.tree.filter(item => item.type === 'blob').map(item => item.path);
+    }
+
+    // Backup source, used if GitHub's list is unavailable (GitHub allows
+    // 60 lookups an hour per network, which a busy school network can use up).
+    async function fromJsDelivr() {
+      const data = await getJSON(
+        'https://data.jsdelivr.com/v1/packages/gh/' + site.owner + '/' + site.repo +
+        '@' + BRANCH + '?structure=flat'
+      );
+      return data.files.map(file => file.name.replace(/^\//, ''));
+    }
+
+    function readCache() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
+        return Array.isArray(saved) ? saved : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCache(paths) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(paths));
+      } catch (e) { /* storage unavailable; not needed */ }
+    }
+
+    function isApp(path) {
+      if (!/\.html?$/i.test(path)) return false;
+      if (path.split('/').some(part => part.startsWith('.'))) return false;
+      if (!path.includes('/') && HIDDEN.includes(path.toLowerCase())) return false;
+      return true;
+    }
+
+    function toApp(path) {
+      const parts = path.split('/');
+      const file = parts.pop();
+      let name = file.replace(/\.html?$/i, '');
+      let folderParts = parts;
+
+      // games/index.html is shown as "games"
+      if (/^index$/i.test(name) && parts.length) {
+        name = parts[parts.length - 1];
+        folderParts = parts.slice(0, -1);
+      }
+
+      return {
+        label: name
+          .replace(/_+/g, ' ')
+          .replace(/(\S)-+(?=\S)/g, '$1 ')
+          .replace(/\s+/g, ' ')
+          .trim(),
+        folder: folderParts.join('/'),
+        href: site.base + path.split('/').map(encodeURIComponent).join('/')
+      };
+    }
+
+    function render(paths) {
+      const apps = paths.filter(isApp).map(toApp).sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      listEl.replaceChildren();
+
+      for (const app of apps) {
+        const link = document.createElement('a');
+        link.className = 'app-link';
+        link.href = app.href;
+
+        const name = document.createElement('span');
+        name.className = 'app-name';
+        name.textContent = app.label;
+        link.append(name);
+
+        if (app.folder) {
+          const folder = document.createElement('span');
+          folder.className = 'app-folder';
+          folder.textContent = app.folder;
+          link.append(folder);
+        }
+
+        const arrow = document.createElement('span');
+        arrow.className = 'app-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        link.append(arrow);
+
+        listEl.append(link);
+      }
+
+      if (apps.length) {
+        statusEl.hidden = true;
+      } else {
+        statusEl.hidden = false;
+        statusEl.textContent = 'No applications yet. Upload an .html file to the repository and it will appear here.';
+      }
+    }
+
+    async function main() {
+      // Show the last list this browser saw right away, then refresh it.
+      const cached = readCache();
+      if (cached) render(cached);
+
+      for (const source of [fromGitHub, fromJsDelivr]) {
+        try {
+          const paths = await source();
+          render(paths);
+          writeCache(paths);
+          return;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      if (!cached) {
+        statusEl.hidden = false;
+        statusEl.textContent = 'The list couldn’t load right now. Please refresh the page in a minute.';
+      }
+    }
+
+    main();
+  </script>
 </body>
 </html>
