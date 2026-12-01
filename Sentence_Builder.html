@@ -304,13 +304,154 @@ h2 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
 .present .sentence { font-size: clamp(1.8rem, 5.2vw, 3.5rem); }
 .present .card { font-size: 1.15rem; }
 
+/* Sidebars */
+.shell { min-height: 100%; }
+.rail {
+  border: 0; background: var(--sheet); color: var(--ink);
+  display: flex; align-items: center; gap: 10px;
+}
+.rail svg { flex: none; }
+.rail-abbr { font-family: var(--font-sentence); font-weight: 700; font-size: 1.15rem; line-height: 1; }
+.rail-label { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+.rail-time { font-weight: 800; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.rail-time:empty { display: none; }
+.side.open .rail { background: var(--ink); color: var(--sheet); }
+.side.done .rail { background: var(--bad); color: var(--sheet); }
+.side.running:not(.open) .rail-time { color: var(--accent); }
+.panel {
+  background: var(--sheet); overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px; display: flex; flex-direction: column; gap: 14px;
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel h2 { font-size: 1.1rem; }
+.panel h3 { margin: 0; font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.x { border: 1.5px solid var(--line); background: transparent; border-radius: 8px; width: 36px; height: 36px; font-size: 1.3rem; line-height: 1; }
+button:disabled { opacity: .45; cursor: default; }
+
+@media (min-width: 1000px) {
+  .shell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .side { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; display: flex; z-index: 5; }
+  .side.right { flex-direction: row-reverse; }
+  .rail { width: 46px; height: 100%; flex-direction: column; padding: 16px 0; }
+  .side.left .rail { border-right: 1.5px solid var(--line); }
+  .side.right .rail { border-left: 1.5px solid var(--line); }
+  .rail-label { writing-mode: vertical-rl; }
+  .side.left .rail-label { transform: rotate(180deg); }
+  .panel { width: 300px; height: 100%; }
+  .side.left .panel { border-right: 1.5px solid var(--line); }
+  .side.right .panel { border-left: 1.5px solid var(--line); }
+  .present .panel { width: 360px; }
+}
+@media (max-width: 999px) {
+  .side { display: contents; }
+  .rail {
+    position: fixed; bottom: 14px; z-index: 30; height: 46px; padding: 0 16px;
+    border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: 0 6px 18px rgb(10 15 30 / .22);
+  }
+  .side.left .rail { left: 14px; }
+  .side.right .rail { right: 14px; }
+  .panel { position: fixed; top: 0; bottom: 0; z-index: 25; width: min(340px, 90vw); padding-bottom: 84px; box-shadow: 0 0 40px rgb(10 15 30 / .3); }
+  .side.left .panel { left: 0; }
+  .side.right .panel { right: 0; }
+  .wrap { padding-bottom: 92px; }
+}
+
+/* Timer */
+.clock {
+  font-weight: 800; font-size: 4.6rem; line-height: 1; letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums; text-align: center; padding-top: 6px;
+}
+.present .clock { font-size: 5.8rem; }
+.side.done .clock { color: var(--bad); }
+.tbar { height: 8px; border-radius: 99px; background: var(--comp-bg); overflow: hidden; }
+.tbar span { display: block; height: 100%; width: 100%; background: var(--accent); transition: width .25s linear; }
+.side.done .tbar span { background: var(--bad); }
+.t-msg { margin: 0; min-height: 1.4em; text-align: center; font-weight: 800; color: var(--bad); }
+.tctl { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.tadj { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tctl button, .tadj button, .manual button {
+  border: 1.5px solid var(--ink); background: transparent; border-radius: 8px; min-height: 44px;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.tctl .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 1.05rem; }
+.presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.presets button {
+  border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; min-height: 40px; padding: 0;
+  font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.presets button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.manual { display: flex; align-items: flex-end; gap: 8px; margin: 0; }
+.manual label { display: flex; flex-direction: column; gap: 3px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.manual input {
+  width: 64px; height: 44px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); color: var(--ink);
+  font: inherit; font-size: 1.1rem; text-align: center; font-variant-numeric: tabular-nums;
+}
+.manual button { flex: 1; }
+.t-err { margin: 0; color: var(--bad); font-size: .85rem; }
+.t-err:empty { display: none; }
+.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.side.done .clock, .side.done .rail { animation: flash 1s ease-in-out 3; }
+@keyframes flash { 50% { opacity: .35; } }
+
+/* Word bank */
+.cats { display: flex; flex-direction: column; gap: 8px; }
+.cat > button {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px;
+  padding: 10px 12px; min-height: 44px; font-weight: 700; text-align: left;
+}
+.cat > button::after { content: "+"; font-weight: 800; color: var(--muted); }
+.cat > button[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.cat > button[aria-expanded="true"]::after { content: "−"; color: inherit; }
+.cat-body { padding: 12px 2px 6px; display: flex; flex-direction: column; gap: 12px; }
+.pattern { margin: 0; border-left: 3px solid var(--accent); padding: 2px 0 2px 10px; font-size: .9rem; }
+.pattern b, .grp h4 { display: block; margin: 0 0 3px; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 3px 12px; font-family: var(--font-sentence); font-size: 1.08rem; }
+.glossed { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; align-items: baseline; }
+.glossed dt { font-family: var(--font-sentence); font-weight: 700; font-size: 1.15rem; }
+.glossed dd { margin: 0; color: var(--muted); font-size: .86rem; }
+.glossed .acro { color: var(--accent); }
+.bnote { margin: 0; color: var(--muted); font-size: .86rem; }
+.bex { margin: 0; font-family: var(--font-sentence); font-size: 1.02rem; }
+.bex mark { background: transparent; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.present .words, .present .bex { font-size: 1.25rem; }
+.present .glossed dt { font-size: 1.3rem; }
+
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .seg, .seg.enter, .seg.shake { animation: none; transition: none; }
+  .side.done .clock, .side.done .rail, .tbar span { animation: none; transition: none; }
 }
 </style>
 </head>
 <body>
+<div class="shell">
+<aside class="side left" id="side-timer" aria-label="Timer">
+  <button class="rail" id="rail-timer" aria-expanded="false" aria-controls="panel-timer" title="Timer">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2M9 2.5h6"/></svg>
+    <span class="rail-label">Timer</span>
+    <span class="rail-time" id="rail-time"></span>
+  </button>
+  <div class="panel" id="panel-timer" hidden>
+    <div class="panel-head"><h2>Timer</h2><button class="x" id="close-timer" aria-label="Close timer">×</button></div>
+    <div class="clock" id="clock" role="timer">3:00</div>
+    <div class="tbar" aria-hidden="true"><span id="tbar"></span></div>
+    <p class="t-msg" id="t-msg" aria-live="assertive"></p>
+    <div class="tctl"><button class="primary" id="t-start">Start</button><button id="t-reset">Reset</button></div>
+    <div class="tadj"><button id="t-minus">−30 sec</button><button id="t-plus">+30 sec</button></div>
+    <h3>Presets</h3>
+    <div class="presets" id="presets"></div>
+    <h3>Set your own</h3>
+    <form class="manual" id="t-form">
+      <label for="t-min">Min<input id="t-min" type="number" min="0" max="99" value="3" inputmode="numeric"></label>
+      <label for="t-sec">Sec<input id="t-sec" type="number" min="0" max="59" value="0" inputmode="numeric"></label>
+      <button type="submit" id="t-set">Set</button>
+    </form>
+    <p class="t-err" id="t-err" aria-live="polite"></p>
+    <label class="check" for="t-sound"><input type="checkbox" id="t-sound" checked> Chime when time is up</label>
+  </div>
+</aside>
 <div class="wrap">
   <header>
     <h1>Sentence Builder</h1>
@@ -381,6 +522,17 @@ h2 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
     <textarea id="write-text" aria-label="Your sentence" placeholder="Write your sentence here."></textarea>
     <div class="row"><button id="btn-core">Different core</button><button id="btn-copy">Copy my sentence</button><span class="note" id="copy-msg"></span></div>
   </section>
+</div>
+<aside class="side right" id="side-words" aria-label="Word bank">
+  <button class="rail" id="rail-words" aria-expanded="false" aria-controls="panel-words" title="Word bank">
+    <span class="rail-abbr" aria-hidden="true">Aa</span>
+    <span class="rail-label">Word bank</span>
+  </button>
+  <div class="panel" id="panel-words" hidden>
+    <div class="panel-head"><h2>Word bank</h2><button class="x" id="close-words" aria-label="Close word bank">×</button></div>
+    <div class="cats" id="cats"></div>
+  </div>
+</aside>
 </div>
 
 <script>
@@ -1037,6 +1189,186 @@ function pick(i) { state.si = i; state.sel = "core"; state.pending = null; state
 let rz;
 window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(reserveHeight, 150); });
 
+/* Sidebars */
+function roomy() { return window.innerWidth >= (settings.present ? 1500 : 1280); }
+function setSide(name, open) {
+  $("panel-" + name).hidden = !open;
+  $("rail-" + name).setAttribute("aria-expanded", open);
+  $("side-" + name).classList.toggle("open", open);
+  try { localStorage.setItem("sb-side-" + name, open ? "1" : "0"); } catch (e) {}
+}
+function openSide(name, open) {
+  if (open && !roomy()) setSide(name === "timer" ? "words" : "timer", false);
+  setSide(name, open);
+  reserveHeight();
+}
+["timer", "words"].forEach(n => {
+  $("rail-" + n).addEventListener("click", () => openSide(n, $("panel-" + n).hidden));
+  $("close-" + n).addEventListener("click", () => { openSide(n, false); $("rail-" + n).focus(); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && window.innerWidth < 1000) ["timer", "words"].forEach(n => { if (!$("panel-" + n).hidden) openSide(n, false); });
+});
+
+/* Timer */
+const timer = { base: 180000, total: 180000, left: 180000, end: 0, running: false, done: false, tick: null, ctx: null };
+const MAX_MS = (99 * 60 + 59) * 1000;
+function fmt(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function timeLeft() { return timer.running ? Math.max(0, timer.end - Date.now()) : timer.left; }
+function tRender() {
+  const left = timeLeft();
+  $("clock").textContent = fmt(left);
+  $("tbar").style.width = (timer.total ? Math.min(100, left / timer.total * 100) : 0) + "%";
+  $("t-start").textContent = timer.running ? "Pause" : left > 0 && left < timer.total ? "Resume" : "Start";
+  $("t-start").disabled = !timer.running && left <= 0;
+  $("rail-time").textContent = timer.running || timer.done || left !== timer.base ? fmt(left) : "";
+  $("side-timer").classList.toggle("done", timer.done);
+  $("side-timer").classList.toggle("running", timer.running);
+  $("presets").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.ms === timer.base));
+}
+function tStop() { clearInterval(timer.tick); timer.tick = null; timer.running = false; }
+function tSet(ms) {
+  tStop();
+  timer.base = timer.total = timer.left = Math.max(0, Math.min(MAX_MS, ms));
+  timer.done = false;
+  $("t-msg").textContent = "";
+  $("t-min").value = Math.floor(timer.base / 60000);
+  $("t-sec").value = Math.floor(timer.base / 1000) % 60;
+  tRender();
+}
+function unlockAudio() {
+  try {
+    if (!timer.ctx) timer.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (timer.ctx.state === "suspended") timer.ctx.resume();
+  } catch (e) {}
+}
+function chime() {
+  if (!$("t-sound").checked || !timer.ctx) return;
+  try {
+    const c = timer.ctx, t0 = c.currentTime;
+    [0, .35, .7].forEach((d, k) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = k === 2 ? 1046.5 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(0.3, t0 + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.32);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0 + d); o.stop(t0 + d + 0.34);
+    });
+  } catch (e) {}
+}
+function tStep() {
+  if (timer.running && timer.end - Date.now() <= 0) {
+    tStop(); timer.left = 0; timer.done = true;
+    $("t-msg").textContent = "Time's up";
+    chime();
+  }
+  tRender();
+}
+function tStart() {
+  if (timer.left <= 0) return;
+  unlockAudio();
+  timer.end = Date.now() + timer.left;
+  timer.running = true; timer.done = false;
+  timer.tick = setInterval(tStep, 200);
+  tRender();
+}
+function tPause() { timer.left = timeLeft(); tStop(); tRender(); }
+function tAdjust(d) {
+  let left = timeLeft() + d;
+  left = Math.max(0, Math.min(MAX_MS, left));
+  if (left > 0) { timer.done = false; $("t-msg").textContent = ""; }
+  if (timer.running) timer.end = Date.now() + left; else timer.left = left;
+  timer.total = Math.max(timer.total, left);
+  if (timer.running && left <= 0) tStep(); else tRender();
+}
+for (let s = 30; s <= 300; s += 30) {
+  const b = document.createElement("button");
+  b.id = "preset-" + s; b.dataset.ms = s * 1000; b.textContent = fmt(s * 1000);
+  b.addEventListener("click", () => tSet(s * 1000));
+  $("presets").append(b);
+}
+$("t-start").addEventListener("click", () => (timer.running ? tPause() : tStart()));
+$("t-reset").addEventListener("click", () => tSet(timer.base));
+$("t-minus").addEventListener("click", () => tAdjust(-30000));
+$("t-plus").addEventListener("click", () => tAdjust(30000));
+$("t-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const m = parseInt($("t-min").value, 10) || 0, s = parseInt($("t-sec").value, 10) || 0;
+  if (m < 0 || s < 0 || s > 59 || m > 99) { $("t-err").textContent = "Use 0 to 99 minutes and 0 to 59 seconds."; return; }
+  if (m === 0 && s === 0) { $("t-err").textContent = "Enter a time longer than 0:00."; return; }
+  $("t-err").textContent = "";
+  tSet((m * 60 + s) * 1000);
+});
+
+/* Word bank */
+const BANK = [
+  { id: "cc", name: "Coordinating conjunctions", acro: true,
+    pattern: "Independent clause, conjunction independent clause.",
+    gloss: [["for", "because"], ["and", "adds"], ["nor", "adds a negative"], ["but", "contrast"], ["or", "choice"], ["yet", "surprising contrast"], ["so", "result"]],
+    note: "Remember them as FANBOYS.",
+    ex: ["The goalie blocked the shot, ", "and", " the crowd erupted."] },
+  { id: "ca", name: "Conjunctive adverbs",
+    pattern: "Independent clause; conjunctive adverb, independent clause.",
+    groups: [["Contrast", "however nevertheless nonetheless instead otherwise still conversely"], ["Result", "therefore consequently thus hence accordingly"],
+      ["Addition", "furthermore moreover also besides additionally"], ["Time", "meanwhile then subsequently finally afterward"],
+      ["Comparison", "likewise similarly"], ["Emphasis", "indeed certainly undoubtedly"]],
+    note: "Swap one of these in for a coordinating conjunction and the comma must become a semicolon.",
+    ex: ["Priya studied all night; ", "however", ", the test was canceled."] },
+  { id: "sc", name: "Subordinating conjunctions",
+    pattern: "Dependent clause, independent clause. Or: independent clause dependent clause.",
+    groups: [["Time", "after|as soon as|before|once|since|until|when|whenever|while"], ["Cause and purpose", "because|since|as|so that|in order that"],
+      ["Contrast", "although|even though|though|whereas|while"], ["Condition", "if|even if|unless|as long as|provided that|whether"],
+      ["Place and manner", "where|wherever|as if|as though"]],
+    note: "Memory aid: AAAWWUBBIS (after, although, as, when, while, until, because, before, if, since). Any of these turns a full clause into one that can't stand alone.",
+    ex: ["", "Because", " her alarm never rang, Maya missed the bus."] },
+  { id: "prep", name: "Prepositions",
+    pattern: "Preposition + noun = prepositional phrase: across the yard.",
+    groups: [["Place and direction", "above across against along among around at behind below beneath beside between beyond by down in inside into near off on onto out outside over past through to toward under underneath up upon within"],
+      ["Time", "after before during since throughout until"],
+      ["Other relationships", "about as despite except for from like of with without"]],
+    note: "After, before, since, and until are prepositions before a noun (after lunch) and subordinating conjunctions before a clause (after we ate).",
+    ex: ["The dog chased the ball ", "across", " the yard."] },
+  { id: "rel", name: "Relative clause stems",
+    pattern: "Noun + stem + the rest of the clause: the ball that Maya had thrown.",
+    gloss: [["who", "people"], ["whom", "people, as the object"], ["whose", "ownership"], ["which", "things; extra information, set off with commas"],
+      ["that", "things or people; needed information, no commas"], ["where", "places"], ["when", "times"], ["why", "reasons"]],
+    ex: ["My grandmother, ", "who", " grew up in Oaxaca, baked bread."] }
+];
+function buildBank() {
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  BANK.forEach(c => {
+    const wrapEl = mk("div", "cat"), btn = mk("button", "", c.name), body = mk("div", "cat-body");
+    btn.id = "cat-" + c.id; body.id = "catb-" + c.id; body.hidden = true;
+    btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", body.id);
+    const pat = mk("p", "pattern"); pat.append(mk("b", "", "Pattern"), c.pattern); body.append(pat);
+    if (c.gloss) {
+      const dl = mk("dl", "glossed");
+      c.gloss.forEach(([w, g]) => {
+        const dt = mk("dt");
+        if (c.acro) dt.append(mk("span", "acro", w[0]), w.slice(1)); else dt.textContent = w;
+        dl.append(dt, mk("dd", "", g));
+      });
+      body.append(dl);
+    }
+    (c.groups || []).forEach(([h, list]) => {
+      const g = mk("div", "grp"), ul = mk("ul", "words");
+      g.append(mk("h4", "", h));
+      list.split(list.includes("|") ? "|" : " ").forEach(w => ul.append(mk("li", "", w)));
+      g.append(ul); body.append(g);
+    });
+    if (c.note) body.append(mk("p", "bnote", c.note));
+    const ex = mk("p", "bex"); ex.append(c.ex[0], mk("mark", "", c.ex[1]), c.ex[2]); body.append(ex);
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      BANK.forEach(o => { $("cat-" + o.id).setAttribute("aria-expanded", "false"); $("catb-" + o.id).hidden = true; });
+      if (open) { btn.setAttribute("aria-expanded", "true"); body.hidden = false; }
+    });
+    wrapEl.append(btn, body);
+    $("cats").append(wrapEl);
+  });
+}
+
 function start(saved) {
   state = { si: 0, w: SENTENCES.map(() => ({ on: [], opt: {} })), mode: "build", act: "spot", sel: "core", sv: false, pending: null, spot: null, tg: null, write: { core: 0, text: "", checks: {} } };
   if (saved && Array.isArray(saved.w) && saved.w.length === SENTENCES.length) {
@@ -1055,6 +1387,14 @@ function start(saved) {
     $("picker").append(b);
   });
   document.body.classList.toggle("present", settings.present);
+  buildBank();
+  tSet(timer.base);
+  if (window.innerWidth >= 1000) {
+    let t = "0", w = "0";
+    try { t = localStorage.getItem("sb-side-timer") || "0"; w = localStorage.getItem("sb-side-words") || "0"; } catch (e) {}
+    if (t === "1") setSide("timer", true);
+    if (w === "1" && (t !== "1" || roomy())) setSide("words", true);
+  }
   reserveHeight();
   render();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveHeight);
