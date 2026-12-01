@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F9F6F0;
+    --bg2: #F1EDE4;
+    --bg3: #E8E2D8;
+    --text: #1C1A16;
+    --text2: #5C5650;
+    --text3: #9C958C;
+    --border: rgba(80,70,55,0.18);
+    --border2: rgba(80,70,55,0.32);
+    --red: #C84B2F;
+    --scene-bg: #FFF3E0; --scene-text: #7A3300; --scene-border: #D4790A;
+    --pov-bg: #E8F0FF; --pov-text: #0A2E6E; --pov-border: #2457C5;
+    --tense-bg: #EAFAEC; --tense-text: #0E4A18; --tense-border: #2A8C3A;
+    --must-bg: #F5EEFF; --must-text: #340E7A; --must-border: #7040C8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1C1A16; --bg2: #252219; --bg3: #2E2A22;
+      --text: #F2EDE4; --text2: #A09880; --text3: #6A6050;
+      --border: rgba(200,185,155,0.14); --border2: rgba(200,185,155,0.28);
+      --scene-bg: #3A2000; --scene-text: #FFD099; --scene-border: #C87A20;
+      --pov-bg: #0C1E48; --pov-text: #99BCFF; --pov-border: #4070D0;
+      --tense-bg: #0A2510; --tense-text: #88E898; --tense-border: #2E8040;
+      --must-bg: #1E0A3C; --must-text: #C8A0FF; --must-border: #8050D8;
+    }
+  }
+
+  body {
+    font-family: 'Zilla Slab', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  .masthead {
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-family: 'Special Elite', monospace;
+    font-size: 2.4rem;
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid;
+    transition: transform 0.1s, background 0.12s;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(0.9); }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--border2);
+    color: var(--text);
+  }
+  .btn-outline:hover { background: var(--bg2); }
+
+  .btn-sm { font-size: 12px; padding: 5px 12px; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    letter-spacing: 0.3px;
+  }
+
+  .toggle { position: relative; width: 36px; height: 20px; cursor: pointer; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider-tog {
+    position: absolute; inset: 0; border-radius: 20px;
+    background: var(--border2); transition: background 0.2s;
+  }
+  .slider-tog:before {
+    content: ''; position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    border-radius: 50%; background: #fff;
+    transition: transform 0.2s;
+  }
+  .toggle input:checked + .slider-tog { background: var(--red); }
+  .toggle input:checked + .slider-tog:before { transform: translateX(16px); }
+
+  .must-count-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .must-count-row input[type=range] { flex: 1; max-width: 160px; accent-color: var(--red); }
+  .count-badge {
+    font-family: 'Special Elite', monospace;
+    font-size: 1rem;
+    background: var(--must-bg);
+    color: var(--must-text);
+    border-radius: 4px;
+    padding: 2px 12px;
+    border: 1px solid var(--must-border);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    border-radius: 6px;
+    padding: 1rem 1.125rem;
+    position: relative;
+    border: 1.5px solid;
+  }
+
+  .card-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    opacity: 0.65;
+  }
+
+  .card-value {
+    font-family: 'Special Elite', monospace;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .reroll-btn-wrap {
+    position: absolute;
+    top: 8px; right: 8px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .card:hover .reroll-btn-wrap { opacity: 1; }
+
+  .btn-reroll {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1.5px solid;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.1s, background 0.12s;
+    letter-spacing: 0.3px;
+  }
+  .btn-reroll:active { transform: scale(0.95); }
+
+  .card-scene { background: var(--scene-bg); color: var(--scene-text); border-color: var(--scene-border); }
+  .card-scene .btn-reroll { border-color: var(--scene-border); color: var(--scene-text); }
+  .card-scene .btn-reroll:hover { filter: brightness(0.92); }
+
+  .card-pov { background: var(--pov-bg); color: var(--pov-text); border-color: var(--pov-border); }
+  .card-pov .btn-reroll { border-color: var(--pov-border); color: var(--pov-text); }
+  .card-pov .btn-reroll:hover { filter: brightness(0.92); }
+
+  .card-tense { background: var(--tense-bg); color: var(--tense-text); border-color: var(--tense-border); }
+  .card-tense .btn-reroll { border-color: var(--tense-border); color: var(--tense-text); }
+  .card-tense .btn-reroll:hover { filter: brightness(0.92); }
+
+  .card-must {
+    grid-column: 1 / -1;
+    background: var(--must-bg);
+    color: var(--must-text);
+    border-color: var(--must-border);
+  }
+  .card-must .must-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-must .reroll-btn-wrap-must {
+    display: none;
+  }
+  .must-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .must-pill {
+    font-family: 'Courier Prime', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.45);
+    border-radius: 3px;
+    padding: 4px 12px;
+    border: 1px solid rgba(112,64,200,0.25);
+    letter-spacing: 0.3px;
+  }
+
+  .timer-section {
+    background: var(--bg2);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border: 1.5px solid var(--border);
+  }
+
+  .timer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+  }
+
+  .timer-title {
+    font-family: 'Special Elite', monospace;
+    font-size: 1.1rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .timer-mode-row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+
+  .mode-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 3px;
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .timer-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .timer-display {
+    font-family: 'Special Elite', monospace;
+    font-size: 2.6rem;
+    color: var(--text);
+    min-width: 100px;
+    letter-spacing: 2px;
+  }
+  .timer-display.warning { color: #C07000; }
+  .timer-display.urgent { color: var(--red); }
+
+  .preset-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .set-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    transition: background 0.12s;
+  }
+  .set-btn:hover { background: var(--bg3); color: var(--text); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0.5rem 0 1rem; }
+
+  @media (max-width: 480px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .card-must { grid-column: 1; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <h1>&#9654; SCENE LAB</h1>
+
+  </div>
+
+
+  <div class="controls-row">
+    <button class="btn btn-primary" onclick="rollAll()"><i class="ti ti-dice" aria-hidden="true"></i> ROLL ALL</button>
+    <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="reroll-toggle" checked><span class="slider-tog"></span></label>
+      <span>individual re-rolls</span>
+    </div>
+  </div>
+
+  <div class="must-count-row">
+    <span>must-include items:</span>
+    <input type="range" id="must-count" min="1" max="5" step="1" value="3" oninput="updateMustCount(this.value)">
+    <span class="count-badge" id="count-label">3</span>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card card-scene">
+      <div class="card-label">Scene Type</div>
+      <div class="card-value" id="val-scene">—</div>
+      <div class="reroll-btn-wrap" id="rr-scene">
+        <button class="btn-reroll" onclick="reroll('scene')"><i class="ti ti-refresh" aria-hidden="true"></i> re-roll</button>
+      </div>
+    </div>
+    <div class="card card-pov">
+      <div class="card-label">Point of View</div>
+      <div class="card-value" id="val-pov">—</div>
+      <div class="reroll-btn-wrap" id="rr-pov">
+        <button class="btn-reroll" onclick="reroll('pov')"><i class="ti ti-refresh" aria-hidden="true"></i> re-roll</button>
+      </div>
+    </div>
+    <div class="card card-tense">
+      <div class="card-label">Tense</div>
+      <div class="card-value" id="val-tense">—</div>
+      <div class="reroll-btn-wrap" id="rr-tense">
+        <button class="btn-reroll" onclick="reroll('tense')"><i class="ti ti-refresh" aria-hidden="true"></i> re-roll</button>
+      </div>
+    </div>
+    <div class="card card-must">
+      <div class="must-header">
+        <div class="card-label">Must Include</div>
+        <div class="reroll-btn-wrap-must" id="rr-must">
+          <button class="btn-reroll" onclick="reroll('must')" style="border-color:var(--must-border);color:var(--must-text)"><i class="ti ti-refresh" aria-hidden="true"></i> re-roll</button>
+        </div>
+      </div>
+      <div class="must-items" id="val-must"></div>
+    </div>
+  </div>
+
+  <div class="timer-section">
+    <div class="timer-header">
+      <span class="timer-title"><i class="ti ti-clock" aria-hidden="true"></i> Timer</span>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="timer-visible" checked><span class="slider-tog"></span></label>
+        <span>show timer</span>
+      </div>
+    </div>
+    <div id="timer-body">
+      <div class="timer-mode-row">
+        <button class="mode-btn active" id="mode-countdown" onclick="setMode('countdown')">Countdown</button>
+        <button class="mode-btn" id="mode-countup" onclick="setMode('countup')">Count-up</button>
+      </div>
+      <div class="timer-controls">
+        <span class="timer-display" id="timer-display">5:00</span>
+        <button class="btn btn-outline btn-sm" id="btn-startstop" onclick="toggleTimer()"><i class="ti ti-player-play" aria-hidden="true"></i> Start</button>
+        <button class="btn btn-outline btn-sm" onclick="resetTimer()"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+        <div class="preset-btns" id="preset-btns">
+          <button class="set-btn" onclick="setMinutes(3)">3m</button>
+          <button class="set-btn" onclick="setMinutes(5)">5m</button>
+          <button class="set-btn" onclick="setMinutes(10)">10m</button>
+          <button class="set-btn" onclick="setMinutes(15)">15m</button>
+          <button class="set-btn" onclick="setMinutes(20)">20m</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCENES = ["Action / Fighting","Romance","Reunion","Betrayal","Discovery","Grief / Loss","Suspense / Tension","Comic Relief","Mentor & Student","Villain's Monologue","Flashback","Chase Scene","Moral Dilemma","First Meeting","Farewell"];
+const POVS = ["First person (I/me)","Second person (you)","Third person limited","Third person omniscient","First person plural (we)","Epistolary (letters/diary)"];
+const TENSES = ["Past tense","Present tense","Future tense","Mixed (past + present)"];
+const MUSTS = ["a whale","a rusty tractor","an old photograph","a broken clock","a single red glove","a thunderstorm","a bowl of soup","a crumpled map","a locked drawer","a stray cat","a tall ladder","a flickering candle","a glass harmonica","a torn letter","a yellow umbrella","a half-eaten apple","a train ticket","a stone well","a borrowed pencil","a missing button","an abandoned car","a wind chime","a jar of buttons","a rubber duck","a telescope","a pair of mismatched socks","a handwritten recipe","a deflated balloon","a wooden music box","a folded dollar bill","a bucket of sand","a peacock feather","an antique compass","a bag of marbles","a cracked mirror","a tangled kite string","a library card","a faded tattoo","a broken umbrella spoke","a tin of sardines","a chess piece (just one)","a set of keys with no locks","a child's drawing","a half-melted candle","a paper crane","a spool of red thread","a bird's nest","a birthday candle","a snow globe","a pocket watch"];
+
+let current = {scene:'—',pov:'—',tense:'—',must:[]};
+let mustCount = 3;
+let rerollEnabled = true;
+let timerMode = 'countdown';
+let timerRunning = false;
+let timerInterval = null;
+let timerSeconds = 300;
+let countupSeconds = 0;
+let targetSeconds = 300;
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function pickN(arr,n){let s=[...arr],r=[];for(let i=0;i<n&&s.length;i++){let idx=Math.floor(Math.random()*s.length);r.push(s.splice(idx,1)[0]);}return r;}
+
+function rollAll(){
+  current.scene=pick(SCENES);
+  current.pov=pick(POVS);
+  current.tense=pick(TENSES);
+  current.must=pickN(MUSTS,mustCount);
+  render();
+  animateCards();
+}
+
+function reroll(key){
+  if(key==='scene') current.scene=pick(SCENES);
+  else if(key==='pov') current.pov=pick(POVS);
+  else if(key==='tense') current.tense=pick(TENSES);
+  else if(key==='must') current.must=pickN(MUSTS,mustCount);
+  render();
+}
+
+function render(){
+  document.getElementById('val-scene').textContent=current.scene;
+  document.getElementById('val-pov').textContent=current.pov;
+  document.getElementById('val-tense').textContent=current.tense;
+  const mustEl=document.getElementById('val-must');
+  mustEl.innerHTML=current.must.map(m=>`<span class="must-pill">${m}</span>`).join('');
+  updateRerollVisibility();
+}
+
+function updateRerollVisibility(){
+  const show=rerollEnabled;
+  ['scene','pov','tense'].forEach(k=>{
+    const el=document.getElementById('rr-'+k);
+    el.style.pointerEvents=show?'auto':'none';
+    el.style.visibility=show?'visible':'hidden';
+  });
+  const mustRR=document.getElementById('rr-must');
+  mustRR.style.display=show?'block':'none';
+}
+
+function updateMustCount(v){
+  mustCount=parseInt(v);
+  document.getElementById('count-label').textContent=v;
+  if(current.must.length>0){current.must=pickN(MUSTS,mustCount);render();}
+}
+
+function animateCards(){
+  document.querySelectorAll('.card').forEach((c,i)=>{
+    c.style.transition='none';c.style.transform='scale(0.97)';c.style.opacity='0.5';
+    setTimeout(()=>{c.style.transition='transform 0.22s,opacity 0.22s';c.style.transform='scale(1)';c.style.opacity='1';},i*40+20);
+  });
+}
+
+document.getElementById('reroll-toggle').addEventListener('change',function(){
+  rerollEnabled=this.checked;updateRerollVisibility();
+});
+
+document.getElementById('timer-visible').addEventListener('change',function(){
+  document.getElementById('timer-body').style.display=this.checked?'block':'none';
+});
+
+function setMode(m){
+  timerMode=m;resetTimer();
+  document.getElementById('mode-countdown').classList.toggle('active',m==='countdown');
+  document.getElementById('mode-countup').classList.toggle('active',m==='countup');
+  document.getElementById('preset-btns').style.display=m==='countdown'?'flex':'none';
+}
+
+function setMinutes(m){targetSeconds=m*60;timerSeconds=targetSeconds;resetTimer();updateDisplay(timerSeconds);}
+
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);timerRunning=false;
+    document.getElementById('btn-startstop').innerHTML='<i class="ti ti-player-play"></i> Start';
+  } else {
+    timerRunning=true;
+    document.getElementById('btn-startstop').innerHTML='<i class="ti ti-player-pause"></i> Pause';
+    timerInterval=setInterval(tick,1000);
+  }
+}
+
+function tick(){
+  if(timerMode==='countdown'){
+    timerSeconds--;updateDisplay(timerSeconds);
+    if(timerSeconds<=0){clearInterval(timerInterval);timerRunning=false;document.getElementById('btn-startstop').innerHTML='<i class="ti ti-player-play"></i> Start';document.getElementById('timer-display').textContent='TIME!';}
+  } else {
+    countupSeconds++;updateDisplay(countupSeconds);
+  }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);timerRunning=false;
+  document.getElementById('btn-startstop').innerHTML='<i class="ti ti-player-play"></i> Start';
+  if(timerMode==='countdown'){timerSeconds=targetSeconds;updateDisplay(timerSeconds);}
+  else{countupSeconds=0;updateDisplay(0);}
+}
+
+function updateDisplay(s){
+  const d=document.getElementById('timer-display');
+  if(s<0)s=0;
+  const m=Math.floor(s/60),sec=s%60;
+  d.textContent=m+':'+(sec<10?'0':'')+sec;
+  d.className='timer-display';
+  if(timerMode==='countdown'&&s<=60&&s>15) d.classList.add('warning');
+  if(timerMode==='countdown'&&s<=15) d.classList.add('urgent');
+}
+
+rollAll();
+</script>
+</body>
+</html>
