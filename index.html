@@ -50,9 +50,16 @@
         42vw 12vh #fff, 55vw 6vh #8fe3ff, 63vw 26vh #fff, 71vw 9vh #fff,
         79vw 35vh #ffd23f, 88vw 15vh #fff, 94vw 4vh #8fe3ff, 4vw 46vh #fff,
         12vw 68vh #ffd23f, 9vw 88vh #fff, 18vw 52vh #8fe3ff, 91vw 52vh #fff,
-        84vw 71vh #8fe3ff, 96vw 86vh #fff, 77vw 93vh #ffd23f, 3vw 96vh #8fe3ff;
+        84vw 71vh #8fe3ff, 96vw 86vh #fff, 77vw 93vh #ffd23f, 3vw 96vh #8fe3ff,
+        /* same stars one screen to the right, so the drift loops seamlessly */
+        106vw 8vh #fff, 114vw 22vh #8fe3ff, 123vw 5vh #fff, 131vw 31vh #ffd23f,
+        142vw 12vh #fff, 155vw 6vh #8fe3ff, 163vw 26vh #fff, 171vw 9vh #fff,
+        179vw 35vh #ffd23f, 188vw 15vh #fff, 194vw 4vh #8fe3ff, 104vw 46vh #fff,
+        112vw 68vh #ffd23f, 109vw 88vh #fff, 118vw 52vh #8fe3ff, 191vw 52vh #fff,
+        184vw 71vh #8fe3ff, 196vw 86vh #fff, 177vw 93vh #ffd23f, 103vw 96vh #8fe3ff;
       pointer-events: none;
-      animation: twinkle 3s steps(2) infinite;
+      will-change: transform;
+      animation: twinkle 3s steps(2) infinite, drift 120s linear infinite;
     }
 
     /* CRT scanlines */
@@ -195,6 +202,7 @@
 
     @keyframes blink { 50% { visibility: hidden; } }
     @keyframes twinkle { 50% { opacity: 0.45; } }
+    @keyframes drift { to { transform: translateX(-100vw); } }
 
     @media (prefers-reduced-motion: reduce) {
       body::before, .blink, .app-link:hover::before, .app-link:focus-visible::before { animation: none; }
