@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Useable Teaching Applications</title>
+  <title>Teacher Tools</title>
 
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -204,7 +204,7 @@
 
 <body>
   <main>
-    <h1>Useable Teaching Applications</h1>
+    <h1>Teacher Tools</h1>
     <p class="intro">Choose an application below<span class="blink" aria-hidden="true">_</span></p>
 
     <nav id="apps" aria-label="Applications"></nav>
@@ -226,8 +226,8 @@
 
     // Used when the page is opened somewhere other than GitHub Pages
     // (for example, opened straight from your computer).
-    const DEFAULT_OWNER = 'jeffsarcade';
-    const DEFAULT_REPO = 'Useable';
+    const DEFAULT_OWNER = 'TeacherTested';
+    const DEFAULT_REPO = 'Tools';
     const BRANCH = 'main';
 
     // Files that should never get a link.
@@ -239,7 +239,7 @@
     const CACHE_KEY = 'app-list:' + site.owner + '/' + site.repo;
 
     // Works out which GitHub account and repository this page belongs to
-    // from its own address, e.g. jeffsarcade.github.io/Useable/.
+    // from its own address, e.g. teachertested.github.io/Tools/.
     function detectSite() {
       const host = location.hostname;
       if (/\.github\.io$/i.test(host)) {
