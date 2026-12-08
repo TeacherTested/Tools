@@ -98,7 +98,16 @@ td:first-child,th:first-child{text-align:left}
 th{font-family:"PX",monospace;font-size:9px;color:var(--mute);font-weight:400}
 .tierlbl{font-family:"PX",monospace;font-size:9px;line-height:1.6;color:var(--gold);margin:16px 0 0}
 .tierlbl.lock{color:var(--mute)}
-@media (max-width:520px){h1{font-size:19px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}.lv{display:none}}
+.sect{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);color:var(--paper);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:16px 14px;margin:0 0 18px;min-height:64px}
+.sect:active{background:#3b5dc9}
+.sect .arr{font-family:"PX",monospace;font-size:14px;color:var(--gold);width:16px;flex:none}
+.sect .st{flex:1;min-width:0}
+.sect .sn{display:block;font-family:"PX",monospace;font-size:16px;line-height:1.5;color:var(--gold)}
+.sect .sd{display:block;font-size:14px;line-height:1.4;color:var(--mute);margin-top:4px}
+.sect .sg{font-family:"PX",monospace;font-size:10px;color:var(--gold);white-space:nowrap;flex:none}
+.sectbody{margin:-4px 0 26px 6px;padding-left:12px;border-left:4px solid var(--panel2)}
+.sectbody.shut{display:none}
+@media (max-width:520px){h1{font-size:19px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}.lv{display:none}.sect .sn{font-size:13px}.sectbody{margin-left:2px;padding-left:8px}}
 </style>
 </head>
 <body>
@@ -106,7 +115,7 @@ th{font-family:"PX",monospace;font-size:9px;color:var(--mute);font-weight:400}
 
 <div class="screen on" id="home">
   <h1>GRAMMAR QUEST</h1>
-  <div class="tag">PICK A PLAYLIST. EARN GOLD IN EVERY SKILL.</div>
+  <div class="tag">OPEN A SECTION AND PICK A PLAYLIST. EARN GOLD IN EVERY SKILL.</div>
   <div id="lists"></div>
   <div class="row"><button class="btn sec" id="toProg">MY PROGRESS</button></div>
   <div class="note" id="saveNote"></div>
@@ -769,7 +778,7 @@ const STR=(claim,o)=>C("Which evidence most strongly supports this claim?",o,und
 const ELB=(s,o)=>C("Which sentence best elaborates on the evidence?",o,undefined,s);
 const OR=(o,w)=>({t:'or',o,w});
 const BW="Choose the correct word: ";
-const INTQ="Which sentence integrates the quotation most effectively?";
+const INTQ="Which sentence introduces the quotation most effectively?";
 
 // ---------- EDITOR'S DESK ----------
 SK.tense={n:"Verb Tense",
@@ -787,11 +796,18 @@ C("By next June, the seniors ___ their final projects.",["will have completed","
 C("She ___ in Fresno since 2019.",["has lived","lives","is living","had lived"],"An action that began in the past and continues now takes has + verb."),
 C("After he ___ the report, he emailed it to his manager.",["had finished","finishes","has finished","will finish"],"The earlier of two past actions takes had + verb."),
 C("Which sentence keeps a consistent tense?",["The storm knocked down trees and flooded several streets.","The storm knocks down trees and flooded several streets.","The storm knocked down trees and floods several streets.","The storm had knocked down trees and floods several streets."]),
-C("If I ___ about the traffic, I would have left earlier.",["had known","knew","would have known","have known"],"An if clause about an unreal past takes had + verb.")
+C("If I ___ about the traffic, I would have left earlier.",["had known","knew","would have known","have known"],"An if clause about an unreal past takes had + verb."),
+TF("Throughout the essay, the author argues that cities should invest in transit, and she *cited* three studies to prove it.","cites"),
+TF("Hamlet hesitates for most of the play, but in the final scene he *acted* without thinking.","acts"),
+TF("Next year the museum *celebrated* its hundredth anniversary with a free festival.","will celebrate"),
+C("Which sentence uses verb tense correctly?",["When Maria finally reached the station, the train had already left.","When Maria finally reached the station, the train already leaves.","When Maria finally reaches the station, the train had already left.","When Maria finally reached the station, the train has already left."],"The train left before Maria arrived, so the earlier action takes had + verb."),
+C("Last summer, Jonah ___ at the animal shelter every Saturday.",["volunteered","volunteers","has volunteered","will volunteer"],"Last summer is a finished time in the past, so it takes the simple past."),
+C("Which sentence correctly describes events in a novel?",["In <i>The Great Gatsby</i>, Nick moves to West Egg and soon meets his mysterious neighbor.","In <i>The Great Gatsby</i>, Nick moved to West Egg and soon meets his mysterious neighbor.","In <i>The Great Gatsby</i>, Nick moves to West Egg and soon met his mysterious neighbor.","In <i>The Great Gatsby</i>, Nick had moved to West Egg and soon meets his mysterious neighbor."],"Use the present tense, and keep using it, to describe what happens in a work of literature."),
+A("Select ALL the sentences that use verb tense correctly.",["The coach blew the whistle, and the players sprinted to the line.","Since 2020, the club has raised money for the food bank every spring.","The coach blows the whistle, and the players sprinted to the line.","Since 2020, the club raised money for the food bank every spring."],2,"Keep tenses consistent within a sentence, and use has + verb for an action that began in the past and continues now.")
 ]};
 
 SK.confused={n:"Confused Words",
-rule:"Check the meaning. Affect is usually a verb; effect is usually a noun. Than compares; then tells time. Their shows ownership; there is a place; they're means they are. Lose is to misplace; loose is not tight. Fewer counts items; less measures an amount.",
+rule:"Check the meaning. Affect is usually a verb; effect is usually a noun. Than compares; then tells time. Their shows ownership; there is a place; they're means they are. Lose is to misplace; loose is not tight. Fewer counts items; less measures an amount. A speaker implies; a listener infers.",
 q:[
 C(BW+"The new schedule will ___ every student in the school.",["affect","effect"]),
 C(BW+"The medicine had no noticeable ___.",["effect","affect"]),
@@ -808,11 +824,15 @@ C(BW+"I would rather walk ___ wait for the bus.",["than","then"]),
 C(BW+"The author ___ to a famous poem in the first chapter.",["alludes","eludes"],"To allude is to refer to something. To elude is to escape."),
 TF("The storm had a major *affect* on the harvest.","effect"),
 TF("The coach was *to* tired to argue with the referee.","too"),
-TF("My shoelace came *lose* during the race.","loose")
+TF("My shoelace came *lose* during the race.","loose"),
+C(BW+"The bright scarf was the perfect ___ to her gray coat.",["complement","compliment"],"A complement completes something or goes well with it. A compliment is praise."),
+C(BW+"The speaker never said it directly, but she seemed to ___ that the vote had been rigged.",["imply","infer"],"A speaker implies (suggests). A listener infers (concludes)."),
+C(BW+"___ turn is it to present the next slide?",["Whose","Who's"],"Whose shows ownership. Who's means who is."),
+TF("The forecast warned that a major storm was *eminent* and urged residents to prepare.","imminent")
 ]};
 
 SK.caps={n:"Capitalization",
-rule:"Capitalize proper nouns: specific people, places, organizations, days, months, languages, and titles used right before a name. Do not capitalize seasons, compass directions, family words after my/her/his, or school subjects that are not languages.",
+rule:"Capitalize proper nouns: specific people, places, organizations, events, holidays, days, months, languages, and titles used right before a name. In a title, capitalize the first word and every important word. Do not capitalize seasons, compass directions, family words after my/her/his, or school subjects that are not languages.",
 q:[
 CP("Next *Spring*, the band will travel to Sacramento.","spring"),
 CP("My favorite classes are *Chemistry* and Spanish.","chemistry"),
@@ -826,7 +846,14 @@ CP("He grew up in the *south* and moved to Oregon in 2015.","South"),
 CP("The Mississippi *river* flows into the Gulf of Mexico.","River"),
 CP("The *President* of our club collected the dues.","president"),
 C(WC,["I asked Aunt Rosa and my uncle to come.","I asked aunt Rosa and my Uncle to come.","I asked Aunt Rosa and my Uncle to come.","I asked aunt Rosa and my uncle to come."],"Capitalize a family word used as part of a name, but not after my."),
-C(WC,["Our history teacher assigned a chapter on World War II.","Our History teacher assigned a chapter on world war II.","Our history Teacher assigned a chapter on World war II.","Our History Teacher assigned a chapter on World War II."],"The name of the war is a proper noun; history teacher is not.")
+C(WC,["Our history teacher assigned a chapter on World War II.","Our History teacher assigned a chapter on world war II.","Our history Teacher assigned a chapter on World war II.","Our History Teacher assigned a chapter on World War II."],"The name of the war is a proper noun; history teacher is not."),
+CP("The museum is closed on *thanksgiving* Day.","Thanksgiving"),
+CP("My aunt works for the *department* of Motor Vehicles in Sacramento.","Department"),
+CP("The class studied the *civil* War and its effect on the South.","Civil"),
+CP("She hopes to major in *Biology* at a university in Oregon.","biology"),
+CP("Ships crossing the Pacific *ocean* must prepare for sudden storms.","Ocean"),
+C("Which title is capitalized correctly?",["The House on the Edge of Town","The House On The Edge Of Town","The house on the edge of town","the House on the Edge of Town"],"Capitalize the first word and every important word in a title. Short words such as the, on, and of stay lowercase unless they come first."),
+C(WC,["After the speech, Governor Ruiz met with the mayor of Fresno.","After the speech, governor Ruiz met with the Mayor of Fresno.","After the speech, Governor Ruiz met with the Mayor of fresno.","After the speech, governor ruiz met with the mayor of Fresno."],"A title is capitalized right before a name, but not when it is used without one.")
 ]};
 
 SK.spell={n:"Spelling",
@@ -845,7 +872,13 @@ SP("The mayor spoke to the local *goverment* about funding.","government"),
 SP("The trip was an unforgettable *experiance*.","experience"),
 SP("That decision was *truely* difficult.","truly"),
 SP("Students must *aquire* strong research skills.","acquire"),
-SP("Until *tommorow*, the lab will remain closed.","tomorrow")
+SP("Until *tommorow*, the lab will remain closed.","tomorrow"),
+SP("The team showed great *perseverence* in the final quarter.","perseverance"),
+SP("The city delayed *maintainance* on the bridge for two years.","maintenance"),
+SP("It was a *privelege* to hear the author speak.","privilege"),
+SP("The two leaders reached a *concensus* after hours of debate.","consensus"),
+SP("Please do not *embarass* your partner by reading her notes aloud.","embarrass"),
+SP("The *rythm* of the poem mimics a beating heart.","rhythm")
 ]};
 
 SK.quote={n:"Quotation Marks",
@@ -862,11 +895,19 @@ C(WS,[`According to the article, the city is "growing faster than planned."`,`Ac
 C(WS,[`"I'll be late," Maya said. "Start without me."`,`"I'll be late," Maya said, "Start without me."`,`"I'll be late", Maya said. "Start without me".`,`"I'll be late" Maya said. "start without me."`],"Two separate sentences of dialogue are separated by a period after the speaker tag."),
 C(WS,[`My brother said, "The teacher told us, 'Read the first chapter.'"`,`My brother said, "The teacher told us, "Read the first chapter.""`,`My brother said, 'The teacher told us, 'Read the first chapter.''`,`My brother said, "The teacher told us, Read the first chapter."`],"A quotation inside a quotation takes single quotation marks."),
 C(WS,[`The article "Rising Seas" appeared in last week's newspaper.`,`The article Rising Seas appeared in "last week's newspaper."`,`The article, Rising Seas, appeared in last week's newspaper.`,`The "article" Rising Seas appeared in last week's newspaper.`]),
-C(WS,[`The sign read, "No entry after dark."`,`The sign read "No entry after dark".`,`The sign read, No entry after dark."`,`The sign, read "No entry after dark."`])
+C(WS,[`The sign read, "No entry after dark."`,`The sign read "No entry after dark".`,`The sign read, No entry after dark."`,`The sign, read "No entry after dark."`]),
+C(WS,[`Have you read the poem "Mending Wall"?`,`Have you read the poem "Mending Wall?"`,`Have you read the poem, "Mending Wall"?`,`Have you read the poem "Mending Wall".?`],"The whole sentence is a question, but the title is not, so the question mark goes outside the closing quotation mark."),
+C(WS,[`My grandmother had one rule for "company dinners": everyone helps with the dishes.`,`My grandmother had one rule for "company dinners:" everyone helps with the dishes.`,`My grandmother had one rule for, "company dinners": everyone helps with the dishes.`,`My grandmother had one rule for "company dinners," everyone helps with the dishes.`],"Colons and semicolons go outside the closing quotation mark."),
+C(WS,[`"If we leave now," Dad said, "we can still make the early show."`,`"If we leave now," Dad said, "We can still make the early show."`,`"If we leave now," Dad said. "we can still make the early show."`,`"If we leave now" Dad said, "we can still make the early show."`],"When a speaker tag interrupts one sentence, a comma follows the tag and the quotation continues with a lowercase letter."),
+C("Which title should be placed in quotation marks?",["A chapter in a textbook","A textbook","A television series","A magazine"],"Parts of a larger work, such as chapters, articles, episodes, and songs, take quotation marks."),
+C(WS,[`The principal described the new schedule as "a work in progress."`,`The principal described the new schedule as, "a work in progress."`,`The principal described the new schedule as "a work in progress".`,`The principal described the new schedule, as "a work in progress."`],"A quoted phrase that fits into your own sentence needs no comma before it, and the period goes inside."),
+C(WS,[`"My favorite song is 'Here Comes the Sun,'" Elena said.`,`"My favorite song is "Here Comes the Sun,"" Elena said.`,`"My favorite song is 'Here Comes the Sun'," Elena said.`,`'My favorite song is "Here Comes the Sun,"' Elena said.`],"A title inside a quotation takes single quotation marks, and the comma goes inside both marks."),
+C("Which sentence needs quotation marks?",["The guide warned us, Stay on the marked trail.","The guide warned us to stay on the marked trail.","The guide warned us that we should stay on the marked trail.","The guide said that the trail was clearly marked."],"Only the first sentence gives the guide's exact words, so only it needs quotation marks."),
+C(WS,[`The essay "Small Towns, Big Questions" first appeared in <i>Coast Monthly</i>.`,`The essay <i>Small Towns, Big Questions</i> first appeared in "Coast Monthly."`,`The essay "Small Towns, Big Questions" first appeared in "Coast Monthly."`,`The essay Small Towns, Big Questions first appeared in Coast Monthly.`],"An essay is a short work, so it takes quotation marks. A magazine is a long work, so it is italicized.")
 ]};
 
 SK.hyph={n:"Hyphens & Dashes",
-rule:"Hyphenate words that work together as one adjective BEFORE a noun (a part-time job), but not after the noun and not after an -ly adverb (a highly paid actor). A pair of dashes sets off an interruption; a single dash adds emphasis at the end.",
+rule:"Hyphenate words that work together as one adjective BEFORE a noun (a part-time job), but not after the noun and not after an -ly adverb (a highly paid actor). Self- words and prefixes before a capital letter (mid-July) take a hyphen too. A pair of dashes sets off an interruption; a single dash adds emphasis at the end.",
 q:[
 C(WC,["She is a well-known author.","She is a well known author.","She is a wellknown author.","She is a well-known-author."]),
 C(WC,["It was a highly anticipated film.","It was a highly-anticipated film.","It was a highly anticipated-film.","It was a high-ly anticipated film."],"No hyphen follows an -ly adverb."),
@@ -880,7 +921,14 @@ C(WC,["The team made a last-minute decision.","The team made a last minute-decis
 C(WC,["The decision was made at the last minute.","The decision was made at the last-minute.","The decision was made at-the-last minute.","The decision was made at the lastminute."],"Here last minute is a noun phrase, not an adjective before a noun."),
 C(WC,["We need up-to-date information.","We need up to date information.","We need up-to date information.","We need up to-date information."]),
 C(WS,["Three cities—Reno, Tucson, and Fresno—submitted bids.","Three cities—Reno, Tucson, and Fresno, submitted bids.","Three cities, Reno, Tucson, and Fresno—submitted bids.","Three—cities Reno, Tucson, and Fresno—submitted bids."]),
-C(WC,["Her mother-in-law runs a family-owned bakery.","Her mother in law runs a family owned bakery.","Her mother-in-law runs a family owned-bakery.","Her mother in-law runs a family-owned bakery."])
+C(WC,["Her mother-in-law runs a family-owned bakery.","Her mother in law runs a family owned bakery.","Her mother-in-law runs a family owned-bakery.","Her mother in-law runs a family-owned bakery."]),
+C(WC,["The self-taught pianist performed in mid-July.","The selftaught pianist performed in mid July.","The self taught pianist performed in midJuly.","The self-taught pianist performed in mid July."],"Words that begin with self- take a hyphen, and so does a prefix attached to a capitalized word, such as mid-July."),
+C(WC,["A two-thirds majority is needed to pass the measure.","A two thirds majority is needed to pass the measure.","A two-thirds-majority is needed to pass the measure.","A twothirds majority is needed to pass the measure."],"A spelled-out fraction used as an adjective is hyphenated."),
+C("Which sentence uses a hyphen to prevent confusion?",["After the storm, workers had to re-cover the roof with new shingles.","After the storm, the town slowly began to re-cover.","After the illness, she needed a week to re-cover.","After the storm, workers had to recover the roof with new shingles."],"Re-cover (cover again) needs a hyphen so readers do not confuse it with recover (get better or get back)."),
+C(WC,["The assembly is for ninth- and tenth-grade students.","The assembly is for ninth and tenth-grade students.","The assembly is for ninth and tenth grade-students.","The assembly is for ninth-and-tenth grade students."],"When two compound adjectives share an ending, keep a hyphen after the first one: ninth- and tenth-grade."),
+C(WS,["Flour, sugar, butter—these are the only ingredients you need.","Flour, sugar, butter, these are the only ingredients you need.","Flour, sugar—butter these are the only ingredients you need.","Flour—sugar—butter—these are the only ingredients you need."],"A dash can separate a list at the start of a sentence from the statement that sums it up."),
+{t:'tp',q:"Tap the word that is missing a hyphen.",s:"The district hired a *fulltime* nurse for every campus.",w:'It should be "full-time," because the two words work together as one adjective before nurse.'},
+{t:'tp',q:"Tap the word that should NOT be hyphenated.",s:"The *newly-elected* senator thanked her campaign volunteers.",w:'It should be "newly elected." No hyphen follows an -ly adverb.'}
 ]};
 
 // ---------- RESEARCH LAB ----------
@@ -899,7 +947,14 @@ C("A student finds an article with no author, no date, and no sources. What shou
 C("Which source would be most useful for current information about a fast-changing technology?",["An article published this year by a technology researcher","A textbook from 2005","A novel about robots","An undated web page"]),
 C("Why should a researcher be cautious about a nutrition study paid for by a candy company?",["The company may benefit from particular results.","Candy companies cannot hire scientists.","Paid studies are always false.","Nutrition cannot be studied."]),
 C("Which question is LEAST helpful for judging a source's credibility?",["Is the page attractive?","Who wrote it?","When was it published?","What evidence does it give?"]),
-C("Which is the best source for an author's own opinion about her novel?",["A published interview with the author","A fan's review","A summary on a study website","A classmate's essay"])
+C("Which is the best source for an author's own opinion about her novel?",["A published interview with the author","A fan's review","A summary on a study website","A classmate's essay"]),
+SRC("whether a local river is safe for swimming",["Water-testing results posted by the county health department","A rafting company's advertisement","A neighbor's post saying the water looks clean","A fishing video from five years ago"]),
+SRC("teen sleep habits",["A survey of 10,000 teens published by a national health organization","An interview with one tired classmate","A mattress company's blog post","A social media poll with 50 responses"]),
+C("Which is a secondary source about the 1963 March on Washington?",["A historian's book analyzing the march decades later","A recording of a speech given at the march","A photograph taken at the march","A letter a marcher wrote that week"],"A secondary source interprets events from a later point of view. The others were created at the time."),
+C("A website's address ends in .org. What does that tell you about its credibility?",["Very little; anyone can register a .org address, so the content still needs checking.","It is always unbiased.","It must be run by the government.","It is a scholarly journal."]),
+C("Two credible sources give different numbers for the same statistic. What should a researcher do?",["Check when each was published and how each one measured the number","Use whichever number best supports the claim","Average the two numbers without mentioning it","Drop the topic from the paper"]),
+C("What is the best way to check an unfamiliar website's reputation?",["Search for what other trusted sources say about the site","Read only the site's own About page","Count how many ads the site has","Check whether the site has a logo"],"Checking what independent sources say about a site, rather than what it says about itself, is called lateral reading."),
+C("An article quotes an expert but never names her or says where she works. How does this affect its credibility?",["It weakens it, because readers cannot check the expert's qualifications.","It strengthens it, because experts are always reliable.","It has no effect.","It makes the article a primary source."])
 ]};
 
 SK.relev={n:"Relevant Evidence",
@@ -916,7 +971,15 @@ C("Which information best answers this research question?",["Air sensors recorde
 C("Which information would NOT be relevant to a report on the causes of the Dust Bowl?",["Popular songs of the 1930s","Years of severe drought","Plowing that removed native grasses","Strong winds across the plains"]),
 C("Which research question is focused enough for a five-page report?",["How did the 1906 earthquake change building rules in San Francisco?","What is the history of California?","Why do earthquakes happen everywhere?","What are some facts about cities?"]),
 C("Which source would be most relevant for a report on how social media affects teenagers' sleep?",["A study measuring teens' screen use and hours of sleep","An article on the history of the telephone","A guide to starting a social media account","A report on adults' exercise habits"]),
-C("Which claim does this fact best support?",["The school should start a program to reduce food waste.","The cafeteria should extend its hours.","Students should bring lunch from home.","School lunches should cost less."],undefined,"Fact: The school's cafeteria throws away 300 pounds of food a week.")
+C("Which claim does this fact best support?",["The school should start a program to reduce food waste.","The cafeteria should extend its hours.","Students should bring lunch from home.","School lunches should cost less."],undefined,"Fact: The school's cafeteria throws away 300 pounds of food a week."),
+REL("Community college should be free for local residents.",["After one state made community college free, enrollment rose sharply, with the largest gains among low-income students.","Community colleges offer evening classes.","Some community colleges have their own sports teams.","Many campuses have crowded parking lots."]),
+REL("Music classes improve students' math skills.",["Students who took two years of music scored higher on a state math test than similar students who did not.","Many famous musicians never finished school.","Music classes require expensive instruments.","Most students enjoy listening to music."]),
+REL("The school should ban single-use plastic water bottles.",["A campus recycling audit counted 4,000 plastic bottles in the trash each month.","Water is essential for good health.","Reusable bottles come in many colors.","Bottled water became popular in the 1990s."]),
+C("Which information best answers this research question?",["Students who used the tutoring center raised their grades by an average of half a letter.","The tutoring center is open four days a week.","Tutors must pass a training course.","The center is located in the library."],undefined,"Research question: Does the school's tutoring center improve student grades?"),
+C("A student is researching how social media affects voter turnout among young adults. Which source is LEAST relevant?",["A history of the first social media websites","A study comparing young adults' online activity with their voting records","A survey of first-time voters about where they get news","An election office report on turnout by age group"]),
+C("Which research question is too broad for a five-page report?",["How has technology changed the world?","How did California's ban on texting while driving affect crash rates?","Do later start times improve attendance at Fresno high schools?","How did the Dust Bowl change farming practices in Oklahoma?"]),
+C("Which fact would be relevant evidence AGAINST this claim?",["In a national survey, most teens said homework helped them prepare for tests.","Many teens play sports after school.","Homework is assigned in most subjects.","Some teachers grade homework only for completion."],"Relevant evidence can also challenge a claim. This survey speaks directly to whether homework helps.","Claim: Homework has no benefit for high school students."),
+C("Why is this evidence NOT relevant to the claim?",["It shows that the club is popular, not that it improves health.","It is a statistic.","It comes from the school.","It is too specific."],undefined,"Claim: The school's walking club improves students' health. Evidence: Over 200 students signed up for the walking club this year.")
 ]};
 
 SK.para2={n:"Paraphrase vs. Plagiarism",
@@ -933,15 +996,22 @@ C("Which information does NOT need a citation?",["The fact that a week has seven
 C("A student restates an author's idea entirely in her own words. Does she need to cite the author?",["Yes, because the idea came from the author","No, because the words are her own","Only if the author is famous","Only if the teacher asks"]),
 C("Which is an example of plagiarism?",["Turning in a paragraph from a website as your own writing","Quoting a sentence with quotation marks and a citation","Summarizing an article and naming its author","Stating a fact that everyone knows"]),
 C("What is the main difference between a summary and a paraphrase?",["A summary is much shorter and covers only the main points.","A summary does not need a citation.","A paraphrase uses the author's exact words.","A paraphrase is always longer than the source."]),
-C("A student changes every third word of a source to a synonym and adds no citation. What is this?",["Plagiarism, because the structure and ideas are still the author's","Acceptable, because the words are different","A summary","A direct quotation"])
+C("A student changes every third word of a source to a synonym and adds no citation. What is this?",["Plagiarism, because the structure and ideas are still the author's","Acceptable, because the words are different","A summary","A direct quotation"]),
+PP("Volunteers planted 4,000 trees along the river in a single weekend, restoring shade to the water. (Morales)","Morales reports that over just two days, volunteers lined the riverbank with 4,000 new trees, giving the water shade once more.","Volunteers planted 4,000 trees along the river in a single weekend, restoring shade to the water.","Volunteers planted 4,000 trees by the river in one weekend, restoring shade to the water (Morales)."),
+PP("Early humans tamed fire long before they invented farming. (Ibarra)","According to Ibarra, people controlled fire for a very long time before they began to grow crops.","Early humans tamed fire long before they invented farming.","Early people tamed fire long before they invented agriculture (Ibarra)."),
+PP("Many coastal cities could face regular flooding by the end of the century. (Fischer)","Fischer warns that before the year 2100, frequent floods may become normal for numerous cities near the ocean.","Many coastal cities could face regular flooding by the end of the century.","Numerous coastal cities could face frequent flooding by the century's end (Fischer)."),
+C("What is patchwriting?",["Copying a source's sentence and swapping in a few synonyms","Combining quotations from several sources, each with a citation","Writing a summary in your own words","Taking notes in bullet points"],"Patchwriting keeps the source's sentence structure, so it is not a true paraphrase."),
+C("A student summarizes a chapter in her own words but forgets to name the author. What is the problem?",["It is plagiarism, because the ideas still belong to the author.","There is no problem, because the words are her own.","It counts as a direct quotation.","Summaries never need citations."]),
+C("What is the best way to make sure you have truly paraphrased a source?",["Cover the original, write the idea from memory, and then compare to check that your words and structure are different","Count how many words you changed","Make your version exactly the same length","Look up a synonym for every noun"]),
+C(`A writer copied the words "unlikely to recover without help" exactly from Rivera's article. Which sentence handles them correctly?`,[`Rivera argues that the town's economy is "unlikely to recover without help" (12).`,`Rivera argues that the town's economy is unlikely to recover without help (12).`,`Rivera argues that "the town's economy is" unlikely to recover without help (12).`,`"Rivera argues" that the town's economy is unlikely to recover without help (12).`],"Words copied exactly from a source need quotation marks, even when the writer also gives a citation."),
+A("Select ALL the situations that count as plagiarism.",["Pasting a paragraph from a website into your essay without quotation marks or a citation","Presenting a classmate's ideas from his essay as your own","Quoting an expert with quotation marks and a citation","Summarizing a source in your own words and naming its author"],2)
 ]};
 
-SK.cite={n:"Using Quotations",
-rule:"Introduce a quotation with a signal phrase that names the source, make it fit the grammar of your sentence, and follow it with your own explanation. Never drop a quotation in as a sentence of its own.",
+SK.cite={n:"Introducing Quotations",
+rule:"Introduce a quotation with a signal phrase that names the source and uses a verb that fits (states, argues, admits), then follow it with your own explanation. Use an ellipsis for words you leave out and square brackets for words you add. Never drop a quotation in as a sentence of its own.",
 q:[
 C(INTQ,[`Biologist Ana Ruiz explains that reefs are "the nurseries of the sea."`,`Reefs are important. "The nurseries of the sea."`,`"The nurseries of the sea." This is what reefs are.`,`Ana Ruiz, reefs are "the nurseries of the sea."`]),
 C(INTQ,[`According to the report, the program "cut waste by half in its first year."`,`The program worked. "Cut waste by half in its first year."`,`The report "cut waste by half in its first year."`,`"Cut waste by half in its first year" according to.`]),
-C("Which sentence fits the quotation into its own grammar?",[`The mayor promised that the city would "repair every road by spring."`,`The mayor promised that "we will repairs every road by spring."`,`The mayor promised "repair every road by spring" that the city.`,`The mayor promised that the city "repair every road by spring."`]),
 C("Which sentence gives proper credit?",[`As historian Maria Santos writes, the strike "changed labor law for a generation."`,`The strike "changed labor law for a generation."`,`Someone wrote that the strike "changed labor law for a generation."`,`It is said the strike changed labor law for a generation.`]),
 C("Which sentence avoids a dropped quotation?",[`The author admits her doubts: "I was never certain we would finish."`,`The author had doubts. "I was never certain we would finish."`,`"I was never certain we would finish." The author had doubts.`,`The author had doubts, "I was never certain we would finish."`],"The quotation is attached to the writer's own sentence with a colon."),
 C("Which signal phrase is most appropriate for introducing an expert's research finding?",["A recent study by Dr. Lee found that","I think that","Everybody knows that","Some website said that"]),
@@ -950,7 +1020,16 @@ C("Which verb best introduces a source that argues strongly for a position?",["c
 C("Which verb best introduces a source that reports neutral information?",["states","insists","complains","boasts"]),
 C("When is it better to quote a source directly rather than paraphrase it?",["When the exact wording is especially powerful or precise","When the passage is very long","When you do not understand the passage","Whenever possible"]),
 C("A writer wants to leave out a few words from the middle of a quotation. What should the writer use?",["An ellipsis (...)","A dash","Parentheses","Nothing"]),
-C("A writer adds a word to a quotation to make it clear. How should the added word be marked?",["With square brackets","With quotation marks","With a hyphen","With italics"])
+C("A writer adds a word to a quotation to make it clear. How should the added word be marked?",["With square brackets","With quotation marks","With a hyphen","With italics"]),
+C(INTQ,[`Economist Lena Ford warns that rising rents are "pushing teachers out of the cities where they work."`,`Rising rents. "Pushing teachers out of the cities where they work."`,`"Pushing teachers out of the cities where they work." Rents are rising.`,`Lena Ford, "pushing teachers out of the cities where they work."`]),
+C("Which signal verb best introduces a source that admits a weakness in its own argument?",["concedes","insists","proves","claims"],"Concedes means admits that something is true, often reluctantly."),
+C("Which signal verb best introduces a source that disagrees with another expert?",["disputes","notes","describes","observes"]),
+C("A source's words are being quoted to show that she is worried. Which signal verb fits best?",["cautions","celebrates","jokes","agrees"]),
+C("What is wrong with how this writer uses the quotation?",["The quotation is dropped in with no signal phrase to introduce it.","The quotation is too short.","It names the source.","It explains the quotation."],undefined,`Many teens are not getting enough sleep. "Students who slept fewer than seven hours reported more stress" (Hale 12).`),
+C("Which sentence best follows up this quotation with the writer's own explanation?",["In other words, the problem is not too few books but too few people who can reach them.","The library has many books.","Rivera wrote this on page 9.","Another quotation also says something about libraries."],undefined,`Rivera writes that the library "owns more books than ever and lends fewer each year" (9).`),
+C("Which signal phrase gives the reader the most useful information about the source?",["According to marine biologist Kim Osei, who has studied reefs for twenty years,","Someone online says","A person once wrote","It is said that"]),
+C("Which sentence correctly introduces a quotation from an article with no author?",[`An article in <i>Coast Monthly</i> notes that the ferry "lost money for six straight years" ("Last Ferry" 15).`,`Someone wrote that the ferry "lost money for six straight years."`,`The author, whoever it is, says the ferry "lost money for six straight years."`,`"Lost money for six straight years" ("Last Ferry" 15).`],"With no author, name the publication or the article in your signal phrase, and cite a short form of the title."),
+A("Select ALL the signal phrases that introduce a quotation effectively.",["As historian Ana Ruiz argues,","In her 2021 study, psychologist Mia Lane found that","This quote says","Here is a quotation:"],2,"Effective signal phrases name the source and use a verb that shows what the source is doing.")
 ]};
 
 // ---------- WORD WORKS ----------
@@ -969,11 +1048,19 @@ VC("skeptical","The scientists remained skeptical of the claim until they could 
 VC("advocate","Parents who advocate for later start times have spoken at every board meeting.",["argue in favor of","vote against","complain about","pay for"]),
 VC("mitigate","Planting trees along the highway helped mitigate the noise, though it did not eliminate it.",["reduce","measure","cause","ignore"]),
 VC("inevitable","With the dam weakened and the river still rising, a flood seemed inevitable.",["certain to happen","unlikely","preventable","harmless"]),
-VC("concise","The speech was concise; in under two minutes she had made all three points.",["brief and clear","loud","emotional","disorganized"])
+VC("concise","The speech was concise; in under two minutes she had made all three points.",["brief and clear","loud","emotional","disorganized"]),
+VC("ostentatious","Instead of a simple ring, he bought an ostentatious diamond the size of a marble, hoping everyone would notice.",["showy","modest","fake","affordable"]),
+VC("pragmatic","Rather than wait for a perfect plan, the pragmatic manager chose the solution that could be finished by Friday.",["practical","idealistic","careless","famous"]),
+VC("ephemeral","Fame on social media is often ephemeral: a video that is everywhere on Monday is forgotten by Friday.",["short-lived","valuable","widespread","dangerous"]),
+VC("deter","Bright lights and cameras were installed to deter thieves from breaking into the store.",["discourage","attract","catch","confuse"]),
+VC("conspicuous","In her bright orange jacket, Lena was conspicuous in a crowd of gray suits.",["easy to notice","uncomfortable","hidden","late"]),
+VC("tenacious","The tenacious reporter called the mayor's office every day for three months until someone finally answered her questions.",["persistent","rude","nervous","honest"]),
+VC("frugal","My frugal grandfather reused envelopes, repaired his own shoes, and never threw away a rubber band.",["careful with money","forgetful","wealthy","unfriendly"]),
+VC("conduct","Before the new park is designed, the city will conduct a survey of nearby residents.",["carry out","lead an orchestra","behave","transmit electricity"],"Conduct has several meanings. Here, the city is carrying out a survey.")
 ]};
 
 SK.roots={n:"Roots & Word Parts",
-rule:"Break an unfamiliar word into parts. Common pieces: bene (good), mal (bad), chron (time), bio (life), aud (hear), spec (look), scrib or script (write), port (carry), pre (before), post (after), anti (against), sub (under), inter (between), in- (not).",
+rule:"Break an unfamiliar word into parts. Common pieces: bene (good), mal (bad), chron (time), bio (life), aud (hear), spec (look), scrib or script (write), port (carry), dict (say), vid or vis (see), cred (believe), pre (before), post (after), retro (back), anti (against), sub (under), inter (between), circum (around), in- (not).",
 q:[
 C("The root chron, as in chronological and synchronize, means",["time","color","order","sound"]),
 C("The prefix mal-, as in malfunction and malnutrition, means",["bad","large","many","new"]),
@@ -987,7 +1074,14 @@ C("The root bio, as in biology and biography, means",["life","book","two","earth
 C("Based on its parts, what does antisocial behavior do?",["goes against what society expects","helps society","studies society","comes before society"]),
 C("The root spec, as in inspect and spectator, means",["look","build","speak","breathe"]),
 C("Based on its parts, what does incredible literally mean?",["not believable","very large","full of credit","believed again"]),
-C("The root port, as in transport and portable, means",["carry","door","part","pour"])
+C("The root port, as in transport and portable, means",["carry","door","part","pour"]),
+C("The root dict, as in predict and contradict, means",["say","see","carry","write"],"To predict is to say beforehand; to contradict is to say the opposite."),
+C("The root vid or vis, as in video and visible, means",["see","live","build","throw"]),
+C("Based on its parts, what does omnivore most likely mean?",["an animal that eats all kinds of food","an animal that eats only plants","an animal that hunts at night","an animal that lives in water"],"Omni means all, and vor means eat."),
+C("The prefix circum-, as in circumference and circumnavigate, means",["around","under","against","half"]),
+C("Based on its parts, what does incredulous most likely describe?",["someone who does not believe what they hear","someone who is very generous","someone who is easily angered","someone who believes everything"],"In- means not, and cred means believe."),
+C("The root photo, as in photograph and photosynthesis, means",["light","picture","plant","sound"],"Photo comes from the Greek word for light. A photograph is \"light writing.\""),
+C("Based on its parts, what does retrospective most likely mean?",["looking back at the past","looking ahead to the future","looking closely at a detail","looking away in shame"],"Retro means back, and spec means look.")
 ]};
 
 SK.conn={n:"Connotation",
@@ -1005,7 +1099,14 @@ C("Which word has the most positive connotation?",["confident","arrogant","cocky
 C("A writer wants to show approval of a careful spender. Which sentence fits?",["She is economical.","She is a penny-pincher.","She is tightfisted.","She is cheap."]),
 C("How would replacing said with whined change this sentence?",["It would make him sound childish and annoying.","It would make him sound more reasonable.","It would make the test sound easier.","It would not change the meaning."],undefined,"He said that the test was unfair."),
 C("Which word has the most negative connotation?",["scheme","plan","strategy","proposal"]),
-C("Which word describes being young in a positive way?",["youthful","childish","immature","juvenile"])
+C("Which word describes being young in a positive way?",["youthful","childish","immature","juvenile"]),
+C("Which word has the most negative connotation?",["smirk","smile","grin","beam"]),
+C("A reviewer wants to describe a quiet restaurant positively. Which word fits best?",["peaceful","dead","empty","deserted"]),
+C("Which sentence presents the senator most positively?",["The senator explained her position.","The senator lectured the audience on her position.","The senator ranted about her position.","The senator droned on about her position."]),
+C("Which word has the most neutral connotation?",["smell","stench","reek","stink"]),
+C("Compared with waited, how does the word lurked change this sentence?",["It makes the man seem threatening and suspicious.","It makes the man seem patient.","It shows that the man arrived early.","It does not change the meaning."],undefined,"A man lurked near the entrance of the bank."),
+C("Which word suggests the most admiration?",["visionary","dreamer","daydreamer","schemer"]),
+C("A news report wants to describe the people at a protest neutrally. Which word fits best?",["demonstrators","rioters","agitators","troublemakers"])
 ]};
 
 SK.fig={n:"Figurative Language",
@@ -1023,7 +1124,14 @@ FM("She had a mountain of homework waiting at home.",["She had a very large amou
 FM("The old car coughed twice and refused to start.",["The engine sputtered and failed.","The driver was sick.","The car was brand new.","The car started easily."]),
 FM("After the loss, the locker room was a tomb.",["It was silent and gloomy.","It was underground.","It was crowded.","It was cold."]),
 C("What is the effect of this comparison?",["It emphasizes how quickly the rumor traveled.","It suggests the rumor was true.","It shows that the rumor was about a fire.","It suggests that few people heard it."],undefined,"The rumor spread like wildfire."),
-FM("Marta is the glue of this team.",["She holds the team together.","She is slow.","She causes arguments.","She is new to the team."])
+FM("Marta is the glue of this team.",["She holds the team together.","She is slow.","She causes arguments.","She is new to the team."]),
+FT("The stars winked at us from the dark sky.",["Personification","Simile","Hyperbole","Literal statement"]),
+FT("I've told you a million times to close the door.",["Hyperbole","Metaphor","Personification","Literal statement"]),
+FT("The rain fell steadily for three days.",["Literal statement","Personification","Metaphor","Hyperbole"]),
+FT("Her words were daggers.",["Metaphor","Simile","Hyperbole","Literal statement"]),
+FM("The hallway was a river of students rushing toward the exits.",["The students moved in a large, steady flow.","The hallway had flooded.","The students were swimming.","The hallway was empty."]),
+FM("Opportunity knocked, but he was too busy to answer.",["He missed a chance because he was distracted.","Someone was at his door.","He was afraid of visitors.","He was waiting for good news."]),
+C("What is the effect of this simile?",["It shows that the speaker felt exposed, with nowhere to hide.","It shows that the speaker was outdoors.","It suggests that the speaker felt confident.","It describes the classroom's decorations."],undefined,"On the first day of school, I felt like a goldfish in a bowl, with every eye in the room on me.")
 ]};
 
 // ---------- ARGUMENT ARENA ----------
@@ -1041,7 +1149,15 @@ C("Why do strong arguments include a counterclaim?",["Addressing the other side 
 C("Which claim is too broad to support in a short essay?",["Technology is bad.","Phones should be stored in lockers during class.","The school should add a coding elective.","The library should lend laptops overnight."]),
 C("Which sentence is a claim that can be supported with evidence?",["A four-day school week would lower costs without hurting achievement.","Mondays are the worst.","School is boring.","Everyone hates long weeks."]),
 C("Which phrase best introduces a counterclaim?",["Critics argue that","For example,","As a result,","In addition,"]),
-C("Which transition best introduces a rebuttal after a counterclaim?",["Nevertheless,","Similarly,","For instance,","Meanwhile,"])
+C("Which transition best introduces a rebuttal after a counterclaim?",["Nevertheless,","Similarly,","For instance,","Meanwhile,"]),
+CC("Cities should ban gas-powered leaf blowers.",["Electric leaf blowers cost more and may not have the power that landscaping crews need.","Gas leaf blowers are loud.","Leaf blower exhaust pollutes the air.","Many residents complain about the noise."]),
+CC("High school students should have to complete community service to graduate.",["Required service can turn volunteering into a chore and crowd out paid jobs that some students need.","Community service teaches responsibility.","Many colleges value volunteer work.","Local food banks need more help."]),
+C("Which sentence is an arguable claim rather than a statement of fact?",["The state should lower the voting age to sixteen.","The voting age in the United States is eighteen.","The Twenty-Sixth Amendment was ratified in 1971.","Some countries allow sixteen-year-olds to vote."]),
+C("Which revision makes this claim more specific and arguable?",["The school should add a 30-minute advisory period so that every student has an adult who checks in each week.","Schools should be better.","Advisory periods exist at some schools.","Some students like their teachers."],undefined,"Claim: Schools need to help students more."),
+C("Which sentence concedes a point before rebutting it?",["Although uniforms cost families money up front, they save money over a full year of school clothes.","Uniforms are the best choice for every school.","Some schools require uniforms.","Uniforms come in many colors."],"A concession admits what is true about the other side; the rebuttal then answers it."),
+C("Which is the most effective rebuttal to this counterclaim?",["Districts that made the switch partnered with community centers to offer low-cost programs on the fifth day.","Many parents work full-time.","A four-day week saves money on buses.","Students enjoy long weekends."],"A rebuttal answers the specific objection. Saving money on buses supports the claim, but it does not answer the worry about childcare.","Counterclaim: A four-day school week would leave working parents without childcare on the fifth day."),
+C("Which statement is NOT an arguable claim?",["Pizza is the most delicious food.","The cafeteria should serve pizza more often because it is the best-selling lunch.","Schools should limit sugary drinks to improve student health.","Fast-food restaurants should post calorie counts."],"A personal taste cannot be proven or disproven with evidence, so it is not an arguable claim."),
+C("What is a qualified claim?",["A claim limited with words such as most, often, or in many cases so that it can be fully supported","A claim made by an expert","A claim with no evidence","A claim that agrees with the counterclaim"])
 ]};
 
 SK.evid={n:"Strongest Evidence",
@@ -1058,10 +1174,18 @@ STR("The new crosswalk has made the intersection safer.",["Collisions there fell
 C("Which is a personal story rather than statistical evidence?",["My neighbor lost ten pounds after she started walking to work.","Forty percent of commuters in the study walked to work.","Average commute times rose by six minutes.","Two-thirds of residents own a car."]),
 C("Which evidence is weakest?",["Salads are obviously better than anything else.","A student survey showed 70 percent would buy salad at least weekly.","A nearby school doubled vegetable sales after adding one.","The district nutritionist recommends more fresh options."],"It is an unsupported opinion.","Claim: The cafeteria should add a salad bar."),
 C("Which evidence would be most convincing in an essay about vaccine safety?",["Results from large clinical trials","A celebrity's opinion","One parent's story","A popular video"]),
-C("Why is this evidence weak?",["It is based on a small, personal sample.","It includes a number.","It comes from an expert.","It is too specific."],undefined,"Everyone I know thinks the dress code is unfair.")
+C("Why is this evidence weak?",["It is based on a small, personal sample.","It includes a number.","It comes from an expert.","It is too specific."],undefined,"Everyone I know thinks the dress code is unfair."),
+STR("The district should offer more career and technical classes.",["Graduates of the district's welding program had a 90 percent job placement rate within six months.","Welding is an interesting skill.","Some students like working with their hands.","The district has offered a few technical classes for years."]),
+STR("Banning phones during class improves learning.",["Economists who studied schools before and after phone bans found that test scores rose, especially among struggling students.","Phones can be distracting.","My friend gets better grades without her phone.","Phones are expensive to replace when they break."]),
+STR("Public libraries are still essential.",["Last year, the county's libraries logged over 300,000 computer sessions, many by residents with no internet at home.","Libraries have been around for centuries.","Some people still like the smell of books.","Libraries are quiet places."]),
+STR("A new park would reduce crime in the neighborhood.",["A study of five similar cities found that crime fell 12 percent near newly built parks.","A police officer said he thinks parks are nice.","Most people feel safe in parks during the day.","Parks have benches and trees."]),
+C("Which change would make this evidence stronger?",["Replace it with survey results from many students at several schools","Add an exclamation point","Move it to the conclusion","Repeat it twice"],undefined,"Evidence: One student told me that the new lunch schedule is better."),
+C("Why is this evidence weak?",["The source profits from the conclusion.","It includes a percentage.","It is about teenagers.","It is recent."],undefined,"Claim: Energy drinks are safe for teens. Evidence: An energy drink company's website says 95 percent of its customers are satisfied."),
+A("Select ALL the pieces of evidence that strongly support this claim: Schools should start later.",["A study found that students at later-starting schools slept 45 more minutes a night.","Districts that changed start times reported fewer car crashes involving teen drivers.","My brother says he is always tired in first period.","Everyone knows teenagers like to sleep in."],2,"Strong evidence is specific and measured. A single story or a vague generalization is weak."),
+C("Which is an example of anecdotal evidence?",["A single story about one person's experience","Results from a large survey","An official crime statistic","Findings from a peer-reviewed study"],"Anecdotal evidence comes from personal stories. It can add color, but it cannot prove a general claim.")
 ]};
 
-SK.intro2={n:"Intros & Conclusions",
+SK.intro2={n:"Essay Openings & Endings",
 rule:"An introduction should engage the reader and state the claim or main idea. A conclusion should follow from the essay and show why it matters, without adding a new argument or simply announcing that the essay is over.",
 q:[
 C("Which is the most effective introduction for an argument that schools should start later?",["Every weekday, millions of teenagers sit in first period half asleep; a later bell could change that.","In this essay I will talk about school start times.","School starts in the morning.","There are many opinions about many things."]),
@@ -1075,7 +1199,15 @@ C("What should a conclusion NOT do?",["Introduce a brand-new argument","Connect 
 C("Which conclusion best follows an essay arguing that homework should be limited?",["When assignments are fewer and better, students gain both learning and sleep, and lose only the busywork.","Homework has been around for a long time.","Also, school lunches should be longer.","I hope you liked my essay."]),
 C("Which sentence would be the best hook for an essay about food waste?",["The average school cafeteria throws away enough food each week to feed dozens of families.","Food waste is the topic of this essay.","Food is something people eat.","I will now explain food waste."]),
 C("What should the introduction of an argument essay always make clear?",["The writer's position on the issue","Every piece of evidence","The writer's favorite source","The conclusion's last sentence"]),
-C("Which revision improves this conclusion?",["Recycling conserves resources, saves energy, and reduces landfill waste, which makes it worth every household's effort.","So, recycling is good, like I said.","Recycling is good, and that's that.","Anyway, recycle."],undefined,"So yeah, that's why recycling is good.")
+C("Which revision improves this conclusion?",["Recycling conserves resources, saves energy, and reduces landfill waste, which makes it worth every household's effort.","So, recycling is good, like I said.","Recycling is good, and that's that.","Anyway, recycle."],undefined,"So yeah, that's why recycling is good."),
+C("Which hook would best open an essay arguing that schools should teach cooking?",["Most students can solve for x, but many cannot boil an egg.","Cooking is when you make food.","This essay will discuss cooking classes.","The dictionary defines cooking as preparing food with heat."]),
+C("Which thesis statement best previews the essay's main points?",["Later start times would improve students' health, attendance, and grades.","Start times are an interesting topic.","Many schools start early.","I will write about start times."]),
+C("Which is the weakest way to end an essay?",["That is why I think what I think. The end.","By funding the program now, the city can prevent much costlier problems later.","The choice is simple: protect the park, or lose it for good.","If one small garden can change a block, imagine what ten could do."]),
+C("What is the main weakness of this conclusion?",["It only restates the thesis without showing why the issue matters.","It introduces a new argument.","It is far too long.","It asks the reader a question."],undefined,"In conclusion, the city should build more bike lanes because they reduce traffic, pollution, and injuries."),
+C("Which sentence best connects this hook to a thesis about the decline of local news?",["Stories like this are becoming common as local newspapers close across the country.","Newspapers are printed on paper.","My grandfather reads the newspaper every morning.","This essay is about the news."],undefined,"Hook: Last spring, our town council raised property taxes, and almost no one knew until the bills arrived."),
+C("Which strategy does this conclusion use?",["A call to action","A new counterclaim","A dictionary definition","A list of sources"],undefined,"Write to your representative this week, and ask her to keep the library open on weekends."),
+C("Which opening is most appropriate for a formal research paper?",["About one in five California public school students is an English learner, a share that shapes many decisions about school funding.","OMG, so many students are learning English!","You won't believe how many students are learning English.","I've always wondered about English learners."]),
+C("Where does the thesis statement usually appear in a short argument essay?",["At the end of the introduction","In the first sentence of the conclusion","In the middle of the second body paragraph","In the title"])
 ]};
 
 SK.elab={n:"Elaboration",
@@ -1092,7 +1224,15 @@ ELB("Claim: Bike lanes make streets safer. Evidence: Cities that added protected
 C("Which sentence adds a relevant example?",["For instance, replacing plastic trays with washable ones eliminated thousands of pounds of trash at one campus.","Waste is a problem.","Schools are large buildings.","Changes can be small."],undefined,"Small changes can reduce a school's waste."),
 C("Which sentence merely repeats the evidence instead of explaining it?",["There were twelve collisions before and three after.","The sharp decline indicates that drivers now slow down at the intersection.","Fewer collisions mean fewer injuries for students walking to school.","This result suggests that similar crosswalks could help at other schools."],undefined,"Evidence: Collisions fell from twelve to three after the crosswalk was installed."),
 C("Which detail best develops this topic sentence?",["Many abandoned farms they had worked for decades and drove west with whatever fit in a single car.","The Dust Bowl happened in the 1930s.","Dust is made of small particles.","Some families were large."],undefined,"The Dust Bowl forced families to make painful choices."),
-C("Which phrase most clearly signals that a writer is about to explain evidence?",["This shows that","In addition,","On the other hand,","Meanwhile,"])
+C("Which phrase most clearly signals that a writer is about to explain evidence?",["This shows that","In addition,","On the other hand,","Meanwhile,"]),
+ELB("Claim: The school should offer free tutoring. Evidence: Students who attended tutoring twice a week raised their math grades by an average of one letter.",["The steady improvement suggests that regular help, not natural talent, made the difference.","Math is a required subject.","Tutoring happens after school.","The grades were in math."]),
+ELB("Claim: Teens should learn to cook. Evidence: Young adults who can cook eat out far less often.",["Eating out less saves money and gives people more control over what goes into their meals.","Cooking requires a stove.","Restaurants are popular.","Young adults are over eighteen."]),
+ELB("Claim: The city's recycling program needs better education. Evidence: Nearly a quarter of what residents put in recycling bins cannot actually be recycled.",["When that much of a bin is trash, whole loads can be rejected, so teaching residents what belongs there would help the program work.","Recycling bins are blue.","A quarter is 25 percent.","Some people do not recycle at all."]),
+ELB("Claim: Museums should be free for students. Evidence: When one museum dropped its student fee, school-group visits doubled.",["The jump shows that cost, not lack of interest, was keeping students away.","The museum has many paintings.","Some students visited twice.","Museums are large buildings."]),
+C("Which sentence best explains how the evidence supports the claim?",["Because shade keeps pavement cooler, the trees directly reduce the heat that makes summers dangerous for residents.","Trees can grow very tall.","The study was about trees.","Heat is measured in degrees."],undefined,"Claim: The city should plant trees in its hottest neighborhoods. Evidence: Streets lined with trees measured up to ten degrees cooler at noon."),
+C("What is the main weakness of this paragraph?",["It lists evidence but never explains how the evidence supports the claim.","It has no claim.","It includes a study.","It uses too many transitions."],undefined,"School should start later. A study found that students at later-starting schools slept more. Another study found attendance improved. Many teens are tired."),
+C("Which question should a writer ask when elaborating on evidence?",["So what? What does this evidence show about my claim?","How can I make this paragraph longer?","What new topic could I add?","Which source has the longest title?"]),
+C("Which sentence adds a relevant example to support this point?",["When the town of Riverside added a bus route to its high school, attendance rose the next semester.","Buses are often yellow.","Some students walk to school.","Transportation can be expensive."],undefined,"Point: Reliable transportation helps students attend school.")
 ]};
 
 SK.order={n:"Putting Ideas in Order",
@@ -1109,7 +1249,15 @@ OR(["Some critics claim that school uniforms limit self-expression.","However, s
 OR(["The printing press changed how ideas spread.","Before its invention, books were copied slowly by hand.","Afterward, a single shop could produce hundreds of copies in weeks.","Consequently, new ideas reached far more readers than ever before."]),
 OR(["Our club needs a new way to raise money.","Last year's bake sale earned only fifty dollars.","A car wash, by contrast, could earn that much in an hour.","We should therefore hold one on the first Saturday of May."]),
 OR(["Sleep affects nearly every part of a student's day.","In the morning, a rested student is more alert in class.","By afternoon, that same student has more energy for sports or work.","At night, the cycle begins again with a regular bedtime."]),
-OR(["Scientists once believed that the ocean floor was flat and lifeless.","That view changed when deep-sea vehicles began exploring it.","They found mountain ranges, deep trenches, and vents surrounded by strange animals.","These discoveries proved that the deep ocean is one of the most varied places on Earth."])
+OR(["Scientists once believed that the ocean floor was flat and lifeless.","That view changed when deep-sea vehicles began exploring it.","They found mountain ranges, deep trenches, and vents surrounded by strange animals.","These discoveries proved that the deep ocean is one of the most varied places on Earth."]),
+OR(["Honeybee colonies have been declining for decades.","Scientists point to several causes, including pesticides and disease.","One of the most serious is a tiny mite that feeds on bees and spreads viruses.","Researchers are now breeding bees that can resist the mite."]),
+OR(["The debate team had never won a state title.","This year, the team began practicing three mornings a week.","By February, it had beaten every school in the region.","In March, it finally brought home the state trophy."]),
+OR(["Before writing a research paper, choose a focused question.","Next, find credible sources that address that question.","As you read, take notes and record where each idea came from.","Finally, draft the paper and cite every source."]),
+OR(["Many people think a calorie is a calorie, no matter where it comes from.","However, foods with the same number of calories affect the body differently.","For example, a soda is digested quickly and leaves people hungry again soon.","A handful of nuts, by contrast, keeps people full for hours."]),
+OR(["The town's main bridge was built in 1932.","Over the decades, traffic grew far heavier than its engineers had planned for.","Last year, inspectors found cracks in two of its supports.","As a result, the city has closed the bridge to trucks until repairs are made."]),
+OR(["Elena stared at the blank page for an hour.","Finally, she wrote a single sentence about her grandmother's kitchen.","That sentence led to another, and then another.","By midnight, she had finished the first draft of her college essay."]),
+OR(["Some people argue that video games are a waste of time.","Yet research shows that certain games can sharpen problem-solving skills.","In one study, players of strategy games planned more effectively than non-players did.","Games, then, can be more than entertainment."]),
+OR(["Coral reefs are often called the rainforests of the sea.","Like rainforests, they support an enormous variety of life.","Unfortunately, they are also just as threatened.","Warming oceans have already damaged large sections of many reefs."])
 ]};
 
 // ---------- CLOSE READER (short passages; sentences are separated by " | ") ----------
@@ -1237,7 +1385,13 @@ RD(14,"What is the narrator's attitude toward the grandmother?",["Affectionate a
 RD(15,TQ,["Objective and informative","Alarmed and urgent","Sarcastic","Nostalgic"]),
 RD(16,TQ,["Confident and reasonable","Angry and sarcastic","Sad and regretful","Unsure and apologetic"]),
 RD(18,"Which words best describe the narrator's tone?",["Humorous and fond","Bitter and angry","Fearful","Formal and distant"]),
-RD(19,TQ,["Sober and matter-of-fact","Cheerful","Sarcastic","Panicked"])
+RD(19,TQ,["Sober and matter-of-fact","Cheerful","Sarcastic","Panicked"]),
+RD(0,TQ,["Informative and quietly hopeful","Alarmed and panicked","Sarcastic and dismissive","Sentimental and nostalgic"],"The author explains the problem calmly and ends on the encouraging news that cheap fixes work."),
+RD(4,"What does the phrase \"painfully slow\" suggest about the work in the mountains?",["It was grueling and frustrating.","It was easy and relaxed.","It was unnecessary.","It was finished ahead of schedule."]),
+RD(7,TQ,["Clear and explanatory","Sad and wistful","Angry and urgent","Sarcastic and mocking"]),
+RD(9,TQ,["Explanatory and matter-of-fact","Emotional and pleading","Humorous and teasing","Angry and critical"]),
+RD(11,TQ,["Precise and informative","Excited and boastful","Worried and fearful","Nostalgic and sentimental"]),
+RD(17,"How does the mood shift in the final sentence?",["It becomes eerie, because people suffered without knowing why.","It becomes cheerful, because the cold summer ended.","It becomes angry, because people blamed the volcano.","It becomes playful, because the year got a funny name."])
 ]};
 
 SK.rstr={n:"Text Structure",
@@ -1259,10 +1413,13 @@ RD(13,OQ,["It describes a problem and efforts to address it.","It compares two s
 RD(15,OQ,["It presents a research finding and then offers possible explanations.","It tells a story in time order.","It argues that screens should be banned.","It describes a process step by step."]),
 RD(16,OQ,["It contrasts two approaches and answers a likely objection.","It tells events in time order.","It describes a process step by step.","It defines a term and gives examples."]),
 RD(17,OQ,["It explains a cause and its effects.","It compares two volcanoes.","It argues for a change in policy.","It lists steps in a process."]),
-RD(19,OQ,["It states a common belief and then corrects it.","It tells a story in time order.","It lists steps in a process.","It compares two oceans."])
+RD(19,OQ,["It states a common belief and then corrects it.","It tells a story in time order.","It lists steps in a process.","It compares two oceans."]),
+RD(6,"How does the author build the passage?",["By contrasting an unfamiliar new place with memories of home, then ending with a hint of possibility","By listing the reasons Marcus wants to move back home","By explaining the causes of a problem and then its solution","By comparing two basketball courts in detail"]),
+RD(14,OQ,["It describes the garden's disorder and then reveals its surprising success.","It lists the steps for planting a garden.","It tells events in strict time order over many years.","It argues that gardens should be carefully planned."]),
+RD(18,OQ,["It builds tension during a driving lesson and then releases it with a joke.","It compares two different driving teachers.","It explains the steps of parking a car.","It argues that parents should not teach driving."])
 ]};
 
-SK.revd={n:"Finding Evidence",
+SK.revd={n:"Evidence in a Passage",
 rule:"First answer the question, then find the one sentence that proves your answer. The best evidence supports the answer directly, not just the general topic.",
 q:[
 EV(0,"Which conclusion does the passage support?",["Cooling a city does not have to be expensive.","Reflective paint works better than trees.","Rural areas never have hot afternoons.","Most cities have already solved the problem."],5),
@@ -1289,9 +1446,9 @@ EV(19,"Which statement about the garbage patch is supported by the passage?",["I
 
 PL.push(
 {id:"edit",n:"EDITOR'S DESK",d:"Verb tense, confused words, capitalization, spelling, quotation marks, hyphens and dashes",s:["tense","confused","caps","spell","quote","hyph"]},
-{id:"res",n:"RESEARCH LAB",d:"Credible sources, relevant evidence, paraphrasing, and using quotations",s:["cred","relev","para2","cite"]},
+{id:"res",n:"RESEARCH LAB",d:"Credible sources, relevant evidence, the strongest evidence, and paraphrasing",s:["cred","relev","evid","para2"]},
 {id:"word",n:"WORD WORKS",d:"Words in context, roots, connotation, and figurative language",s:["ctx","roots","conn","fig"]},
-{id:"arg",n:"ARGUMENT ARENA",d:"Claims, evidence, introductions and conclusions, elaboration, and order",s:["claim","evid","intro2","elab","order"]},
+{id:"arg",n:"ARGUMENT ARENA",d:"Claims and counterclaims, essay openings and endings, elaboration, and putting ideas in order",s:["claim","intro2","elab","order"]},
 {id:"read",n:"CLOSE READER",d:"Short passages: central idea, inference, purpose, tone, structure, and evidence",s:["rmain","rinf","rpur","rtone","rstr","revd"]}
 );
 
@@ -1337,7 +1494,11 @@ C(WS,[`The narrator asks, "Who taught the river to lie?" (Alvarez 33).`,`The nar
 C(WS,[`Does Rivera really believe that "the city forgot its river" (14)?`,`Does Rivera really believe that "the city forgot its river?" (14)`,`Does Rivera really believe that "the city forgot its river" (14).?`,`Does Rivera really believe that "the city forgot its river"? (14).`],"The question is the writer's, so the question mark ends the whole sentence, after the citation."),
 C(WS,[`Chen recalls that the engineer called the dam "a 'temporary' miracle" (11).`,`Chen recalls that the engineer called the dam "a "temporary" miracle" (11).`,`Chen recalls that the engineer called the dam 'a "temporary" miracle' (11).`,`Chen recalls that the engineer called the dam "a temporary' miracle" (11).`],"Quotation marks inside a quotation become single marks."),
 C(WS,[`Rivera calls the river "the town's oldest citizen," and the phrase fits.`,`Rivera calls the river "the town's oldest citizen", and the phrase fits.`,`Rivera calls the river, "the town's oldest citizen," and the phrase fits.`,`Rivera calls the river "the town's oldest citizen" and, the phrase fits.`],"With no citation, commas and periods go inside the closing quotation mark."),
-C(WS,[`Rivera calls the river "the town's oldest citizen"; few residents would disagree.`,`Rivera calls the river "the town's oldest citizen;" few residents would disagree.`,`Rivera calls the river "the town's oldest citizen," few residents would disagree.`,`Rivera calls the river; "the town's oldest citizen" few residents would disagree.`],"Semicolons and colons go outside the closing quotation mark.")
+C(WS,[`Rivera calls the river "the town's oldest citizen"; few residents would disagree.`,`Rivera calls the river "the town's oldest citizen;" few residents would disagree.`,`Rivera calls the river "the town's oldest citizen," few residents would disagree.`,`Rivera calls the river; "the town's oldest citizen" few residents would disagree.`],"Semicolons and colons go outside the closing quotation mark."),
+P(`Hale's warning is simple[:] "Sleep is not optional" (14).`,"A complete sentence introduces the quotation, so a colon follows it."),
+P(`The report calls the bridge "a hazard" and urges the city to act (Nguyen and Patel 90).`,"The quoted words blend into the writer's sentence, and calls and urges share one subject, so nothing is added."),
+P(`In the words of the narrator[,] "Nothing in this town ever really ends" (Alvarez 61).`,"An introductory phrase is followed by a comma."),
+C(WS,[`Alvarez calls the storm "the loudest silence I have ever heard" (19), and the phrase captures the town's shock.`,`Alvarez calls the storm "the loudest silence I have ever heard," (19) and the phrase captures the town's shock.`,`Alvarez calls the storm "the loudest silence I have ever heard" (19) and, the phrase captures the town's shock.`,`Alvarez calls the storm, "the loudest silence I have ever heard" (19), and the phrase captures the town's shock.`],"The citation comes right after the quotation, and the sentence's own comma follows the citation.")
 ]};
 
 SK.flow={n:"Flow Quotes",cc:"W.11-12.8, W.11-12.9",ct:"C4-T2 Interpret and Integrate Information",
@@ -1357,7 +1518,12 @@ C("Which lead-in avoids announcing the quotation?",[`The mayor dismisses the cri
 C("Which sentence makes the quotation fit grammatically?",[`The captain admits that he "counted the empty seats" (Okafor 16).`,`The captain admits that he "I counted the empty seats" (Okafor 16).`,`The captain admits that "I counted the empty seats" he did (Okafor 16).`,`The captain admits he "counting the empty seats" (Okafor 16).`],"Leaving the I outside the quotation marks lets the sentence read naturally.",`Source: "I counted the empty seats."`),
 C("The writer needs to make clear that she is Marisol. Which sentence is correct?",[`The narrator recalls that "[Marisol] never trusted the river" (Alvarez 8).`,`The narrator recalls that "(Marisol) never trusted the river" (Alvarez 8).`,`The narrator recalls that "Marisol never trusted the river" (Alvarez 8).`,`The narrator recalls that "She, Marisol, never trusted the river" (Alvarez 8).`],"Square brackets mark a word the writer changed or added.",`Source: "She never trusted the river."`),
 C("What is the best reason to use a flow quote instead of quoting a whole sentence?",["It keeps the focus on your own point and uses only the words that matter.","It makes the paper longer.","It removes the need for a citation.","It lets you change what the author meant."]),
-C("What must still follow a flow quote?",["A citation, and then your explanation of what the words show","Nothing, because the words are part of your sentence","A second quotation","The author's full name and the book's title"])
+C("What must still follow a flow quote?",["A citation, and then your explanation of what the words show","Nothing, because the words are part of your sentence","A second quotation","The author's full name and the book's title"]),
+ARR(["Even as the factory closes,","Rivera notes that the town",`"still sets its clocks by the whistle"`,"(61)."]),
+ARR(["Hale finds that teenagers who sleep too little","are more likely to",`"mistake exhaustion for anxiety,"`,"a finding that should worry every school (14)."]),
+C(EMB,[`Okafor's captain sees the empty ferry as proof that the island is "slowly letting go of the mainland" (18).`,`Okafor's captain looks at the empty ferry. "The island is slowly letting go of the mainland" (18).`,`This quote shows the captain's view: "The island is slowly letting go of the mainland" (18).`,`"The island is slowly letting go of the mainland" (18). The captain thinks this.`],"The quoted words finish the writer's own sentence instead of standing alone."),
+C("Which sentence changes the quotation correctly so that it fits?",[`The mayor admits that he "[has] ignored the river for decades" (Chen 5).`,`The mayor admits that he "I have ignored the river for decades" (Chen 5).`,`The mayor admits that he "have ignored the river for decades" (Chen 5).`,`The mayor admits that he (has) "ignored the river for decades" (Chen 5).`],"Square brackets show that the writer changed have to has so the verb agrees with he.",`Source: "I have ignored the river for decades," the mayor admitted.`),
+C("Which flow quote uses only the words that matter?",[`Alvarez's narrator remembers the flood as "the night the river came to dinner" (52).`,`Alvarez's narrator remembers the flood: "It was raining, and we were eating, and it was the night the river came to dinner, and nobody moved" (52).`,`Alvarez's narrator remembers "the" flood as "the night" "the river came" "to dinner" (52).`,`Alvarez's narrator remembers the flood as the night the river came to dinner.`],"It keeps only the striking phrase and still cites the page. The last choice uses the author's words with no quotation marks or citation.")
 ]};
 
 SK.mla1={n:"MLA Citation: Level 1",cc:"W.11-12.8, L.11-12.3a",ct:"C4-T2 Interpret and Integrate Information",
@@ -1376,7 +1542,13 @@ C("How is an author's name written at the start of a Works Cited entry?",["River
 C("Which title is formatted correctly for a book?",["<i>The Quiet River</i>",`"The Quiet River"`,"The Quiet River","THE QUIET RIVER"],"Titles of long works such as books are italicized."),
 C("Which title is formatted correctly for an article?",[`"Why Cities Forget Their Rivers"`,"<i>Why Cities Forget Their Rivers</i>","Why Cities Forget Their Rivers","WHY CITIES FORGET THEIR RIVERS"],"Titles of short works such as articles go in quotation marks."),
 C("What is a hanging indent?",["The first line of an entry starts at the margin and the lines after it are indented.","Every line of an entry is indented.","Only the first line of an entry is indented.","The entry is centered on the page."]),
-C("Which Works Cited entry for a book is correct?",["Rivera, Elena. <i>The Quiet River</i>. Harbor Press, 2019.","Elena Rivera. The Quiet River. Harbor Press, 2019.","Rivera, Elena, <i>The Quiet River</i>, 2019, Harbor Press.","<i>The Quiet River</i> by Elena Rivera (Harbor Press 2019)."],"Author. Title in italics. Publisher, year.")
+C("Which Works Cited entry for a book is correct?",["Rivera, Elena. <i>The Quiet River</i>. Harbor Press, 2019.","Elena Rivera. The Quiet River. Harbor Press, 2019.","Rivera, Elena, <i>The Quiet River</i>, 2019, Harbor Press.","<i>The Quiet River</i> by Elena Rivera (Harbor Press 2019)."],"Author. Title in italics. Publisher, year."),
+C("Which sentence cites the source correctly?",[`One survey found that most riders "would pay more for a faster ferry" (Okafor 16).`,`One survey found that most riders "would pay more for a faster ferry." (Okafor, 16)`,`One survey found that most riders "would pay more for a faster ferry" Okafor 16.`,`One survey found that most riders "would pay more for a faster ferry" (Okafor, p. 16).`]),
+C("An in-text citation usually matches which part of a Works Cited entry?",["The first word of the entry, usually the author's last name","The publisher","The year","The web address"],"The reader uses the name in your parentheses to find the matching entry on the Works Cited page."),
+C("How is an MLA Works Cited page formatted?",["Double-spaced, with the title centered and the entries in alphabetical order","Single-spaced, with a bold title","Numbered in the order the sources appear","With every line of every entry indented"]),
+C("How is a Works Cited entry that begins with the title <i>The Coastline</i> alphabetized?",["Under C, ignoring The","Under T","At the end of the list","At the beginning of the list"],"Ignore A, An, and The at the start of a title when you alphabetize."),
+C("You paraphrase an idea from page 7 of Chen's article. What should you do?",["Cite it, for example (Chen 7)","Nothing, because the words are your own","Add Chen's name to your title","Put the paraphrase in quotation marks"]),
+C("You quote page 105 of a book by Toni Ramirez. "+MLAQ,["(Ramirez 105)","(Toni Ramirez 105)","(Ramirez, Toni 105)","(T. R. 105)"],"Use only the last name, unless two of your sources share it.")
 ]};
 
 SK.mla2={n:"MLA Citation: Level 2",cc:"W.11-12.8, L.11-12.3a",ct:"C4-T2 Interpret and Integrate Information",
@@ -1395,11 +1567,17 @@ C("Which two-author Works Cited entry begins correctly?",["Nguyen, Linh, and Arj
 C("Which Works Cited entry for a web article is correct?",[`Chen, Dana. "Why Cities Forget Their Rivers." <i>Urban Review</i>, 12 Mar. 2021, www.urbanreview.example/rivers.`,`Chen, Dana. <i>Why Cities Forget Their Rivers</i>. "Urban Review," 12 Mar. 2021, www.urbanreview.example/rivers.`,`Dana Chen. "Why Cities Forget Their Rivers." Urban Review. March 12, 2021.`,`"Why Cities Forget Their Rivers," by Dana Chen, www.urbanreview.example/rivers.`],"Article title in quotation marks, website (the container) in italics, then the date and the address."),
 C("Which Works Cited entry for a magazine article is correct?",[`Okafor, Ben. "The Last Ferry." <i>Coast Monthly</i>, June 2020, pp. 14-19.`,`Okafor, Ben. <i>The Last Ferry</i>. "Coast Monthly," June 2020, 14-19.`,`Okafor, Ben. "The Last Ferry." Coast Monthly, pp. 14-19, June 2020.`,`Ben Okafor, "The Last Ferry," <i>Coast Monthly</i> (June 2020): 14-19.`],"In a Works Cited entry, a page range takes pp. An in-text citation does not."),
 C("A Works Cited entry has no author. Where does it go in the alphabetical list?",["Under the first main word of its title","At the very end","At the very beginning","Under the word Anonymous"]),
-C("How should a web address appear in a Works Cited entry?",["Without https:// at the beginning","In quotation marks","In italics","In parentheses"])
+C("How should a web address appear in a Works Cited entry?",["Without https:// at the beginning","In quotation marks","In italics","In parentheses"]),
+C("A source has three authors: Lee, Ortiz, and Grant. "+MLAQ,["(Lee et al. 30)","(Lee, Ortiz, and Grant 30)","(Lee and Ortiz 30)","(Lee et al., 30)"],"Three or more authors: the first author's last name plus et al., with no comma before the page."),
+C(`A web article titled "How Ferries Work" has no author and no page numbers. `+MLAQ,[`("How Ferries Work")`,"(Anonymous)",`("How Ferries Work" n.p.)`,"(Web)"],"With no author, use the title, in quotation marks for an article. With no page numbers, nothing else is needed."),
+C("When a website is the container in a Works Cited entry, how is its name formatted?",["In italics","In quotation marks","In bold","In all capital letters"]),
+C("Which Works Cited entry for an online video is correct?",[`Chen, Dana. "Saving the River." <i>YouTube</i>, uploaded by City Lens, 4 May 2022, www.youtube.com/watch?v=example.`,`"Saving the River." Dana Chen. YouTube. May 4, 2022.`,`Chen, Dana. <i>Saving the River</i>. "YouTube," 4 May 2022.`,`YouTube. "Saving the River," by Dana Chen, 2022.`],"Video title in quotation marks, the site in italics, then the uploader, the date, and the address."),
+C("Which element of this Works Cited entry is the container?",["<i>Urban Review</i>",`"Why Cities Forget Their Rivers."`,"Chen, Dana.","12 Mar. 2021"],undefined,`Chen, Dana. "Why Cities Forget Their Rivers." <i>Urban Review</i>, 12 Mar. 2021, www.urbanreview.example/rivers.`),
+C("A newspaper article by Ana Ruiz appeared on page A3. "+MLAQ,["(Ruiz A3)","(Ruiz, A3)","(Ruiz p. A3)","(Ruiz page A3)"])
 ]};
 
 SK.mla3={n:"MLA Citation: Level 3",cc:"W.11-12.8, L.11-12.3a",ct:"C4-T2 Interpret and Integrate Information",
-rule:"Quoting someone your source quoted: (qtd. in Rivera 51). Two works by one author: add a short title. Two sources at once: separate them with a semicolon. Prose quotations longer than four lines become an indented block with no quotation marks. Plays in verse are cited by act, scene, and line.",
+rule:"Quoting someone your source quoted: (qtd. in Rivera 51). Two works by one author: add a short title. Two sources at once: separate them with a semicolon. Prose quotations longer than four lines become an indented block with no quotation marks. Plays in verse are cited by act, scene, and line. Write [sic] after an error that appears in the original.",
 q:[
 C("You read Rivera's book, which quotes a historian named Ortiz. You want to use Ortiz's words. Which citation is correct?",[`Ortiz called the flood "a turning point" (qtd. in Rivera 51).`,`Ortiz called the flood "a turning point" (Ortiz 51).`,`Ortiz called the flood "a turning point" (Rivera 51).`,`Ortiz called the flood "a turning point" (Ortiz in Rivera, 51).`],"The abbreviation qtd. in shows that you found the words in someone else's work."),
 C("Your paper cites two books by Elena Rivera. "+MLAQ,["(Rivera, <i>Quiet River</i> 42)","(Rivera 42)","(Rivera 2019, 42)","(<i>Quiet River</i>, Rivera, 42)"],"A short form of the title tells the reader which of the two works you mean."),
@@ -1415,11 +1593,16 @@ C("A source has three authors. Which Works Cited entry begins correctly?",["Okaf
 C("A report was written and published by the same organization, the Coastal Research Council. How does its Works Cited entry begin?",["With the title of the report, and the organization listed as publisher","With the word Anonymous","With the name of the organization's director","With the date"],"When an organization is both author and publisher, start with the title and name the organization once, as publisher."),
 C("You found a journal article through a library database. What does MLA call the database?",["A second container","The publisher","The author","The version"]),
 C("Which Works Cited entry for a journal article is correct?",[`Nguyen, Linh. "Rivers and Memory." <i>Journal of Urban History</i>, vol. 12, no. 3, 2018, pp. 201-19.`,`Nguyen, Linh. "Rivers and Memory." <i>Journal of Urban History</i> 12.3 (2018): 201-19.`,`Nguyen, Linh. <i>Rivers and Memory</i>. "Journal of Urban History," vol. 12, no. 3, 2018.`,`Linh Nguyen. "Rivers and Memory." Journal of Urban History, 2018, vol. 12, no. 3, pp. 201-19.`],"Volume and issue are labeled vol. and no., followed by the year and the page range."),
+C("When should a citation use qtd. in?",["When you use words that your source was itself quoting from someone else","Whenever you quote anything","When the source has no author","When the quotation is longer than four lines"]),
+C(`Your paper cites two articles by Dana Chen, "Why Cities Forget Their Rivers" and "The Last Bridge." `+MLAQ,[`(Chen, "Last Bridge" 4)`,"(Chen 4)","(Chen, The Last Bridge, 4)",`("Last Bridge," Chen 4)`],"A short form of the title, in quotation marks for an article, tells the reader which of the two works you mean."),
+C("A quotation contains a spelling error that was in the original source. What can you add right after the error to show it is not yours?",["[sic]","(error)","[wrong]","(?)"],"Sic, in square brackets, tells the reader that the mistake appears in the original."),
+C("Which Works Cited entry for a short story in an anthology is correct?",[`Alvarez, Marisol. "The River Year." <i>Stories of the Coast</i>, edited by Ben Okafor, Harbor Press, 2018, pp. 33-48.`,`Alvarez, Marisol. <i>The River Year</i>. "Stories of the Coast," edited by Ben Okafor, 2018.`,`Okafor, Ben. "The River Year." <i>Stories of the Coast</i>, Harbor Press, 2018.`,`Alvarez, Marisol. "The River Year." Stories of the Coast, ed. Ben Okafor, pp. 33-48.`],"The story's author comes first. The story title goes in quotation marks, and the anthology, its editor, the publisher, the year, and the pages follow."),
+C("An e-book has no fixed page numbers but has numbered chapters. "+MLAQ,["(Rivera, ch. 3)","(Rivera 3)","(Rivera, page unknown)","(Rivera e-book)"],"With no page numbers, you can point to a numbered section such as a chapter, using ch."),
 C("A Works Cited list has two works by the same author. How does the second entry begin?",["With three hyphens in place of the author's name","With the author's name written again in full","With the word Ibid.","With the title only and no marker"])
 ]};
 
 PL.push(
-{id:"quote",n:"QUOTE CRAFT",d:"Punctuating quoted evidence and building flow quotes",s:["pquote","flow"]},
+{id:"quote",n:"QUOTE CRAFT",d:"Introducing, punctuating, and blending quoted evidence",s:["cite","pquote","flow"]},
 {id:"mla",n:"MLA MASTERY",d:"Levels unlock in order: reach Gold in one to open the next",s:["mla1","mla2","mla3"],seq:true}
 );
 
@@ -1481,7 +1664,7 @@ C("Should a semicolon replace the comma in this sentence?",["Yes. Both sides are
 A("Select ALL the sentences in which a semicolon could replace the comma.",["The power went out, the fans kept cheering.","The concert ended late, we missed the last train.","When the power went out, the fans kept cheering.","The power went out, and the fans kept cheering."],2,"A semicolon can replace the comma only when complete sentences stand on both sides and no conjunction joins them.")
 ]};
 
-SK.colon={n:"Colons",tr:[",",":"],cc:"L.9-10.2",ct:T9e,
+SK.colon={n:"Colons Between Clauses",tr:[",",":"],cc:"L.9-10.2",ct:T9e,
 rule:"A colon can join two independent clauses when the second one explains, proves, or delivers what the first one sets up. The words before the colon must be a complete sentence. Never put a colon before a dependent clause, right after a verb, or between the two verbs of a compound verb.",
 q:[...toColon,
 P("The plan had one serious flaw[:] nobody had checked the budget.","The second clause names the flaw that the first clause announces."),
@@ -1618,11 +1801,21 @@ ARR6(["The students who read the whole book","understood the ending,","but the o
 SK.listp={n:"Colons & Lists",tr:[",",";",":"],cc:"L.9-10.2b",ct:T9e,q:toLists,
 rule:"After a complete sentence, a colon can introduce a list or a word or phrase that explains what came before. Never put a colon right after a verb or a preposition. Use semicolons between list items that already contain commas."};
 SK.intro.rule="Put a comma after an introductory word or phrase (However, After the game, To win the race) that comes before the main clause. When the opening phrase is the subject of the sentence, no comma follows it.";
+add("listp",[
+P("The committee includes Ana Ruiz, the treasurer[;] Ben Okafor, the secretary[;] and Mia Lane, the president.","The list items already contain commas, so semicolons separate them."),
+P("For the trip you will need the following[:] a sleeping bag, a flashlight, and warm socks.","The following signals a list after a complete sentence, so a colon introduces it."),
+P("Only one thing could save the season[:] a win against the defending champions.","A complete sentence comes before the phrase that explains it, so a colon belongs there."),
+C("Which sentence uses a colon correctly?",["The museum has three new exhibits: one on whales, one on volcanoes, and one on early flight.","The museum has: three new exhibits on whales, volcanoes, and early flight.","The museum's new exhibits include: whales, volcanoes, and early flight.","The museum has three new exhibits on: whales, volcanoes, and early flight."],"A colon follows a complete sentence, never a verb or a preposition."),
+C("Which sentence uses semicolons in a list correctly?",["The concerts are on Friday, May 3; Saturday, May 4; and Sunday, May 5.","The concerts are on Friday; May 3, Saturday; May 4, and Sunday; May 5.","The concerts are on: Friday, May 3, Saturday, May 4, and Sunday, May 5.","The concerts are on Friday, May 3, Saturday, May 4; and Sunday, May 5."],"Each item already contains a comma, so semicolons separate the items.")
+]);
+add("intro",[
+P("Nervous but determined[,] the freshman stepped up to the microphone.","An introductory phrase that describes the subject is followed by a comma.")
+]);
 
 const pi=PL.findIndex(p=>p.id==="punc");
 PL.splice(pi,1,
-{id:"cmpd",n:"COMPOUND SENTENCES",d:"Joining independent clauses: coordinating conjunctions, semicolons, colons, and conjunctive adverbs",s:["compound","semi","colon","conjadv"]},
-{id:"ccx",n:"COMPOUND-COMPLEX SENTENCES",d:"Master dependent clauses first; reaching Gold unlocks building compound-complex sentences",s:["depcl","ccx"],seq:true},
+{id:"cmpd",n:"COMPOUND CONNECTORS",d:"Joining independent clauses: coordinating conjunctions, semicolons, colons, and conjunctive adverbs",s:["compound","semi","colon","conjadv"]},
+{id:"ccx",n:"COMPLEX CONSTRUCTION",d:"Master dependent clauses first; reaching Gold unlocks building compound-complex sentences",s:["depcl","ccx"],seq:true},
 {id:"tool",n:"PUNCTUATION TOOLKIT",d:"Introductory commas, nonessential commas, apostrophes, and colons with lists",s:["intro","noness","apos","listp"]}
 );
 
@@ -1784,7 +1977,7 @@ RHA("Select ALL the sentences that appeal to logos.",["The trail closure added t
 ]};
 
 // ---------- PURPOSE AND KAIROS ----------
-SK.rpurp={n:"Purpose",cc:"RI.9-10.6, RI.11-12.6",ct:RHC12,
+SK.rpurp={n:"Rhetorical Purpose",cc:"RI.9-10.6, RI.11-12.6",ct:RHC12,
 rule:"Purpose is what the speaker wants the audience to think, feel, or do. Look past the topic and ask: who is the audience, and what change is the speaker trying to cause in them? A precise purpose names both, such as \"to convince the school board to keep the library open on Saturdays.\"",
 q:[
 C("Which is a statement of purpose, not just a topic?",["To convince the school board to keep the library open Saturdays","The history of Saturday hours at school libraries in our state","How school libraries are funded and staffed","Saturday library hours"],"A purpose names the audience and what the speaker wants them to do. The others are only topics."),
@@ -1793,9 +1986,6 @@ C("Which is a statement of purpose, not just a topic?",["To warn swimmers about 
 C("Which purpose statement is the most precise?",["To persuade eighth-grade parents to enroll their children in the new dual-language program","To persuade people about education and why it matters for every child's future","To talk about the different kinds of language programs offered in schools","To give information"],"It names the audience (eighth-grade parents) and the exact action (enroll in the program)."),
 C("Which purpose statement is the most precise?",["To convince the city council to add a traffic signal at Grant Avenue and Fifth Street","To talk about traffic and the many problems it causes for people in our growing city","To persuade the city to think more about safety on its roads","To inform people about streets"],"It names the audience and the specific action."),
 C("Which question best helps you identify a speaker's purpose?",["What does the speaker want the audience to think, feel, or do?","What is the topic, and how much does the speaker know about it?","How long is the speech?","Where and when was the speech given?"],"Purpose is about the change the speaker wants to cause in the audience."),
-C("Who is the speaker's most likely intended audience?",["Current students choosing next year's classes","Parents who are saving to pay for college","Teachers planning lessons for next year","Engineers who are looking for new jobs"],"The speaker addresses people about to sign up for classes and mentions their counselor.","Before you sign up for next year's classes, take a look at the new engineering elective. You don't need any experience, and your counselor can add it to your schedule this week."),
-C("Who is the speaker's most likely intended audience?",["Local employers","Elementary school students","Classroom teachers","Professional athletes"],"The speaker appeals to people who hire workers: \"tomorrow's employees.\"","Your donation of $25 will put a full set of new books in one classroom. You know better than anyone that tomorrow's employees are sitting in our classrooms today."),
-C("Who is the most likely intended audience for this message?",["Teenagers who are just learning to drive","Car mechanics who work on family vehicles","Elementary school teachers","Retired truck drivers"],"A brand-new license and a parent's car keys point to new teen drivers.","Your license is brand new, and your parents just handed you the keys. Before you pull out of the driveway, put your phone in the glove box."),
 C("Which word best describes the speaker's purpose?",["To instruct","To entertain","To mourn","To argue"],"The speaker gives clear directions for what to do in an emergency.","Before you leave, remember three things: the exits are marked in green, the meeting spot is the north parking lot, and no one goes back inside for any reason."),
 C("What is the speaker's purpose?",["To get students to attend the team's send-off on Friday","To list every title the debate team has won over the years","To recruit new members for the debate team","To criticize students who skip pep rallies"],"The last sentence tells the audience exactly what to do.","Our debate team has won four state titles, and this year's team may be the best yet. Join us in the gym on Friday to cheer them on as they leave for nationals."),
 C("What is the speaker's purpose?",["To persuade classmates to vote for him for class treasurer","To explain how the school's budget is planned each year","To complain about the dances the class held last year","To thank the student council for its work"],"Every detail leads to his request for votes.","Last year, our class ran out of money before prom. I've kept the books for my family's restaurant for two years, and I know how to make a budget last. On Tuesday, vote for me for class treasurer."),
@@ -1858,6 +2048,9 @@ const RHAQ="Who is the speaker's most likely intended audience?";
 SK.aud={n:"Audience",cc:"RI.9-10.6, W.9-10.4",ct:RHC12,
 rule:"The audience is the specific group a speaker is trying to reach. Clues include who is addressed, shared references, word choice, and what the speaker assumes the audience already knows or values. Strong speakers fit their appeals, examples, and tone to that audience. Ask: who is this for, and what do they care about?",
 q:[
+C(RHAQ,["Current students choosing next year's classes","Parents who are saving to pay for college","Teachers planning lessons for next year","Engineers who are looking for new jobs"],"The speaker addresses people about to sign up for classes and mentions their counselor.","Before you sign up for next year's classes, take a look at the new engineering elective. You don't need any experience, and your counselor can add it to your schedule this week."),
+C(RHAQ,["Local employers","Elementary school students","Classroom teachers","Professional athletes"],"The speaker appeals to people who hire workers: \"tomorrow's employees.\"","Your donation of $25 will put a full set of new books in one classroom. You know better than anyone that tomorrow's employees are sitting in our classrooms today."),
+C(RHAQ,["Teenagers who are just learning to drive","Car mechanics who work on family vehicles","Elementary school teachers","Retired truck drivers"],"A brand-new license and a parent's car keys point to new teen drivers.","Your license is brand new, and your parents just handed you the keys. Before you pull out of the driveway, put your phone in the glove box."),
 C(RHAQ,["Parents of young students","Teachers who run the program","Students already in the program","Bus drivers who serve the school"],"\"Sign your child up\" and the focus on pickup times point to parents.","Before you sign your child up for the after-school program, here's what you need to know about pickup times, snacks, and costs."),
 C(RHAQ,["High school athletes choosing a college team","Parents of elementary school students","College coaches hiring new assistants","Fans who are buying season tickets"],"Four years of practices and a letter of intent point to a high school athlete deciding on college.","You've already put in four years of practices, early mornings, and road trips. Before you sign that letter of intent, ask the coach where you'll be four years from now."),
 C(RHAQ,["People who own homes in the neighborhood","Renters looking for a new apartment","Children who play in the park","City workers who maintain parks"],"Property tax bills and \"your front door\" point to homeowners.","You've watched your property tax bill climb every year. This proposal finally gives you something back: a park within walking distance of your front door."),
@@ -1990,6 +2183,28 @@ PL.splice(PL.findIndex(p=>p.id==="arg")+1,0,
 {id:"sit",n:"SITUATION ROOM",d:"The rhetorical situation: purpose, audience, and kairos",s:["rpurp","aud","kairos"]},
 {id:"spin",n:"SPIN & SATIRE",d:"Rhetorical devices, logical fallacies, and irony and satire",s:["rdev","fall","irony"]}
 );
+
+
+// ===== HOME SCREEN SECTIONS =====
+// This is the one place that sets the order of the home screen: each section lists its playlists by id, in order.
+// Progress is saved by skill key (the short code, like "semi"), not by playlist. Moving a skill to another playlist,
+// renaming what students see (n), or reordering sections keeps every student's levels. Changing a skill KEY resets it.
+// A playlist that is not listed in any section still appears, in a "MORE PLAYLISTS" section at the bottom.
+const SEC=[
+{n:"CONVENTIONS",d:"Sentences, punctuation, grammar, and editing",p:["cmpd","ccx","tool","gram","edit"]},
+{n:"WRITING & REVISING",d:"Stronger sentences and stronger arguments",p:["rev","arg"]},
+{n:"RESEARCH & CITATION",d:"Judging sources, quoting evidence, and MLA",p:["res","quote","mla"]},
+{n:"READING & VOCABULARY",d:"Word meanings and short passages",p:["word","read"]},
+{n:"RHETORIC",d:"Appeals, the rhetorical situation, devices, fallacies, and satire",p:["rhet","sit","spin"]}
+];
+(function(){
+  const listed=[].concat(...SEC.map(s=>s.p));
+  const extra=PL.filter(p=>listed.indexOf(p.id)<0).map(p=>p.id);
+  if(extra.length)SEC.push({n:"MORE PLAYLISTS",d:"",p:extra});
+  SEC.forEach(s=>{s.p=s.p.filter(id=>PL.some(p=>p.id===id))});
+  const order=[].concat(...SEC.map(s=>s.p));
+  PL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+})();
 </script>
 <script>
 (function(){
@@ -2035,9 +2250,28 @@ function skillRow(k,onclick){
 }
 
 // ---------- home ----------
+function plById(id){return PL.filter(function(p){return p.id===id})[0]}
 function home(){
   var box=$("lists");box.innerHTML="";
-  PL.forEach(function(pl){
+  if(!S.o)S.o={};
+  SEC.forEach(function(sec){
+    var ks=[];sec.p.forEach(function(id){ks=ks.concat(plById(id).s)});
+    var gold=ks.filter(function(k){return pts(k)>=GOLD}).length,open=!!S.o[sec.n];
+    var h=el("button","sect"),arr=el("span","arr",open?"▼":"▶"),txt=el("span","st"),body=el("div","sectbody"+(open?"":" shut"));
+    h.setAttribute("aria-expanded",open?"true":"false");
+    txt.append(el("span","sn",sec.n),el("span","sd",(sec.d?sec.d+"  •  ":"")+sec.p.length+(sec.p.length===1?" playlist":" playlists")));
+    h.append(arr,txt,el("span","sg",gold+"/"+ks.length+" GOLD"));
+    h.onclick=function(){
+      var o=!S.o[sec.n];if(o)S.o[sec.n]=1;else delete S.o[sec.n];save();
+      arr.textContent=o?"▼":"▶";h.setAttribute("aria-expanded",o?"true":"false");body.classList.toggle("shut",!o);
+    };
+    sec.p.forEach(function(id){body.append(plCard(plById(id)))});
+    box.append(h,body);
+  });
+  $("saveNote").textContent=(canSave?"Progress is saved on this device.":"This device is not saving progress. Your levels will last until you close this page.")+" Tap a single skill to practice just that one.";
+  show("home");
+}
+function plCard(pl){
     var gold=pl.s.filter(function(k){return pts(k)>=GOLD}).length,all=gold===pl.s.length;
     var c=el("div","card"),top=el("div","cardtop"),left=el("div");
     left.append(el("h2",null,pl.n),el("p",null,pl.d+"  •  "+gold+" of "+pl.s.length+" skills at Gold"));
@@ -2053,10 +2287,7 @@ function home(){
       t.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],true)}))});
     });
     else pl.s.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],true)}))});
-    box.append(c);
-  });
-  $("saveNote").textContent=(canSave?"Progress is saved on this device.":"This device is not saving progress. Your levels will last until you close this page.")+" Tap a single skill to practice just that one.";
-  show("home");
+    return c;
 }
 
 // ---------- session ----------
@@ -2238,7 +2469,7 @@ function progress(){
   var g=$("pGrid");g.innerHTML="";
   g.append(tile(d.n,"questions answered"),tile(d.n?Math.round(100*d.first/d.n)+"%":"-","right on the first try"),tile(d.xp,"XP earned"),tile(d.best,"best streak"));
   $("pGold").innerHTML="";$("pGold").append(el("p",null,d.gold.length?"Reached Gold today: "+d.gold.map(function(k){return SK[k]?SK[k].n:k}).join(", "):"No skills have reached Gold yet today."));
-  var s=$("pSkills");s.innerHTML="";PL.forEach(function(pl){pl.s.forEach(function(k){s.append(skillRow(k))})});
+  var s=$("pSkills");s.innerHTML="";SEC.forEach(function(sec){s.append(el("div","tierlbl",sec.n));sec.p.forEach(function(id){plById(id).s.forEach(function(k){s.append(skillRow(k))})})});
   var keys=Object.keys(S.days).sort().reverse().slice(0,7),box=$("pDays");box.innerHTML="";
   if(!keys.length)box.append(el("p",null,"Nothing yet. Play a playlist to start your record."));
   else{var t=el("table"),h=el("tr");["DAY","ANSWERED","FIRST TRY","XP","GOLD"].forEach(function(x){h.append(el("th",null,x))});t.append(h);
