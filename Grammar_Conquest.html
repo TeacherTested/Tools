@@ -56,6 +56,7 @@ var SETTINGS = {
   TIER_UP_STREAK: 3,        // first-try correct answers in a row to move a student up a difficulty tier
   LONG_PASSAGE_CHARS: 260,  // questions with a passage longer than this count as the hardest tier
   MASTERY_STREAK: 5,        // first-try correct answers in a row on one skill to unlock its upgrade card
+  UPGRADE_CARDS: true,      // false = play without upgrade cards (the host can also switch them off on the setup screen or in Settings)
 
   // Teams
   MIN_TEAMS: 4,
@@ -290,6 +291,7 @@ body.host .hwrap h1{font-size:2em}
 .cardpill{font-family:"PX",monospace;font-size:9px;padding:7px 8px;border:2px solid #000;line-height:1.4}
 .cardpill.yes{background:var(--gold);color:#000}
 .cardpill.no{background:#1a1c2c;color:#566c86}
+.cardtog{font-size:9px;padding:7px 10px;min-height:0;box-shadow:0 3px 0 #000}
 .steppers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .stepper{background:var(--panel2);border:3px solid #000;padding:10px 12px}
 .stepper .sl{font-family:"PX",monospace;font-size:9px;color:var(--mute);line-height:1.5;margin-bottom:8px}
@@ -698,6 +700,7 @@ table.stand{border-collapse:collapse;width:100%}
   <div class="top"><span class="px">SETTINGS</span><button class="btn sec" id="drawerClose">CLOSE</button></div>
   <h2>TIMERS</h2><p>Changes apply the next time each phase starts.</p><div class="steppers" id="dTimers"></div>
   <h2>CATCH-UP BONUS</h2><p>Extra troops per correct answer for teams holding fewer territories than the leader.</p><div class="steppers" id="dCatch"></div>
+  <h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div>
   <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone.</p>
   <div class="steppers" id="dBots"></div>
   <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="bot1">+1 BOT</button><button class="btn" id="bot5">+5 BOTS</button><button class="btn sec" id="botRm">REMOVE ALL BOTS</button></div>
@@ -1100,6 +1103,7 @@ var CARD_ICONS={
   reversal: ["..###..",".#...#.","#.....#","#...#.#",".#.###.","....#..","......."],
   reinforce:["#######","#.....#","#.###.#","#.###.#",".#.#.#.","..#.#..","...#..."]
 };
+function cardsOn(conf){return !conf||conf.cards!==false} // upgrade cards can be switched off for a game
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return CARDS[i];return null}
 function cardIcon(id,size,fg,bg){
   var rows=CARD_ICONS[id]||[],r="";rows.forEach(function(row,y){for(var x=0;x<7;x++)if(row[x]==="#")r+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1"/>'});
@@ -1380,7 +1384,7 @@ var cardPopT=null;
 function cardPopup(id){var cd=cardById(id);$("cpCard").innerHTML="";$("cpCard").append(cardEl(id));$("cpMsg").textContent=cd.msg;$("cardPop").classList.add("on");clearTimeout(cardPopT);cardPopT=setTimeout(function(){$("cardPop").classList.remove("on")},8000)}
 $("cpOk").onclick=function(){$("cardPop").classList.remove("on")};
 function masteryEl(k){ // progress toward the card this skill unlocks
-  var cd=CARDS.filter(function(x){return x.skills.indexOf(k)>=0})[0];if(!cd)return null;
+  var cd=CARDS.filter(function(x){return x.skills.indexOf(k)>=0})[0];if(!cd||!cardsOn(P.conf))return null;
   var m=el("span","mast");if(teamHolds(cd.id)){m.textContent="\u00B7 YOUR TEAM HOLDS "+cd.n;return m}
   m.append(document.createTextNode("\u00B7 "+cd.n+" CARD"));var M=SETTINGS.MASTERY_STREAK,v=(P.prog.st[k]||0)%M;for(var i=0;i<M;i++)m.append(el("i",i<v?"on":""));return m;
 }
@@ -1461,7 +1465,10 @@ function watchOrders(t){
   if(P.ordOff){P.ordOff();P.ordOff=null}if(P.suggOff){P.suggOff();P.suggOff=null}
   P.ordKey=key;P.orders=null;P.sugg={};
   if(t){
-    P.ordOff=DB.on(roomP()+"/orders/"+t,function(v){P.orders=v;if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
+    P.ordOff=DB.on(roomP()+"/orders/"+t,function(v){
+      var prevLk=!!(P.orders&&P.orders.lk);P.orders=v;
+      if(isCommander()&&v&&v.by===DB.uid&&!!v.lk===prevLk)return; // just our own save coming back: redrawing would swallow taps
+      if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
     P.suggOff=DB.on(roomP()+"/sugg/"+t,function(v){P.sugg=v||{};if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
   }
 }
@@ -1470,7 +1477,7 @@ function teamHolds(id){var t=myTeam();return !!(t&&P.teams[t].cards&&P.teams[t].
 function ordAvail(id){var m=P.map[id]||{n:0},d=ORD.draft,sent=0;keys(d.a).forEach(function(k){if(d.a[k].f===id)sent+=d.a[k].n});return (m.n||0)+(d.p[id]||0)-sent-1}
 function ordLeft(){var t=myTeam(),d=ORD.draft,s=0;keys(d.p).forEach(function(id){s+=d.p[id]});return (P.teams[t].reserve||0)-s}
 function validTargets(from){var M=gameMap(curMapN()),t=myTeam();return M.ids[from].adj.map(function(i){return M.terr[i].id}).filter(function(id){return !P.map[id]||P.map[id].o!==t})}
-function bridgeReady(){return teamHolds("bridge")&&!attackList().some(function(a){return a.br})}
+function bridgeReady(){return cardsOn(P.conf)&&teamHolds("bridge")&&!attackList().some(function(a){return a.br})}
 function farTargets(from){ // reachable only with the Bridge card
   if(!bridgeReady())return [];var t=myTeam(),near=validTargets(from);
   return keys(P.map).filter(function(id){return P.map[id].o!==t&&near.indexOf(id)<0&&id!==from});
@@ -1487,6 +1494,7 @@ function ordersRender(){
   var cn=tm.cmd&&P.players[tm.cmd];
   $("oRole").textContent=cmd?(locked?"ORDERS LOCKED":"YOU ARE THE COMMANDER"):(cn?"COMMANDER: "+cn.name.toUpperCase():"A BOT IS COMMANDING YOUR TEAM THIS ROUND");
   $("oRole").classList.toggle("me",cmd);
+  if(!cardsOn(P.conf)&&cmd&&!locked&&(keys(ORD.draft.c).length||attackList().some(function(a){return a.br}))){ORD.draft.c={};setAttacks(attackList().filter(function(a){return !a.br}));ordSave()}
   var plan=cmd&&!locked?ORD.draft:{p:o.p||{},a:o.a||{},c:o.c||{}};
   drawOrdMap(t,plan,cmd&&!locked,cmd);
   drawOrdControls(t,plan,cmd,locked,cn);
@@ -1541,7 +1549,8 @@ function suggList(t){ // what teammates are pinging, most popular first
 }
 function drawOrdControls(t,plan,cmd,locked,cn){
   var box=$("oCtl");box.innerHTML="";
-  var maxA=SETTINGS.MAX_ATTACKS,held=keys(P.teams[t].cards).sort();
+  var maxA=SETTINGS.MAX_ATTACKS,held=cardsOn(P.conf)?keys(P.teams[t].cards).sort():[];
+  if((ORD.mode==="cards"||ORD.mode==="cease")&&!held.length)ORD.mode="place";
   function summary(){
     var s=el("div","osum"),pk=keys(plan.p).filter(function(id){return plan.p[id]>0}),at=keys(plan.a).sort().map(function(k){return plan.a[k]}),pc=plan.c||{};
     s.append(el("div","lbl","PLACING TROOPS"));
@@ -1599,17 +1608,21 @@ function drawOrdControls(t,plan,cmd,locked,cn){
     if(ORD.mode==="cease")pane.append(el("p","ohelp","Tap one of your territories to protect it. No one can attack it this round."));
     held.forEach(function(id){
       var ctl=el("div","obtns");
-      if(id==="bridge")ctl.append(el("span","ohelp",bridgeReady()?"Ready. In ATTACK, territories outlined in blue can only be reached with this card.":"Used on one of your attacks this round."));
+      if(id==="bridge"){
+        var ba=attackList().filter(function(a){return a.br})[0];
+        if(!ba)ctl.append(el("span","ohelp","Not in use. In ATTACK, territories outlined in blue can only be reached with this card."));
+        else{ctl.append(el("span","ohelp","In use: your attack on "+tName(ba.t)+"."));var nb=el("button","btn sec","DON'T USE (REMOVES THAT ATTACK)");nb.onclick=function(){setAttacks(attackList().filter(function(a){return !a.br}));ordSave();ordersRender()};ctl.append(nb)}
+      }
       else if(id==="ceasefire"){
-        if(dc.ceasefire){ctl.append(el("span","ohelp","Protecting "+tName(dc.ceasefire)+"."));var ch=el("button","btn sec","CHANGE");ch.onclick=function(){ORD.mode="cease";ordersRender()};var un=el("button","btn sec","DON'T PLAY");un.onclick=function(){delete dc.ceasefire;ordSave();ordersRender()};ctl.append(ch,un)}
+        if(dc.ceasefire){ctl.append(el("span","ohelp","Protecting "+tName(dc.ceasefire)+"."));var ch=el("button","btn sec","CHANGE");ch.onclick=function(){ORD.mode="cease";ordersRender()};var un=el("button","btn sec","TURN OFF");un.onclick=function(){delete dc.ceasefire;ordSave();ordersRender()};ctl.append(ch,un)}
         else{var pb=el("button","btn","CHOOSE A TERRITORY");pb.onclick=function(){ORD.mode="cease";ordersRender()};ctl.append(pb)}
       }else{
-        var on=!!dc[id],tb=el("button","btn"+(on?" go":""),on?"PLAYED ✔ (TAP TO UNDO)":"PLAY THIS ROUND");
+        var on=!!dc[id],tb=el("button","btn"+(on?" go":""),on?"PLAYING: TAP TO TURN OFF":"PLAY THIS ROUND");
         tb.onclick=function(){if(dc[id])delete dc[id];else dc[id]=true;ordSave();ordersRender()};ctl.append(tb);
       }
       pane.append(cardEl(id,ctl));
     });
-    pane.append(el("p","ohelp","Cards are used up when they take effect. Reversal is only used up if your team loses a battle."));
+    pane.append(el("p","ohelp","You can turn any card back off until you lock your orders. Cards are used up when they take effect; Reversal only if your team loses a battle."));
   }
   if(at.length){
     var al=el("div","oatk");al.append(el("div","lbl","YOUR ATTACKS"));
@@ -1780,7 +1793,7 @@ function recordAnswer(k,id,ok,retry){
 var H={code:null,sel:{},timers:null,teamsN:0,botSpeed:SETTINGS.BOT_SECONDS_PER_QUESTION,botAcc:SETTINGS.BOT_ACCURACY,
   meta:null,conf:null,phase:null,teams:{},roster:{},players:{},prog:{},cred:{},acc:{},offs:[],tick:null,
   botNext:{},botProg:{},assigning:{},advanced:null,flushT:null,lastRes:{},drawerOn:false,renderQ:false,metaSeen:false,online:{},ld:{},
-  map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{}};
+  map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{},cardsOn:SETTINGS.UPGRADE_CARDS};
 function roomH(){return "rooms/"+H.code}
 function teamIds(){return keys(H.teams).sort()}
 
@@ -1822,9 +1835,10 @@ function drawSkillPick(){
     c.append(chips);box.append(c);
   });
   var ks=keys(H.sel),n=ks.reduce(function(s,k){return s+BANK.items[k].length},0),sum=$("skillSum");
-  sum.innerHTML="";var p=el("div");p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. Upgrade cards your class can unlock:";sum.append(p);
-  var cl=el("div","cardlist");
-  CARDS.forEach(function(cd){var yes=cd.skills.some(function(k){return H.sel[k]});var pill=el("span","cardpill "+(yes?"yes":"no"),cd.n+" ("+cd.sk+")");cl.append(pill)});
+  sum.innerHTML="";var p=el("div");p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. "+(H.cardsOn?"Upgrade cards your class can unlock:":"Upgrade cards are <b>OFF</b> for this game.");sum.append(p);
+  var cl=el("div","cardlist"),tg=el("button","btn "+(H.cardsOn?"go":"sec")+" cardtog",H.cardsOn?"CARDS: ON":"CARDS: OFF");
+  tg.onclick=function(){H.cardsOn=!H.cardsOn;drawSkillPick()};cl.append(tg);
+  if(H.cardsOn)CARDS.forEach(function(cd){var yes=cd.skills.some(function(k){return H.sel[k]});var pill=el("span","cardpill "+(yes?"yes":"no"),cd.n+" ("+cd.sk+")");cl.append(pill)});
   sum.append(cl);
   if(ks.length)lsSet("gc-host-skills",ks);
 }
@@ -1854,7 +1868,7 @@ $("createRoom").onclick=function(){
   var b=$("createRoom");b.disabled=true;$("setupErr").textContent="";
   freeCode(0).then(function(code){
     var skills={};ks.forEach(function(k){skills[k]=true});
-    var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:{skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN},phase:{id:"lobby",round:0}};
+    var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:{skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN,cards:H.cardsOn},phase:{id:"lobby",round:0}};
     return DB.set("rooms/"+code,room).then(function(){return DB.set("roomIndex/"+code,{host:DB.uid,created:DB.TS})}).then(function(){
       lsSet("gc-host",{code:code,ts:Date.now()});b.disabled=false;
       cleanupOldRooms(code);H.cred={};H.credf={};H.acc={};attachHost(code);
@@ -1878,7 +1892,7 @@ function attachHost(code){
   H.code=code;H.metaSeen=false;H.ld={};H.stSeen={};H.stInit=false;keepAwake();
   var on=function(path,fn){H.offs.push(DB.on(roomH()+"/"+path,function(v){H.ld[path]=true;fn(v)}))};
   on("meta",function(v){H.meta=v;if(v)H.metaSeen=true;else if(H.metaSeen)hostGone()});
-  on("conf",function(v){if(v){H.conf=v;if(!H.conf.timers)H.conf.timers={}}});
+  on("conf",function(v){if(v){H.conf=v;if(!H.conf.timers)H.conf.timers={}}hostRender()});
   on("phase",function(v){H.phase=v||{id:"lobby",round:0};H.advanced=null;hostRender()});
   on("teams",function(v){H.teams=v||{};autoAssign();credit();hostRender()});
   on("roster",function(v){H.roster=v||{};keys(H.assigning).forEach(function(u){if(H.roster[u])delete H.assigning[u]});autoAssign();credit();hostRender()});
@@ -2013,7 +2027,7 @@ function pickCommander(t,exclude){
 function holds(t,id){return !!(H.teams[t]&&H.teams[t].cards&&H.teams[t].cards[id])}
 function checkMastery(){
   if(!H.ld.prog||!H.ld.teams||!H.ld.roster)return;
-  var M=SETTINGS.MASTERY_STREAK,ups={},first=!H.stInit;H.stInit=true;
+  var M=SETTINGS.MASTERY_STREAK,ups={},first=!H.stInit||!cardsOn(H.conf);H.stInit=true; // while cards are off, streaks are tracked but nothing unlocks
   keys(H.prog).forEach(function(u){
     var st=(H.prog[u]&&H.prog[u].st)||{},seen=H.stSeen[u]||(H.stSeen[u]={}),t=H.roster[u]&&H.roster[u].team;
     keys(st).forEach(function(k){
@@ -2090,6 +2104,7 @@ function botOrders(t){
   if(holds(t,"reinforce")&&nearEnemy)c.reinforce=true;
   if(holds(t,"reversal")&&(k>0||nearEnemy))c.reversal=true;
   if(holds(t,"ceasefire")&&best&&bt>0)c.ceasefire=best;
+  if(!cardsOn(H.conf))c={};
   return {p:p,a:a,c:c};
 }
 function rollFight(A,D,dmax){
@@ -2109,13 +2124,13 @@ function resolveOrders(round){
   var place={},depart={},atks=[],caps=capsOf(H.teams),used={},played={},protect={},reinf={},rev={};
   // cards first: they're revealed with the orders
   tids.forEach(function(t){
-    var c=(H.orders[t]||{}).c||{};used[t]={};played[t]={};
+    var c=cardsOn(H.conf)?((H.orders[t]||{}).c||{}):{};used[t]={};played[t]={};
     if(c.reinforce&&holds(t,"reinforce")){reinf[t]=1;used[t].reinforce=1;played[t].reinforce=1}
     if(c.reversal&&holds(t,"reversal")){rev[t]=1;played[t].reversal=1}
     if(c.ceasefire&&holds(t,"ceasefire")&&map[c.ceasefire]&&map[c.ceasefire].o===t){protect[c.ceasefire]=t;used[t].ceasefire=1;played[t].ceasefire=c.ceasefire}
   });
   tids.forEach(function(t){
-    var o=H.orders[t]||{},res=Math.floor((H.acc[t]||0)+1e-9),left=res,pl={},bridge=holds(t,"bridge");
+    var o=H.orders[t]||{},res=Math.floor((H.acc[t]||0)+1e-9),left=res,pl={},bridge=cardsOn(H.conf)&&holds(t,"bridge");
     keys(o.p).forEach(function(id){var n=Math.max(0,Math.floor(o.p[id]||0));if(!map[id]||map[id].o!==t)return;n=Math.min(n,left);if(n>0){pl[id]=(pl[id]||0)+n;left-=n}});
     if(left>0){var cap=H.teams[t].cap;pl[cap]=(pl[cap]||0)+left}
     keys(pl).forEach(function(id){map[id].n+=pl[id]});
@@ -2318,7 +2333,7 @@ function sidePanels(frame){
     else{num=terr;lbl="TERRITORIES";sub="BATTLES WON: "+(tm.won||0)}
     p.stat.textContent=stat;p.stat.className="tst"+(o.lk?" ok":"");
     p.lbl.textContent=lbl;p.sub.textContent=sub;
-    var cs=keys(tm.cards).sort().join(",");if(p.cards.dataset.k!==cs){p.cards.dataset.k=cs;p.cards.innerHTML=keys(tm.cards).sort().map(function(id){return cardIcon(id,26)}).join("")}
+    var shownCards=cardsOn(H.conf)?keys(tm.cards).sort():[],cs=shownCards.join(",");if(p.cards.dataset.k!==cs){p.cards.dataset.k=cs;p.cards.innerHTML=shownCards.map(function(id){return cardIcon(id,26)}).join("")}
     var prev=p.last;p.num.textContent=num;p.last=num;
     if(prev!=null&&num>prev&&(ph.id==="training"||ph.id==="battle")){p.num.classList.remove("bump");void p.num.offsetWidth;p.num.classList.add("bump");var pl=el("div","plus","+"+(num-prev));p.box.append(pl);setTimeout(function(){pl.remove()},1000)}
     var ms=members(t),sig=ms.map(function(u){var g=H.players[u].gen||{};return u+[g.s,g.a,g.b,g.k].join("")+(offline(u)?"0":"1")+(u===cmd&&ph.id==="orders"?"c":"")}).join("|");
@@ -2375,10 +2390,16 @@ $("gEnd").onclick=function(){var fin=H.phase&&H.phase.id==="final";armButton(thi
 $("gGear").onclick=openDrawer;
 
 // ---------- settings drawer ----------
+function drawCardToggle(){
+  var box=$("dCards"),on=cardsOn(H.conf),b=el("button","btn "+(on?"go":"sec"),on?"CARDS ARE ON: TAP TO TURN OFF":"CARDS ARE OFF: TAP TO TURN ON");
+  b.onclick=function(){var nv=!cardsOn(H.conf);H.conf.cards=nv;DB.set(roomH()+"/conf/cards",nv);drawCardToggle()};
+  box.innerHTML="";box.append(b);
+}
 function openDrawer(){
   H.drawerOn=true;$("drawer").classList.add("on");
   drawTimerSet($("dTimers"),true);
   var dc=$("dCatch");dc.innerHTML="";dc.append(stepper("TROOPS PER ANSWER",function(){return H.conf.catchup||0},function(v){H.conf.catchup=v;DB.set(roomH()+"/conf/catchup",v)},0.25,0,3));
+  drawCardToggle();
   var db=$("dBots");db.innerHTML="";
   db.append(stepper("SECONDS PER QUESTION",function(){return H.botSpeed},function(v){H.botSpeed=v},5,5,120));
   db.append(stepper("ACCURACY",function(){return H.botAcc},function(v){H.botAcc=v},10,0,100,function(v){return v+"%"}));
