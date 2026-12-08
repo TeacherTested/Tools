@@ -233,6 +233,11 @@ textarea.rules{width:100%;height:240px;background:#000;color:var(--lime);border:
 .prompt{font-size:18px;font-weight:700;margin-bottom:14px;line-height:1.4}
 .quote{font-size:20px;line-height:1.5;background:#fff;border-left:6px solid var(--panel);padding:12px 14px;margin-bottom:14px}
 .quote.long{font-size:18px;line-height:1.6}
+.quote.poem{font-size:18px;line-height:1.45}
+.quote .pln{padding-left:1.3em;text-indent:-1.3em}
+.sent.lines{line-height:1.5}
+.sent.lines .tw{display:block;padding:7px 4px;margin:2px 0}
+@media (max-width:520px){.quote.poem{font-size:16px}}
 .opts{display:grid;gap:10px}
 .opt{font-size:18px;line-height:1.4;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:13px 14px;min-height:56px}
 .opt.sel{background:var(--gold)}
@@ -1689,10 +1694,10 @@ function drawQ(){
   if(it.t==="mc"||it.t==="ev"){
     var multi=(it.c||1)>1;
     if(it.t==="ev"){
-      var pv=el("div","sent para");
+      var pv=el("div","sent para"+(it.ln?" lines":""));
       c.parts.forEach(function(p,i){var w=el("span","tw"+(c.pick===i?" sel":"")+(c.done&&c.ok&&p.a?" right":""),p.w);w.onclick=function(){if(c.done)return;c.pick=i;drawQ()};pv.append(w);if(i<c.parts.length-1)pv.append(document.createTextNode(" "))});
       st.append(pv,el("div","p2","Part A: "+it.q));
-    }else if(it.s)st.append(el("div","quote"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s));
+    }else if(it.s){if(it.s.indexOf("\n")>=0){var qb=el("div","quote poem");it.s.split("\n").forEach(function(l){qb.append(el("div","pln",l||"\u00a0"))});st.append(qb)}else st.append(el("div","quote"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s))}
     var box=el("div","opts");
     c.order.forEach(function(i){
       var b=el("button","opt",(multi?(c.sel[i]?"☑  ":"☐  "):"")+it.o[i]);
@@ -1702,7 +1707,7 @@ function drawQ(){
       box.append(b);
     });
     st.append(box);
-    if(it.t==="ev")st.append(el("div","p2","Part B: Tap the sentence in the passage that best supports your answer."));
+    if(it.t==="ev")st.append(el("div","p2","Part B: "+(it.pb||"Tap the sentence in the passage that best supports your answer.")));
   }
   if(it.t==="pl"){
     var tray=el("div","tray");
@@ -1719,7 +1724,7 @@ function drawQ(){
     st.append(s,tray);
   }
   if(it.t==="tp"||it.t==="sn"){
-    var s2=el("div","sent"+(it.t==="sn"?" para":""));
+    var s2=el("div","sent"+(it.t==="sn"?" para":"")+(it.ln?" lines":""));
     c.parts.forEach(function(p,i){var w=el("span","tw"+(c.pick===i?" sel":"")+(c.done&&c.ok&&p.a?" right":""),p.w);w.onclick=function(){if(c.done)return;c.pick=i;drawQ()};s2.append(w);if(i<c.parts.length-1)s2.append(document.createTextNode(" "))});
     st.append(s2);
   }
