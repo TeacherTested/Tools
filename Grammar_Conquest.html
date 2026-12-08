@@ -52,6 +52,7 @@ var SETTINGS = {
   RETRY_AFTER: 3,           // a missed question comes back after this many other questions
   RETRY_CREDIT: 0.5,        // troops for getting a missed question right when it comes back (a first-try answer earns 1)
   RETRY_LIMIT: 2,           // how many times a missed question can come back
+  MISS_TIMEOUTS: [5, 15, 30], // seconds before the next question after a miss: 1st miss, 2nd in a row, 3rd or more in a row ([] turns this off)
   TIER_UP_STREAK: 3,        // first-try correct answers in a row to move a student up a difficulty tier
   LONG_PASSAGE_CHARS: 260,  // questions with a passage longer than this count as the hardest tier
   MASTERY_STREAK: 5,        // first-try correct answers in a row on one skill to unlock its upgrade card
@@ -413,6 +414,10 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .olock{width:100%;margin-top:12px}
 .onote{font-size:16px;line-height:1.5;color:#d7dfe6;margin-bottom:8px}
 .osum .lbl{margin-top:10px}
+.regroup{text-align:center;padding:26px 10px}
+.regroup .rh{font-family:"PX",monospace;font-size:18px;color:var(--red);margin-bottom:12px}
+.regroup p{font-size:17px;margin:0 0 12px}
+.regroup .rt{font-family:"PX",monospace;font-size:30px;color:var(--ink)}
 .retrytag{display:inline-block;font-family:"PX",monospace;font-size:10px;background:var(--orange);color:#000;border:2px solid #000;padding:7px 9px;margin-bottom:12px}
 
 /* ---------- player: battle feed + standings ---------- */
@@ -1210,7 +1215,7 @@ function startPlayer(){
   function online(){DB.set(me,true).catch(function(){});DB.onDisconnect(me,null)}
   online();DB.onConn=function(c){if(c&&P.code&&!P.gone)online()};
   DB.get(roomP()+"/prog/"+DB.uid).then(function(v){
-    var pg=P.prog=v||{};pg.n=pg.n||0;pg.r=pg.r||{};pg.f=pg.f||0;pg.fr=pg.fr||{};pg.a=pg.a||0;pg.rq=pg.rq||{};pg.seen=pg.seen||{};pg.st=pg.st||{};pg.tier=pg.tier||1;pg.ts=pg.ts||0;
+    var pg=P.prog=v||{};pg.n=pg.n||0;pg.r=pg.r||{};pg.f=pg.f||0;pg.fr=pg.fr||{};pg.a=pg.a||0;pg.rq=pg.rq||{};pg.seen=pg.seen||{};pg.st=pg.st||{};pg.tier=pg.tier||1;pg.ts=pg.ts||0;pg.mc=pg.mc||0;pg.cd=pg.cd||0;
     var on=function(path,fn){P.offs.push(DB.on(roomP()+"/"+path,fn))};
     on("meta",function(v){if(v)P.metaSeen=true;else if(P.metaSeen)playerGone("ended")});
     on("kicked/"+DB.uid,function(v){if(v)playerGone("kicked")});
@@ -1261,7 +1266,7 @@ function playerRender(){
   if(ph.id==="training"){
     show("pTrain");
     $("tTeam").innerHTML=crestSVG(t,30);$("tTeam").append(el("span",null,teamName(P.teams,t)));
-    if(!P.q)nextQ();
+    if(!P.q&&!P.regroup)nextQ();
     hudNumbers();return;
   }
   if(ph.id==="orders"){show("pOrders");ordersRender();return}
@@ -1276,7 +1281,12 @@ function hudNumbers(){
 }
 function playerTick(){
   var ph=P.phase;if(!ph||P.gone)return;
-  if(ph.id==="training")$("tClock").textContent=mmss(phaseLeft(ph));
+  if(ph.id==="training"){
+    $("tClock").textContent=mmss(phaseLeft(ph));
+    var nb=$("qNext"),w=missWait();
+    if(nb&&P.q&&P.q.done&&!P.q.ok){if(w>0){nb.disabled=true;nb.textContent="NEXT IN "+w}else if(nb.disabled){nb.disabled=false;nb.textContent="NEXT QUESTION \u25B6"}}
+    if(P.regroup&&$("pTrain").classList.contains("on")){if(w<=0&&!ph.paused)nextQ();else{var rt=document.querySelector("#qStage .rt");if(rt)rt.textContent=w+"s"}}
+  }
   if(ph.id==="orders")$("oClock").textContent=mmss(phaseLeft(ph));
   if(ph.id==="battle"&&$("pMsg").classList.contains("on"))battleFeed();
 }
@@ -1449,7 +1459,11 @@ function drawOrdControls(t,plan,cmd,locked,cn){
 // ---------- choosing questions ----------
 function activeSkills(){var s=keys(P.conf&&P.conf.skills).filter(function(k){return BANK.items[k]&&BANK.items[k].length});return s.length?s:["intro"]}
 function itemById(id){var cut=id.lastIndexOf("_"),k=id.slice(0,cut),i=+id.slice(cut+1);return BANK.items[k]&&BANK.items[k][i]?{k:k,item:BANK.items[k][i]}:null}
+function missWait(){return Math.max(0,Math.ceil((((P.prog&&P.prog.cd)||0)-DB.now())/1000))}
+function regroupPanel(){var st=$("qStage");st.innerHTML="";$("tSkill").textContent="";var w=el("div","regroup");w.append(el("div","rh","REGROUPING..."),el("p",null,"Your troops are catching their breath. Your next question starts in"),el("div","rt",missWait()+"s"));st.append(w)}
 function nextQ(){
+  if(missWait()>0){P.q=null;P.regroup=true;regroupPanel();return}
+  P.regroup=false;
   var p=P.prog,seen=p.seen,ks=activeSkills(),on={};ks.forEach(function(k){on[k]=1});
   // a missed question comes back for a second chance once enough other questions have gone by
   var due=keys(p.rq).filter(function(id){var x=itemById(id);return x&&on[x.k]&&p.rq[id].d<=p.a&&(!P.q||P.q.id!==id)}).sort(function(a,b){return p.rq[a].d-p.rq[b].d});
@@ -1532,7 +1546,7 @@ function drawQ(){
   }
   if(c.fb){var f=el("div","fb "+(c.ok?"yes":"no"));f.append(el("span","hd",c.fb.hd),el("span",null,c.fb.msg));st.append(f)}
   var act=el("div","act"),b2;
-  if(c.done){b2=el("button","btn go","NEXT QUESTION ▶");b2.onclick=nextQ}
+  if(c.done){b2=el("button","btn go","NEXT QUESTION ▶");b2.id="qNext";b2.onclick=function(){if(!b2.disabled)nextQ()};var wl=missWait();if(!c.ok&&wl>0){b2.disabled=true;b2.textContent="NEXT IN "+wl}}
   else{b2=el("button","btn","CHECK");b2.disabled=!hasAnswer();b2.onclick=checkQ}
   act.append(b2);st.append(act);
 }
@@ -1565,7 +1579,7 @@ function checkQ(){
   var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry?rate*SETTINGS.RETRY_CREDIT:rate;
   var back=recordAnswer(c.k,c.id,ok,!!c.retry);
   if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+(gain<=1?" TROOP":" TROOPS"),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
-  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")};
+  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more troops than quick guesses.":"")};
   drawQ();hudNumbers();
   if(ok){var bx=$("tMineBox");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop")}
 }
@@ -1587,6 +1601,9 @@ function recordAnswer(k,id,ok,retry){
     else{p.st[k]=0;p.ts=0;p.tier=Math.max(1,p.tier-1);if(SETTINGS.RETRY_LIMIT>0){p.rq[id]={d:p.a+SETTINGS.RETRY_AFTER,t:0};up["rq/"+id]=p.rq[id];back=true}}
     up.n=p.n;up["r/"+rk]=p.r[rk]||0;up["st/"+k]=p.st[k];up.tier=p.tier;up.ts=p.ts;
   }
+  // misses in a row earn a growing time-out, so guessing fast never beats answering carefully
+  if(ok){if(p.mc){p.mc=0;up.mc=0}}
+  else{p.mc++;var T=SETTINGS.MISS_TIMEOUTS||[],sec=T.length?T[Math.min(p.mc,T.length)-1]:0;p.cd=DB.now()+sec*1000;up.mc=p.mc;up.cd=p.cd}
   DB.update(roomP()+"/prog/"+DB.uid,up).catch(function(e){console.error("save failed",e)});
   return back;
 }
@@ -1769,7 +1786,8 @@ function botsStep(){
     H.botNext[u]=now+spd*(0.6+Math.random()*0.8);
     var bp=H.botProg[u]||(H.botProg[u]=JSON.parse(JSON.stringify(H.prog[u]||{n:0,r:{},st:{}})));bp.r=bp.r||{};bp.st=bp.st||{};bp.n=bp.n||0;
     var k=pick(ks),ok=Math.random()*100<H.botAcc,rk="R"+rd,up={};
-    if(ok){bp.n++;bp.r[rk]=(bp.r[rk]||0)+1;bp.st[k]=(bp.st[k]||0)+1}else bp.st[k]=0;
+    if(ok){bp.n++;bp.r[rk]=(bp.r[rk]||0)+1;bp.st[k]=(bp.st[k]||0)+1;bp.mc=0}
+    else{bp.st[k]=0;bp.mc=(bp.mc||0)+1;var MT=SETTINGS.MISS_TIMEOUTS||[];if(MT.length)H.botNext[u]+=MT[Math.min(bp.mc,MT.length)-1]*1000}
     up.n=bp.n;up["r/"+rk]=bp.r[rk]||0;up["st/"+k]=bp.st[k];
     DB.update(roomH()+"/prog/"+u,up);
   });
