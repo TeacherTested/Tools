@@ -69,7 +69,8 @@ var SETTINGS = {
   START_TERRITORY_TROOPS: 2,
   NEUTRAL_TROOPS_MIN: 1,    // neutral territories start with a random number of troops in this range
   NEUTRAL_TROOPS_MAX: 3,
-  MAX_ATTACKS: 3,           // attacks each commander can order per round
+  MAX_ATTACKS: 3,           // attacks each commander can order per round (with 4-6 teams)
+  MAX_ATTACKS_FEW_TEAMS: {2: 5, 3: 4}, // with only 2 or 3 teams, commanders get more attacks so the map still fills up
   REGION_BONUS_PER_TERRITORY: 1, // holding a whole region pays this many troops per territory in it, every round
   SECONDS_PER_BATTLE: 7,    // how long the projector shows each battle; the host can pick FAST (5), NORMAL (7) or SLOW (10) in Settings (shortened if BATTLE_SECONDS would run out)
 
@@ -1030,8 +1031,10 @@ var MAP_DATA={
   links:[["Twin Clause Isle","Its Pass"],["Twin Clause Isle","Joiner's Key"],["Joiner's Key","Splice Flats"],["Joiner's Key","However Reef"],["However Reef","Shard Basin"],["However Reef","Sentence Sands"],["However Reef","Linkwater"]],
   // with fewer than 30 territories, these are left out first (in this order)
   dropOrder:["Limiting Lagoon","Sentence Sands","Listing Cove","Belonging Bluff","Since Thicket","Linkwater","Run-On Ridge","Squinting Swamp","Oxford Bay","Possession Peak"],
-  // capitals for 4, 5 and 6 teams, spread apart
+  // capitals for 2 to 6 teams, spread apart (2 and 3 checked on every map size for distance and an even share of land)
   capitals:{
+    2:["Serial Shore","Joiner's Key"],
+    3:["Contraction Crag","Dangling Bog","Joiner's Key"],
     4:["Pause Point","Contraction Crag","Splice Flats","Misplaced Mire"],
     5:["Pause Point","Contraction Crag","Splice Flats","Misplaced Mire","Whichwood"],
     6:["Pause Point","Contraction Crag","Splice Flats","Misplaced Mire","Joiner's Key","Whichwood"]
@@ -1690,7 +1693,7 @@ function drawOrdMap(t,plan,editing,cmd){
       st.arrows.push({from:ORD.src,to:ORD.tgt,color:"#fff",dash:true,label:String(ORD.n),cls:ORD.br?"bridge":""});
     }else{
       if(ORD.sel)st.hi.push({id:ORD.sel,color:"#fff"});
-      if(attackList().length<SETTINGS.MAX_ATTACKS){var used={};dAttacks(plan).forEach(function(a){used[a.t]=1});
+      if(attackList().length<maxAttacks()){var used={};dAttacks(plan).forEach(function(a){used[a.t]=1});
         attackable().forEach(function(id){if(!used[id])st.hi.push({id:id,color:"#ffcd75",cls:"tgt"})})}
     }
   }else if(!cmd){var mine=P.sugg[DB.uid];if(mine&&mine.id)st.hi.push({id:mine.id,color:"#73eff7"})}
@@ -1698,7 +1701,7 @@ function drawOrdMap(t,plan,editing,cmd){
 }
 function openAttack(to){ // tap an enemy or neutral territory: attack it (or change the attack already aimed at it)
   var l=attackList(),i=-1;l.forEach(function(x,k){if(x.t===to)i=k});
-  if(i<0&&l.length>=SETTINGS.MAX_ATTACKS){toast("YOU'VE USED ALL "+SETTINGS.MAX_ATTACKS+" ATTACKS. TAP ONE IN YOUR PLAN TO CHANGE IT.");return false}
+  if(i<0&&l.length>=maxAttacks()){toast("YOU'VE USED ALL "+maxAttacks()+" ATTACKS. TAP ONE IN YOUR PLAN TO CHANGE IT.");return false}
   ORD.edit=i;var s=atkSources(to);
   if(i<0&&!s.list.length){ORD.edit=-1;toast("TOO FAR AWAY. YOU CAN ATTACK THE TERRITORIES OUTLINED IN GOLD.");return false}
   ORD.tgt=to;ORD.sel=null;
@@ -1769,8 +1772,8 @@ function paneHead(w,txt,cls){var h=el("div","ophead");h.append(el("div","obig"+(
 function startPane(){
   var w=el("div","opane");w.append(el("div","obig","TAP THE MAP"));
   var tips=el("div","otips"),tip=function(c,txt){var d=el("div","otip");var sw=el("i");sw.style.borderColor=c;d.append(sw,el("span",null,txt));return d};
-  if(attackList().length<SETTINGS.MAX_ATTACKS)tips.append(tip("#ffcd75","Gold outline: tap it to ATTACK."));
-  else tips.append(el("p","ohelp","You've planned all "+SETTINGS.MAX_ATTACKS+" attacks. Tap one in your plan to change it."));
+  if(attackList().length<maxAttacks())tips.append(tip("#ffcd75","Gold outline: tap it to ATTACK."));
+  else tips.append(el("p","ohelp","You've planned all "+maxAttacks()+" attacks. Tap one in your plan to change it."));
   tips.append(tip("#f4f4f4","Your territory: tap it to ADD TROOPS."));
   if(bridgeReady())tips.append(tip("#41a6f6","Your BRIDGE card lets you tap ANY enemy territory, even far away."));
   w.append(tips);
@@ -1842,7 +1845,7 @@ function cardsPane(held){
 }
 function drawOrdControls(t,plan,cmd,locked,cn){
   var box=$("oCtl");box.innerHTML="";
-  var maxA=SETTINGS.MAX_ATTACKS,held=cardsOn(P.conf)?keys(P.teams[t].cards).sort():[];
+  var maxA=maxAttacks(),held=cardsOn(P.conf)?keys(P.teams[t].cards).sort():[];
   if((ORD.mode==="cards"||ORD.mode==="cease")&&!held.length)ORD.mode="plan";
   if(!cmd){
     var p=el("div","onote");p.textContent=locked?"Your team's orders are locked. Watch the projector when the battle starts.":(cn?"Tap the map to suggest a territory to attack or reinforce. Your commander sees your ping. Tap it again to take it back.":"No one on your team is online to command, so a bot is giving orders this round.");
@@ -2028,6 +2031,7 @@ var H={code:null,sel:{},timers:null,teamsN:0,botSpeed:SETTINGS.BOT_SECONDS_PER_Q
   mode:lsGet("gc-host-mode")==="bs"?"bs":"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0};
 function roomH(){return "rooms/"+H.code}
 function teamIds(){return keys(H.teams).sort()}
+function maxAttacks(){var n=keys((H.code?H.teams:P.teams)||{}).length;return SETTINGS.MAX_ATTACKS_FEW_TEAMS[n]||SETTINGS.MAX_ATTACKS}
 
 function hostStart(){
   document.body.classList.add("host");
@@ -2333,14 +2337,14 @@ function ordersTick(){
 }
 // a simple, sensible plan: reinforce, then hit the weakest neighbors it can beat (bot commanders and SUGGEST A PLAN)
 function planFor(t,map,teams,reserve,mapN){
-  var M=gameMap(mapN),left=Math.max(0,Math.floor(reserve||0)),p={},a={},k=0,avail={},caps=capsOf(teams),mine=keys(map).filter(function(id){return map[id].o===t});
+  var maxA=SETTINGS.MAX_ATTACKS_FEW_TEAMS[keys(teams).length]||SETTINGS.MAX_ATTACKS,M=gameMap(mapN),left=Math.max(0,Math.floor(reserve||0)),p={},a={},k=0,avail={},caps=capsOf(teams),mine=keys(map).filter(function(id){return map[id].o===t});
   mine.forEach(function(id){avail[id]=map[id].n-1});
   var threat=function(id){var th=0;M.ids[id].adj.forEach(function(j){var m=map[M.terr[j].id];if(m&&m.o&&m.o!==t)th+=m.n});return th};
   var tg=[];mine.forEach(function(id){M.ids[id].adj.forEach(function(j){var to=M.terr[j].id,m=map[to];if(m&&m.o!==t)tg.push({f:id,to:to,def:m.n,cap:!!caps[to],neu:!m.o})})});
   tg.sort(function(x,y){return (x.def+(x.cap?6:0)-(x.neu?.5:0))-(y.def+(y.cap?6:0)-(y.neu?.5:0))||(avail[y.f]-avail[x.f])});
   var used={};
   tg.forEach(function(cn){
-    if(k>=SETTINGS.MAX_ATTACKS||used[cn.to])return;
+    if(k>=maxA||used[cn.to])return;
     var need=Math.ceil(cn.def*(cn.cap?2.5:1.6))+1,have=avail[cn.f],add=Math.max(0,Math.min(left,need-have));
     if(have+add<need)return;
     if(add){p[cn.f]=(p[cn.f]||0)+add;left-=add;avail[cn.f]+=add}
@@ -2388,7 +2392,7 @@ function resolveOrders(round){
     if(left>0){var cap=H.teams[t].cap;pl[cap]=(pl[cap]||0)+left}
     keys(pl).forEach(function(id){map[id].n+=pl[id]});
     H.acc[t]=(H.acc[t]||0)-res;place[t]=pl;
-    keys(o.a).sort().slice(0,SETTINGS.MAX_ATTACKS).forEach(function(k){
+    keys(o.a).sort(function(x,y){return x.slice(1)-y.slice(1)}).slice(0,maxAttacks()).forEach(function(k){
       var x=o.a[k],from=map[x.f],to=M.ids[x.t];if(!from||from.o!==t||!to||x.f===x.t)return;
       var br=false;
       if(M.ids[x.f].adj.indexOf(to.i)<0){if(!(x.br&&bridge))return;bridge=false;br=true;used[t].bridge=1;played[t].bridge=x.t} // Bridge: one attack may skip the border rule
@@ -2492,8 +2496,8 @@ function gchip(u,draggable){
 }
 function renderLobby(){
   var main=$("lobbyMain");main.innerHTML="";
-  // Battleship works with 2 to 6 teams; Conquest's map needs 4 to 6
-  var sel=$("teamsN"),opts=isBS(H.conf)?[0,2,3,4,5,6]:[0,4,5,6],ok=opts.join(",");
+  // both modes work with 2 to 6 teams
+  var sel=$("teamsN"),opts=[0,2,3,4,5,6],ok=opts.join(",");
   if(sel.dataset.k!==ok){sel.dataset.k=ok;sel.innerHTML="";opts.forEach(function(n){var o=el("option",null,n?n+" TEAMS":"AUTO TEAMS");o.value=n;sel.append(o)});if(opts.indexOf(H.teamsN)<0)H.teamsN=0;sel.value=String(H.teamsN)}
   var uids=keys(H.players).sort(function(a,b){return (H.players[a].t||0)-(H.players[b].t||0)}),tids=teamIds();
   $("pCount").textContent=uids.length+(uids.length===1?" PLAYER":" PLAYERS");
@@ -2539,7 +2543,7 @@ $("lobbyGear").onclick=openDrawer;
 var PH_NAMES={training:"TRAINING",orders:"ORDERS",battle:"BATTLE",score:"SCOREBOARD",trainEnd:"TRAINING COMPLETE"};
 var PH_SUB={
   training:"ANSWER QUESTIONS ON YOUR IPAD. EVERY FIRST-TRY CORRECT ANSWER TRAINS A TROOP.",
-  orders:"COMMANDERS: TAP THE MAP TO ATTACK (UP TO "+SETTINGS.MAX_ATTACKS+") OR ADD TROOPS. ORDERS STAY SECRET.",
+  orders:"COMMANDERS: TAP THE MAP TO ATTACK OR ADD TROOPS. ORDERS STAY SECRET.",
   battle:"ALL ORDERS REVEALED! TROOPS ARE PLACED FIRST, THEN ATTACKS GO IN RANDOM ORDER.",
   score:"THE TEAM HOLDING THE MOST TERRITORY WHEN THE GAME ENDS WINS.",
   final:"THE TEAM HOLDING THE MOST TERRITORY WINS."
@@ -2548,7 +2552,7 @@ function renderGame(){
   if(isBS(H.conf))return renderGameBS();
   var ph=H.phase,tids=teamIds(),fin=ph.id==="final";
   $("gPhase").innerHTML="";$("gPhase").append(document.createTextNode(fin?"FINAL RESULTS":"ROUND "+ph.round+" · "+(PH_NAMES[ph.id]||ph.id.toUpperCase())));
-  $("gPhase").append(el("small",null,PH_SUB[ph.id]||""));
+  $("gPhase").append(el("small",null,ph.id==="orders"?"COMMANDERS: TAP THE MAP TO ATTACK (UP TO "+maxAttacks()+") OR ADD TROOPS. ORDERS STAY SECRET.":PH_SUB[ph.id]||""));
   $("gPause").textContent=ph.paused?"RESUME":"PAUSE";$("gPause").disabled=!ph.ends;$("gPause").style.display=fin?"none":"";
   if(!$("gSkip").dataset.arm)$("gSkip").textContent=fin?"KEEP PLAYING":"SKIP ▶▶";
   if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
