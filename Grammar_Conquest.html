@@ -41,7 +41,7 @@ var SETTINGS = {
   // Phase timers, in seconds. The host can also change these between rounds.
   TRAINING_SECONDS: 300,
   ORDERS_SECONDS: 120,
-  BATTLE_SECONDS: 150,      // the longest the battle replay can run
+  BATTLE_SECONDS: 180,      // the longest the battle replay can run
   SCOREBOARD_SECONDS: 60,
 
   // Troops
@@ -71,7 +71,7 @@ var SETTINGS = {
   NEUTRAL_TROOPS_MAX: 3,
   MAX_ATTACKS: 3,           // attacks each commander can order per round
   REGION_BONUS_PER_TERRITORY: 1, // holding a whole region pays this many troops per territory in it, every round
-  SECONDS_PER_BATTLE: 5,    // how long the projector shows each battle (shortened if BATTLE_SECONDS would run out)
+  SECONDS_PER_BATTLE: 7,    // how long the projector shows each battle; the host can pick FAST (5), NORMAL (7) or SLOW (10) in Settings (shortened if BATTLE_SECONDS would run out)
 
   // Test bots (the host can change these during a game)
   BOT_SECONDS_PER_QUESTION: 20,
@@ -417,6 +417,41 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .olock{width:100%;margin-top:12px}
 .onote{font-size:16px;line-height:1.5;color:#d7dfe6;margin-bottom:8px}
 .osum .lbl{margin-top:10px}
+.ostat{display:flex;gap:8px;margin-bottom:10px}
+.ostatc{flex:1;display:flex;align-items:center;gap:10px;background:#000;border:2px solid var(--panel2);padding:8px 10px}
+.ostatc b{font-family:"PX",monospace;font-size:20px;font-weight:400;color:var(--gold)}
+.ostatc span{font-family:"PX",monospace;font-size:9px;line-height:1.5;color:var(--mute);white-space:pre-line}
+.opane{position:relative;background:#1a1c2c;border:3px solid #000;padding:12px;margin-bottom:10px}
+.opane.atk{border-color:#e43b44}
+.ophead{display:flex;align-items:flex-start;gap:10px}
+.ophead .obig{flex:1;margin-top:2px}
+.obig.red{color:#ff8a80}
+.opx{flex:none;width:44px;height:44px;border:2px solid #000;background:var(--panel2);color:#fff;font-size:22px;font-weight:800;padding:0}
+.otips{display:grid;gap:10px;margin:6px 0 10px}
+.otip{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35}
+.otip i{flex:none;width:28px;height:20px;border:3px dashed #fff}
+.osrc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.osrc .lbl{margin:0 4px 0 0}
+.srcb{font-size:14px;padding:8px 10px;min-height:44px;border:2px solid #000;background:var(--panel2);color:var(--paper)}
+.srcb.on{background:var(--paper);color:#000;font-weight:700}
+.obtns.cnt .btn{flex:0 0 auto;min-width:56px;font-size:18px}
+.oval.big{flex:1;font-size:15px;min-width:110px}
+.ohelp.ctr{text-align:center}
+.ohelp.sm{font-size:13px;color:var(--mute)}
+.ohelp.warn{color:#ffb3a8}
+.odds{margin:8px 0 4px}
+.oddst{display:flex;align-items:baseline;gap:10px;font-family:"PX",monospace;font-size:10px;color:var(--mute)}
+.oddst b{font-size:18px;font-weight:400}
+.oddsw{margin-left:auto}
+.oddsb{height:16px;background:#000;border:2px solid #000;margin-top:6px}
+.oddsb i{display:block;height:100%}
+.odds.good b,.odds.good .oddsw{color:var(--lime)}.odds.good .oddsb i{background:var(--lime)}
+.odds.mid b,.odds.mid .oddsw{color:var(--gold)}.odds.mid .oddsb i{background:var(--gold)}
+.odds.bad b,.odds.bad .oddsw{color:#ff8a80}.odds.bad .oddsb i{background:#e43b44}
+.oline.tap{cursor:pointer}
+.oline.on{border-color:var(--gold)}
+.owarn{display:none;font-family:"PX",monospace;font-size:12px;line-height:1.6;background:var(--orange);color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 12px;margin:0 0 12px}
+.owarn.on{display:block;animation:pop 1s infinite}
 .regroup{text-align:center;padding:26px 10px}
 .regroup .rh{font-family:"PX",monospace;font-size:18px;color:var(--red);margin-bottom:12px}
 .regroup p{font-size:17px;margin:0 0 12px}
@@ -455,18 +490,6 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .tpanel .council img{width:1.9em;height:1.9em}
 .council img.cmd{outline:.15em solid var(--gold);background:#000}
 .tpanel .plus{top:1.8em;right:.6em;font-size:1.2em}
-.bcard{background:rgba(0,0,0,.88);border:.22em solid #000;box-shadow:.3em .3em 0 #000;padding:.7em 1.2em;min-width:24em;max-width:92%;text-align:center;font-family:"PX",monospace}
-.bh{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:1em;color:var(--gold);line-height:1.5}
-.brow{display:flex;gap:1.2em;justify-content:center;margin-top:.5em;flex-wrap:wrap}
-.bt{display:flex;align-items:center;gap:.35em;font-size:.95em;color:var(--lime)}
-.bvs{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.45em;font-size:1.7em}
-.ba{color:var(--orange)}.bd{color:var(--paper)}.bx{color:var(--mute);font-size:.6em}.bdef{font-size:.4em;color:var(--mute)}
-.dice{display:flex;gap:.35em;justify-content:center;align-items:center;margin-top:.5em}
-.die{display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border:.15em solid #000;font-size:1em;box-shadow:0 .15em 0 #000}
-.die.a{background:#e43b44;color:#fff}.die.d{background:#f4f4f4;color:#1a1c2c}
-.bres{margin-top:.55em;font-size:.95em;line-height:1.5}.bres.won{color:var(--lime)}.bres.held{color:var(--cyan)}
-.bcount{font-size:.55em;color:var(--mute);margin-top:.45em}
-.bcount:empty{display:none}
 .scard{background:rgba(0,0,0,.92);border:.25em solid #000;box-shadow:.35em .35em 0 #000;padding:1em 1.4em;max-width:96%}
 .sh{font-family:"PX",monospace;color:var(--gold);font-size:1.25em;text-align:center;margin-bottom:.7em}
 table.stand{border-collapse:collapse;width:100%}
@@ -514,9 +537,35 @@ table.stand{border-collapse:collapse;width:100%}
 .pcards svg{width:1.4em!important;height:1.4em!important}
 .ctag{display:inline-flex;align-items:center;gap:.35em;background:#1a1c2c;border:.12em solid #ffcd75;padding:.2em .45em;margin:.15em .2em;font-size:.7em;color:var(--gold);line-height:1.3}
 .ctag svg{width:1.4em!important;height:1.4em!important}
-.bcards{margin-top:.5em;display:grid;gap:.3em}
-.bcl{display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;font-size:.8em}
-.bnote{margin-top:.4em}
+.bcl{display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;font-size:.8em;color:var(--paper)}
+.bcl svg,.crw svg{width:1.3em!important;height:1.3em!important}
+/* battles on the map */
+.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gover.top{align-items:flex-start}
+.cstrip{background:rgba(0,0,0,.88);border:.18em solid #000;box-shadow:.25em .25em 0 #000;padding:.45em .9em;font-family:"PX",monospace;text-align:center;display:grid;gap:.25em}
+.csh{color:var(--gold);font-size:.75em}
+.gcap{width:100%;margin-top:.8em;display:flex;align-items:center;gap:.8em;background:#000;border:.2em solid var(--panel2);padding:.35em .9em;min-height:2.6em;font-family:"PX",monospace;font-size:.95em;line-height:1.4;color:var(--paper)}
+.gbody:not(.batt) .gcap{display:none}
+.gbody.batt .ticker{display:none}
+.gbody.batt .tpanel .council{display:none}
+.gcap .gct{flex:1;display:flex;align-items:center;gap:.5em;flex-wrap:wrap;min-width:0}
+.gcap .gcr{font-size:.6em;color:var(--mute);white-space:nowrap}
+.gcap svg{width:1.35em!important;height:1.35em!important}
+.gcap .ctag{font-size:.6em;margin:0}
+.gcap .gvs{color:var(--mute);font-size:.8em}
+.gcap .gvs b{color:var(--orange);font-weight:400}
+.gcap .gsub{color:var(--mute);font-size:.75em}
+.gcap.hot{color:var(--gold)}.gcap.won{color:var(--lime)}.gcap.held{color:var(--cyan)}.gcap.cap{color:var(--gold)}.gcap.cf{color:#fff}
+.rchip{display:inline-flex;align-items:center;gap:.3em;margin-left:.4em}
+.rchip.up{color:var(--lime)}.rchip.down{color:#ff8a80}
+.blog{background:#000;border:.2em solid var(--panel2);padding:.45em .6em}
+.blh{font-family:"PX",monospace;font-size:.55em;color:var(--mute);margin-bottom:.3em}
+.bl{display:flex;align-items:center;gap:.45em;font-family:"PX",monospace;font-size:.55em;line-height:1.5;padding:.12em 0}
+.bl.mute{color:var(--mute)}
+.bl svg{width:1.7em!important;height:1.7em!important}
+.bl .bln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--paper)}
+.bl .blr{white-space:nowrap}
+.bl.won .blr{color:var(--lime)}.bl.held .blr{color:var(--cyan)}.bl.capital .blr{color:var(--gold)}.bl.blocked .blr{color:#fff}.bl.move .blr{color:var(--mute)}
 /* 5-6 teams: compact team panels so all of them fit beside the map */
 .side.many{gap:.4em}
 .side.many .tpanel .thead{font-size:.6em;padding:.35em .5em}
@@ -636,6 +685,7 @@ table.stand{border-collapse:collapse;width:100%}
 <div class="screen" id="pOrders"><div class="wrap wide">
   <div class="phud"><div class="team" id="oTeam"></div><div class="stat clock"><b id="oClock">2:00</b></div></div>
   <div class="orole" id="oRole"></div>
+  <div class="owarn" id="oWarn"></div>
   <div class="olay"><div class="omap" id="oMap"></div><div class="octl" id="oCtl"></div></div>
 </div></div>
 
@@ -690,6 +740,7 @@ table.stand{border-collapse:collapse;width:100%}
     <button class="btn" id="gSkip">SKIP &#9654;&#9654;</button>
     <span class="info" id="gInfo"></span>
     <span class="sp"></span>
+    <button class="btn sec" id="gSound">SOUND: ON</button>
     <button class="btn sec" id="gGear">&#9881; SETTINGS</button>
     <button class="btn warn" id="gEnd">END GAME</button>
   </div>
@@ -700,6 +751,8 @@ table.stand{border-collapse:collapse;width:100%}
   <div class="top"><span class="px">SETTINGS</span><button class="btn sec" id="drawerClose">CLOSE</button></div>
   <h2>TIMERS</h2><p>Changes apply the next time each phase starts.</p><div class="steppers" id="dTimers"></div>
   <h2>CATCH-UP BONUS</h2><p>Extra troops per correct answer for teams holding fewer territories than the leader.</p><div class="steppers" id="dCatch"></div>
+  <h2>BATTLE SPEED</h2><p>How long the projector spends on each battle. Applies from the next battle.</p><div class="row" style="justify-content:flex-start" id="dSpeed"></div>
+  <h2>SOUND</h2><p>Music plays during training and sound effects play during battles. Sound comes only from this computer, never from student iPads.</p><div class="row" style="justify-content:flex-start" id="dSound"></div>
   <h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div>
   <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone.</p>
   <div class="steppers" id="dBots"></div>
@@ -1051,9 +1104,10 @@ function MapView(box,M,opts){
     (st.hi||[]).forEach(function(h){var t=M.ids[h.id];if(t)sv("path",{d:t.path,class:"mhi"+(h.cls?" "+h.cls:""),stroke:h.color||"#fff"},gHi)});
     (st.arrows||[]).forEach(function(a){var A=M.ids[a.from],B=M.ids[a.to];if(!A||!B)return;var x1=A.x+.5,y1=A.y+.5,x2=B.x+.5,y2=B.y+.5,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
       var so=Math.min(1.2,L*.22),eo=Math.min(1.9,L*.38),sx=x1+ux*so,sy=y1+uy*so,ex=x2-ux*eo,ey=y2-uy*eo;
-      sv("line",{x1:sx,y1:sy,x2:ex,y2:ey,class:"marr-o"},gArr);sv("line",{x1:sx,y1:sy,x2:ex,y2:ey,class:"marr"+(a.dash?" dash":"")+(a.cls?" "+a.cls:""),stroke:a.color},gArr);
+      var ag=a.faint?sv("g",{opacity:".4"},gArr):gArr;
+      sv("line",{x1:sx,y1:sy,x2:ex,y2:ey,class:"marr-o"},ag);sv("line",{x1:sx,y1:sy,x2:ex,y2:ey,class:"marr"+(a.dash?" dash":"")+(a.cls?" "+a.cls:""),stroke:a.color},ag);
       var hx=ex+ux*.9,hy=ey+uy*.9,px=-uy*.75,py=ux*.75;
-      sv("polygon",{points:hx+","+hy+" "+(ex+px)+","+(ey+py)+" "+(ex-px)+","+(ey-py),fill:a.color,class:"marr-h"},gArr);
+      sv("polygon",{points:hx+","+hy+" "+(ex+px)+","+(ey+py)+" "+(ex-px)+","+(ey-py),fill:a.color,class:"marr-h"},ag);
       if(a.label!=null){var mx=(sx+ex)/2,my=(sy+ey)/2;var g=sv("g",{transform:"translate("+mx+" "+my+")"},gArr);sv("rect",{x:-1,y:-.62,width:2,height:1.24,fill:"#1a1c2c"},g);var tx=sv("text",{x:0,y:.4,"text-anchor":"middle",class:"marr-t"},g);tx.textContent=a.label}});
     M.terr.forEach(function(t){
       var o=own[t.id],txt=num[t.id]!=null?String(num[t.id]):"",w=(o?1.7:.7)+Math.max(1,txt.length)*.95,g=sv("g",{transform:"translate("+(t.x+.5)+" "+(t.y+.5)+")"+(opts.scale?" scale("+opts.scale+")":""),class:"mbadge"},gBad);
@@ -1118,12 +1172,15 @@ function cardEl(id,extra){
 function revList(b){return keys(b.rev).sort().map(function(k){return b.rev[k]})} // stored as an object: the database turns lists into objects
 function battleClock(ph){if(!ph||!ph.dur)return 0;return Math.max(0,ph.dur*1000-phaseLeft(ph))/1000}
 function applyResult(map,b){var tg=map[b.to];if(!tg)return;if(b.res==="move")tg.n+=b.sent;else if(b.res==="won"){tg.o=b.t;tg.n=b.a1}else if(b.res==="held")tg.n=b.d1;else if(b.res==="capital"){tg.n=1;if(map[b.back])map[b.back].n+=b.a1}}
+var B_MARCH=0.28,B_RESULT=0.72,B_BIG=1.4; // each battle: troops march (to 28%), fight (to 72%), then the result shows; the closest battle runs 1.4x longer
+function battleSlots(B){var s=[],t=B.intro;for(var i=0;i<(B.n||0);i++){var d=B.spb*(B.cl&&i===B.closest?B_BIG:1);s.push({t0:t,d:d});t+=d}return s}
 function battleFrame(B,e){
-  var placed=e>=B.intro*0.45,map=JSON.parse(JSON.stringify(placed?B.mid:B.start)),cur=-1,stage=e<B.intro?"intro":"done",applied=0;
-  for(var i=0;i<(B.n||0);i++){var t0=B.intro+i*B.spb,b=B.list["b"+i];
-    if(e>=t0+B.spb*0.45){applyResult(map,b);applied++}
-    if(e>=t0&&e<t0+B.spb){cur=i;stage=e<t0+B.spb*0.45?"fight":"result"}}
-  return {map:map,cur:cur,stage:stage,applied:applied,placed:placed};
+  var placed=e>=B.intro*0.45,map=JSON.parse(JSON.stringify(placed?B.mid:B.start)),cur=-1,stage=e<B.intro?"intro":"done",applied=0,p=0,sl=battleSlots(B);
+  var mA=B.cl?B_MARCH:0,mR=B.cl?B_RESULT:0.45; // (battles saved before this version used one 45% split)
+  for(var i=0;i<sl.length;i++){var t0=sl[i].t0,d=sl[i].d,b=B.list["b"+i];
+    if(e>=t0+d*mR){applyResult(map,b);applied++}
+    if(e>=t0&&e<t0+d){cur=i;p=(e-t0)/d;stage=p<mA?"march":p<mR?"fight":"result"}}
+  return {map:map,cur:cur,stage:stage,applied:applied,placed:placed,p:p};
 }
 
 // =====================================================================
@@ -1404,7 +1461,11 @@ function playerTick(){
     if(nb&&P.q&&P.q.done&&!P.q.ok){if(w>0){nb.disabled=true;nb.textContent="NEXT IN "+w}else if(nb.disabled){nb.disabled=false;nb.textContent="NEXT QUESTION \u25B6"}}
     if(P.regroup&&$("pTrain").classList.contains("on")){if(w<=0&&!ph.paused)nextQ();else{var rt=document.querySelector("#qStage .rt");if(rt)rt.textContent=w+"s"}}
   }
-  if(ph.id==="orders")$("oClock").textContent=mmss(phaseLeft(ph));
+  if(ph.id==="orders"){
+    var lf=phaseLeft(ph),oc=curOrd(),wn=$("oWarn"),hurry=isCommander()&&!(oc&&oc.lk)&&!ph.paused&&lf>0&&lf<=15000;
+    $("oClock").textContent=mmss(lf);wn.classList.toggle("on",hurry);
+    if(hurry)wn.textContent=Math.ceil(lf/1000)+" SECONDS LEFT! YOUR PLAN WILL BE USED AS IT IS."+(ORD.tgt&&ORD.edit<0?" PRESS ATTACK! TO ADD THE ATTACK YOU'RE SETTING UP.":"");
+  }
   if(ph.id==="battle"&&$("pMsg").classList.contains("on"))battleFeed();
 }
 
@@ -1458,8 +1519,7 @@ function feedText(b,t,M,teams){
 }
 
 // ---------- orders (commander + teammates) ----------
-// ---------- orders (commander + teammates) ----------
-var ORD={draft:null,key:"",mode:"place",sel:null,from:null,to:null,br:false,n:1,saveT:null,view:null,viewN:0};
+var ORD={draft:{p:{},a:{},c:{}},key:"",mode:"plan",sel:null,tgt:null,src:null,n:1,br:false,edit:-1,dirty:false,saveT:null,view:null,viewN:0};
 function watchOrders(t){
   var key=t?P.code+"/"+t:"";if(P.ordKey===key)return;
   if(P.ordOff){P.ordOff();P.ordOff=null}if(P.suggOff){P.suggOff();P.suggOff=null}
@@ -1467,78 +1527,164 @@ function watchOrders(t){
   if(t){
     P.ordOff=DB.on(roomP()+"/orders/"+t,function(v){
       var prevLk=!!(P.orders&&P.orders.lk);P.orders=v;
-      if(isCommander()&&v&&v.by===DB.uid&&!!v.lk===prevLk)return; // just our own save coming back: redrawing would swallow taps
+      if(isCommander()&&ORD.dirty&&v&&v.by===DB.uid&&!!v.lk===prevLk)return; // just our own save coming back: redrawing would swallow taps
+      if(!ORD.dirty)ORD.key=""; // nothing changed on this iPad yet: start from what's saved
       if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
     P.suggOff=DB.on(roomP()+"/sugg/"+t,function(v){P.sugg=v||{};if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
   }
 }
 function isCommander(){var t=myTeam();return !!t&&P.teams[t].cmd===DB.uid}
 function teamHolds(id){var t=myTeam();return !!(t&&P.teams[t].cards&&P.teams[t].cards[id])}
-function ordAvail(id){var m=P.map[id]||{n:0},d=ORD.draft,sent=0;keys(d.a).forEach(function(k){if(d.a[k].f===id)sent+=d.a[k].n});return (m.n||0)+(d.p[id]||0)-sent-1}
-function ordLeft(){var t=myTeam(),d=ORD.draft,s=0;keys(d.p).forEach(function(id){s+=d.p[id]});return (P.teams[t].reserve||0)-s}
-function validTargets(from){var M=gameMap(curMapN()),t=myTeam();return M.ids[from].adj.map(function(i){return M.terr[i].id}).filter(function(id){return !P.map[id]||P.map[id].o!==t})}
-function bridgeReady(){return cardsOn(P.conf)&&teamHolds("bridge")&&!attackList().some(function(a){return a.br})}
-function farTargets(from){ // reachable only with the Bridge card
-  if(!bridgeReady())return [];var t=myTeam(),near=validTargets(from);
-  return keys(P.map).filter(function(id){return P.map[id].o!==t&&near.indexOf(id)<0&&id!==from});
-}
+function curOrd(){var o=P.orders;return o&&P.phase&&o.r===P.phase.round?o:null} // orders saved in an earlier round are ignored
 function tName(id){var M=gameMap(curMapN());return M.ids[id]?M.ids[id].n:id}
 function pingCounts(){var c={};keys(P.sugg).forEach(function(u){var s=P.sugg[u];if(s&&s.id)c[s.id]=(c[s.id]||0)+1});return c}
+
+// ----- the plan: p = troops placed on each territory; a = attacks {f: from, t: target, n: troops,
+// rs: reserve troops the attack pulled in (they're placed on its starting territory), br: uses Bridge}; c = cards
+function cloneDraft(d){d=d||{};return JSON.parse(JSON.stringify({p:d.p||{},a:d.a||{},c:d.c||{}}))}
+function dAttacks(d){return keys(d.a).sort(function(x,y){return x.slice(1)-y.slice(1)}).map(function(k){return d.a[k]})}
+function dSetAttacks(d,list){var a={};list.forEach(function(x,i){a["x"+i]=x});d.a=a}
+function dSpare(d,id){var s=((P.map[id]||{}).n||0)+(d.p[id]||0)-1;dAttacks(d).forEach(function(x){if(x.f===id)s-=x.n});return s} // troops that can still leave (1 always stays)
+function dLeft(d){var t=myTeam(),s=0;keys(d.p).forEach(function(id){s+=d.p[id]});return ((t&&P.teams[t].reserve)||0)-s}
+function dReinf(d){var r=Object.assign({},d.p);dAttacks(d).forEach(function(x){if(x.rs)r[x.f]=(r[x.f]||0)-x.rs});keys(r).forEach(function(k){if(r[k]<=0)delete r[k]});return r} // troops added that aren't part of an attack
+function dWithout(d,i){ // the plan with attack i taken out and the reserve troops it pulled in given back
+  var c=cloneDraft(d),l=dAttacks(c),x=l[i];if(!x)return c;l.splice(i,1);dSetAttacks(c,l);
+  if(x.rs){c.p[x.f]=Math.max(0,(c.p[x.f]||0)-x.rs);if(!c.p[x.f])delete c.p[x.f]}
+  return c;
+}
+function attackList(){return dAttacks(ORD.draft)}
+function ordLeft(){return dLeft(ORD.draft)}
+function mineIds(){var t=myTeam();return keys(P.map).filter(function(id){return P.map[id].o===t})}
+function attackable(){ // every territory next to one of ours
+  var M=gameMap(curMapN()),t=myTeam(),s={};
+  mineIds().forEach(function(id){M.ids[id].adj.forEach(function(i){var x=M.terr[i].id;if(P.map[x]&&P.map[x].o!==t)s[x]=1})});return keys(s);
+}
+function bridgeFree(skip){return cardsOn(P.conf)&&teamHolds("bridge")&&!attackList().some(function(a,i){return a.br&&i!==skip})}
+function bridgeReady(){return bridgeFree(-1)}
+function atkBase(){return ORD.edit>=0?dWithout(ORD.draft,ORD.edit):cloneDraft(ORD.draft)}
+function atkSources(to){ // where an attack on "to" can start, best first
+  var M=gameMap(curMapN()),t=myTeam(),base=atkBase(),br=false;
+  var near=M.ids[to].adj.map(function(i){return M.terr[i].id}).filter(function(id){return P.map[id]&&P.map[id].o===t});
+  if(!near.length&&bridgeFree(ORD.edit)){near=mineIds();br=true}
+  near.sort(function(a,b){return dSpare(base,b)-dSpare(base,a)||((P.map[b]||{}).n||0)-((P.map[a]||{}).n||0)});
+  return {list:near,br:br};
+}
+function atkSplit(){var base=atkBase(),sp=Math.max(0,dSpare(base,ORD.src)),lf=Math.max(0,dLeft(base));return {spare:sp,res:lf,max:sp+lf}}
+function closePanel(){ORD.tgt=null;ORD.src=null;ORD.sel=null;ORD.edit=-1;ORD.br=false}
+
+// ----- chance to win: exact odds for the dice rules in rollFight (up to 3 attack dice, 2 defense dice, ties go to the defender)
+var ROLLT={},WINC={};
+function rollTable(na,nd){ // chance the attacker loses 0, 1, 2... troops in one roll
+  var k=na+"v"+nd;if(ROLLT[k])return ROLLT[k];
+  var m=Math.min(na,nd),cnt=[],tot=0,a=[],b=[],desc=function(x,y){return y-x};for(var j=0;j<=m;j++)cnt.push(0);
+  (function rec(i){
+    if(i<na+nd){for(var v=1;v<=6;v++){if(i<na)a[i]=v;else b[i-na]=v;rec(i+1)}return}
+    var A=a.slice(0,na).sort(desc),D=b.slice(0,nd).sort(desc),lost=0;for(var q=0;q<m;q++)if(A[q]<=D[q])lost++;cnt[lost]++;tot++;
+  })(0);
+  return ROLLT[k]=cnt.map(function(c){return c/tot});
+}
+function winChance(A,D,dm){
+  A=Math.min(A,120);D=Math.min(D,120);var memo=WINC[dm]||(WINC[dm]={});
+  function f(a,d){
+    if(d<=0)return 1;if(a<=0)return 0;var key=a*1000+d;if(memo[key]!=null)return memo[key];
+    var na=Math.min(3,a),nd=Math.min(dm,d),m=Math.min(na,nd),tb=rollTable(na,nd),s=0;
+    for(var j=0;j<=m;j++)if(tb[j])s+=tb[j]*f(a-j,d-(m-j));
+    return memo[key]=s;
+  }
+  return f(A,D);
+}
+function goodN(max,def){for(var n=1;n<=max;n++)if(winChance(n,def,2)>=0.75)return n;return max} // fewest troops with a strong chance
+function oddsEl(n,def){
+  var p=winChance(n,def,2),pc=p<=0?0:clamp(Math.round(p*100),1,99),lvl=pc>=70?"good":pc>=40?"mid":"bad";
+  var w=el("div","odds "+lvl),top=el("div","oddst");
+  top.append(el("span",null,"CHANCE TO WIN"),el("b",null,pc+"%"),el("span","oddsw",pc>=70?"STRONG":pc>=40?"EVEN":"RISKY"));
+  var bar=el("div","oddsb"),fill=el("i");fill.style.width=pc+"%";bar.append(fill);w.append(top,bar);return w;
+}
+
 function ordersRender(){
   var t=myTeam();if(!t||!P.phase)return;
-  var tm=P.teams[t],o=P.orders||{},cmd=tm.cmd===DB.uid,locked=!!o.lk,ph=P.phase;
+  var tm=P.teams[t],o=curOrd()||{},cmd=tm.cmd===DB.uid,locked=!!o.lk,ph=P.phase;
   $("oTeam").innerHTML=crestSVG(t,30);$("oTeam").append(el("span",null,teamName(P.teams,t)));
   var dkey=t+":"+ph.round+":"+(cmd?"c":"v");
-  if(ORD.key!==dkey){ORD.key=dkey;ORD.draft={p:Object.assign({},o.p||{}),a:Object.assign({},o.a||{}),c:Object.assign({},o.c||{})};ORD.mode="place";ORD.sel=null;ORD.from=null;ORD.to=null;ORD.br=false}
+  if(ORD.key!==dkey){ORD.key=dkey;clearTimeout(ORD.saveT);ORD.draft=cloneDraft(o);ORD.mode="plan";closePanel();ORD.dirty=false}
   if(!ORD.view||ORD.viewN!==curMapN()||!$("oMap").firstChild){ORD.view=newMapView($("oMap"),{onTap:ordTap,scale:1.25});ORD.viewN=curMapN()}
   var cn=tm.cmd&&P.players[tm.cmd];
   $("oRole").textContent=cmd?(locked?"ORDERS LOCKED":"YOU ARE THE COMMANDER"):(cn?"COMMANDER: "+cn.name.toUpperCase():"A BOT IS COMMANDING YOUR TEAM THIS ROUND");
   $("oRole").classList.toggle("me",cmd);
-  if(!cardsOn(P.conf)&&cmd&&!locked&&(keys(ORD.draft.c).length||attackList().some(function(a){return a.br}))){ORD.draft.c={};setAttacks(attackList().filter(function(a){return !a.br}));ordSave()}
-  var plan=cmd&&!locked?ORD.draft:{p:o.p||{},a:o.a||{},c:o.c||{}};
+  if(!cardsOn(P.conf)&&cmd&&!locked&&(keys(ORD.draft.c).length||attackList().some(function(a){return a.br}))){
+    ORD.draft.c={};for(var bi=0;bi<attackList().length;bi++)if(attackList()[bi].br){ORD.draft=dWithout(ORD.draft,bi);bi=-1}
+    closePanel();ordSave();
+  }
+  if(ORD.tgt&&!P.map[ORD.tgt])closePanel();
+  var plan=cmd&&!locked?ORD.draft:cloneDraft(o);
   drawOrdMap(t,plan,cmd&&!locked,cmd);
   drawOrdControls(t,plan,cmd,locked,cn);
 }
 function drawOrdMap(t,plan,editing,cmd){
   var st=mapState(P.map,{caps:capsOf(P.teams),plus:{},arrows:[],hi:[],regions:regionOwners(P.map),pings:pingCounts()});
-  keys(plan.p).forEach(function(id){if(plan.p[id]>0)st.plus[id]="+"+plan.p[id]});
-  keys(plan.a).sort().forEach(function(k){var a=plan.a[k];st.arrows.push({from:a.f,to:a.t,color:teamDef(t).color,dash:true,label:String(a.n),cls:a.br?"bridge":""})});
+  var rf=dReinf(plan);keys(rf).forEach(function(id){st.plus[id]="+"+rf[id]});
+  dAttacks(plan).forEach(function(a,i){if(editing&&ORD.tgt&&i===ORD.edit)return;st.arrows.push({from:a.f,to:a.t,color:teamDef(t).color,dash:true,label:String(a.n),cls:a.br?"bridge":""})});
   if(plan.c&&plan.c.ceasefire)st.hi.push({id:plan.c.ceasefire,color:"#f4f4f4"});
   if(editing){
-    if(ORD.mode==="place"&&ORD.sel)st.hi.push({id:ORD.sel,color:"#fff"});
-    if(ORD.mode==="cease")keys(P.map).forEach(function(id){if(P.map[id].o===t)st.hi.push({id:id,color:"#f4f4f4",cls:"tgt"})});
-    if(ORD.mode==="attack"&&ORD.from){st.hi.push({id:ORD.from,color:"#fff"});
-      validTargets(ORD.from).forEach(function(id){st.hi.push({id:id,color:id===ORD.to?"#e43b44":"#ffcd75",cls:id===ORD.to?"":"tgt"})});
-      farTargets(ORD.from).forEach(function(id){st.hi.push({id:id,color:id===ORD.to?"#e43b44":"#41a6f6",cls:id===ORD.to?"":"tgt far"})})}
+    if(ORD.mode==="cease")mineIds().forEach(function(id){st.hi.push({id:id,color:"#f4f4f4",cls:"tgt"})});
+    else if(ORD.tgt){
+      if(!ORD.br)atkSources(ORD.tgt).list.forEach(function(id){if(id!==ORD.src)st.hi.push({id:id,color:"#73eff7",cls:"tgt"})});
+      st.hi.push({id:ORD.src,color:"#fff"});st.hi.push({id:ORD.tgt,color:"#e43b44"});
+      st.arrows.push({from:ORD.src,to:ORD.tgt,color:"#fff",dash:true,label:String(ORD.n),cls:ORD.br?"bridge":""});
+    }else{
+      if(ORD.sel)st.hi.push({id:ORD.sel,color:"#fff"});
+      if(attackList().length<SETTINGS.MAX_ATTACKS){var used={};dAttacks(plan).forEach(function(a){used[a.t]=1});
+        attackable().forEach(function(id){if(!used[id])st.hi.push({id:id,color:"#ffcd75",cls:"tgt"})})}
+    }
   }else if(!cmd){var mine=P.sugg[DB.uid];if(mine&&mine.id)st.hi.push({id:mine.id,color:"#73eff7"})}
   ORD.view.render(st);
 }
+function openAttack(to){ // tap an enemy or neutral territory: attack it (or change the attack already aimed at it)
+  var l=attackList(),i=-1;l.forEach(function(x,k){if(x.t===to)i=k});
+  if(i<0&&l.length>=SETTINGS.MAX_ATTACKS){toast("YOU'VE USED ALL "+SETTINGS.MAX_ATTACKS+" ATTACKS. TAP ONE IN YOUR PLAN TO CHANGE IT.");return false}
+  ORD.edit=i;var s=atkSources(to);
+  if(i<0&&!s.list.length){ORD.edit=-1;toast("TOO FAR AWAY. YOU CAN ATTACK THE TERRITORIES OUTLINED IN GOLD.");return false}
+  ORD.tgt=to;ORD.sel=null;
+  if(i>=0){ORD.src=l[i].f;ORD.n=l[i].n;ORD.br=!!l[i].br}
+  else{ORD.src=s.list[0];ORD.br=s.br;ORD.n=Math.max(1,goodN(atkSplit().max,(P.map[to]||{}).n||0))}
+  return true;
+}
+function commitAttack(){
+  var sp=atkSplit();if(sp.max<1)return;
+  var base=atkBase(),n=clamp(ORD.n,1,sp.max),rs=Math.max(0,n-sp.spare);
+  if(rs)base.p[ORD.src]=(base.p[ORD.src]||0)+rs;
+  var x={f:ORD.src,t:ORD.tgt,n:n};if(rs)x.rs=rs;if(ORD.br)x.br=true;
+  var l=dAttacks(base);if(ORD.edit>=0)l.splice(ORD.edit,0,x);else l.push(x);dSetAttacks(base,l);
+  ORD.draft=base;closePanel();ordSave();ordersRender();
+}
 function ordTap(id){
-  var t=myTeam(),o=P.orders||{};if(!t||!P.phase||P.phase.id!=="orders")return;
+  var t=myTeam();if(!t||!P.phase||P.phase.id!=="orders")return;
   if(!isCommander()){ // teammates ping a territory to suggest it; tap again to take the ping back
     var mine=P.sugg[DB.uid],path=roomP()+"/sugg/"+t+"/"+DB.uid;
     if(mine&&mine.id===id)DB.remove(path);else DB.set(path,{id:id,ts:DB.now()});
     return;
   }
-  if(o.lk)return;
-  var mineT=P.map[id]&&P.map[id].o===t;
-  if(ORD.mode==="place"){if(mineT)ORD.sel=id;else toast("TAP ONE OF YOUR TERRITORIES")}
-  else if(ORD.mode==="cease"){if(mineT){ORD.draft.c.ceasefire=id;ORD.mode="cards";ordSave()}else toast("PICK ONE OF YOUR OWN TERRITORIES TO PROTECT")}
-  else if(ORD.mode==="attack"){
-    if(mineT){ORD.from=id;ORD.to=null;if(ordAvail(id)<1)toast("NO SPARE TROOPS THERE. PLACE SOME FIRST.")}
-    else if(ORD.from&&validTargets(ORD.from).indexOf(id)>=0){ORD.to=id;ORD.br=false;ORD.n=Math.max(1,ordAvail(ORD.from))}
-    else if(ORD.from&&farTargets(ORD.from).indexOf(id)>=0){ORD.to=id;ORD.br=true;ORD.n=Math.max(1,ordAvail(ORD.from))}
-    else toast(ORD.from?"PICK A TERRITORY NEXT TO "+tName(ORD.from).toUpperCase():"FIRST TAP ONE OF YOUR TERRITORIES");
-  }
+  var o=curOrd();if(o&&o.lk)return;
+  var own=P.map[id]&&P.map[id].o===t;
+  if(ORD.mode==="cease"){if(own){ORD.draft.c.ceasefire=id;ORD.mode="cards";ordSave()}else toast("PICK ONE OF YOUR OWN TERRITORIES TO PROTECT");ordersRender();return}
+  if(ORD.mode==="cards")ORD.mode="plan";
+  if(own){
+    if(ORD.tgt&&!ORD.br&&atkSources(ORD.tgt).list.indexOf(id)>=0){if(id!==ORD.src){ORD.src=id;ORD.n=clamp(ORD.n,1,Math.max(1,atkSplit().max))}} // attack from here instead
+    else{closePanel();ORD.sel=id}
+  }else openAttack(id);
   ordersRender();
 }
 function ordSave(lock){
-  var t=myTeam();if(!t)return;clearTimeout(ORD.saveT);
-  var go=function(){var d={p:ORD.draft.p,a:ORD.draft.a,c:ORD.draft.c,by:DB.uid};if(lock)d.lk=true;DB.set(roomP()+"/orders/"+t,d).catch(function(e){console.error(e);if(lock)toast("COULDN'T LOCK. TRY AGAIN.")})};
+  var t=myTeam();if(!t||!P.phase)return;clearTimeout(ORD.saveT);if(!lock)ORD.dirty=true;
+  var rd=P.phase.round,go=function(){var d={p:ORD.draft.p,a:ORD.draft.a,c:ORD.draft.c,by:DB.uid,r:rd};if(lock)d.lk=true;DB.set(roomP()+"/orders/"+t,d).catch(function(e){console.error(e);if(lock)toast("COULDN'T LOCK. TRY AGAIN.")})};
   if(lock)go();else ORD.saveT=setTimeout(go,350);
 }
-function attackList(){var d=ORD.draft;return keys(d.a).sort().map(function(k){return d.a[k]})}
-function setAttacks(list){var a={};list.forEach(function(x,i){a["x"+i]=x});ORD.draft.a=a}
+function suggestPlan(){
+  var t=myTeam();if(!t)return;
+  var pl=planFor(t,P.map,P.teams,P.teams[t].reserve||0,curMapN());
+  ORD.draft={p:pl.p,a:pl.a,c:ORD.draft.c||{}};closePanel();ordSave();ordersRender();
+  toast(attackList().length?"HERE'S A PLAN. TAP ANYTHING TO CHANGE IT.":"NO SAFE ATTACKS RIGHT NOW, SO YOUR TROOPS WENT WHERE ENEMIES ARE CLOSE.");
+}
 function suggList(t){ // what teammates are pinging, most popular first
   var by={};keys(P.sugg).forEach(function(u){var s=P.sugg[u];if(s&&s.id&&P.players[u]){(by[s.id]=by[s.id]||[]).push(P.players[u].name)}});
   var box=el("div","osugg");var ids=keys(by).sort(function(a,b){return by[b].length-by[a].length});
@@ -1547,92 +1693,120 @@ function suggList(t){ // what teammates are pinging, most popular first
   ids.forEach(function(id){var own=P.map[id]&&P.map[id].o===t,r=el("div","oline ping");r.append(el("b",null,by[id].length),el("span",null,(own?"Reinforce ":"Attack ")+tName(id)+": "+by[id].join(", ")));box.append(r)});
   return box;
 }
+function planBox(plan,ed,held){ // the plan so far, as a list (the commander can tap an attack to change it)
+  var s=el("div","osum"),rf=dReinf(plan),at=dAttacks(plan),pc=plan.c||{},any=false;
+  s.append(el("div","lbl",ed?"YOUR PLAN":"YOUR TEAM'S PLAN"));
+  at.forEach(function(a,i){any=true;
+    var r=el("div","oline atk"+(ed&&ORD.tgt===a.t?" on":""));r.append(el("span",null,"Attack "+tName(a.t)+" from "+tName(a.f)+": "+a.n+(a.n===1?" troop":" troops")+(a.br?" (Bridge)":"")));
+    if(ed){r.classList.add("tap");r.onclick=function(){if(openAttack(a.t))ordersRender()};
+      var x=el("button","x","×");x.setAttribute("aria-label","remove attack");x.onclick=function(e){e.stopPropagation();ORD.draft=dWithout(ORD.draft,i);closePanel();ordSave();ordersRender()};r.append(x)}
+    s.append(r)});
+  keys(rf).forEach(function(id){any=true;s.append(el("div","oline","Add "+rf[id]+(rf[id]===1?" troop":" troops")+" to "+tName(id)))});
+  var cl=[];if(pc.reinforce)cl.push("Reinforcements card");if(pc.reversal)cl.push("Reversal card");if(pc.ceasefire)cl.push("Ceasefire card on "+tName(pc.ceasefire));
+  cl.forEach(function(x){any=true;s.append(el("div","oline","Play the "+x))});
+  if(!any)s.append(el("div","oline mute","Nothing planned yet."));
+  if(!ed&&held.length){s.append(el("div","lbl","YOUR TEAM'S CARDS"));held.forEach(function(id){s.append(cardEl(id))})}
+  return s;
+}
+function paneHead(w,txt,cls){var h=el("div","ophead");h.append(el("div","obig"+(cls?" "+cls:""),txt));var x=el("button","opx","×");x.setAttribute("aria-label","close");x.onclick=function(){closePanel();ordersRender()};h.append(x);w.append(h)}
+function startPane(){
+  var w=el("div","opane");w.append(el("div","obig","TAP THE MAP"));
+  var tips=el("div","otips"),tip=function(c,txt){var d=el("div","otip");var sw=el("i");sw.style.borderColor=c;d.append(sw,el("span",null,txt));return d};
+  if(attackList().length<SETTINGS.MAX_ATTACKS)tips.append(tip("#ffcd75","Gold outline: tap it to ATTACK."));
+  else tips.append(el("p","ohelp","You've planned all "+SETTINGS.MAX_ATTACKS+" attacks. Tap one in your plan to change it."));
+  tips.append(tip("#f4f4f4","Your territory: tap it to ADD TROOPS."));
+  if(bridgeReady())tips.append(tip("#41a6f6","Your BRIDGE card lets you tap ANY enemy territory, even far away."));
+  w.append(tips);
+  var sg=el("button","btn sec","SUGGEST A PLAN"),r=el("div","obtns");
+  sg.onclick=function(){if(!attackList().length&&!keys(ORD.draft.p).length)suggestPlan();else armButton(sg,"TAP AGAIN TO REPLACE YOUR PLAN",suggestPlan)};
+  r.append(sg);w.append(r,el("p","ohelp sm","Not sure what to do? This fills in a plan for you. You can change anything."));
+  return w;
+}
+function attackPane(){
+  var to=ORD.tgt,m=P.map[to]||{n:0},def=m.n||0,sp=atkSplit(),w=el("div","opane atk"),caps=capsOf(P.teams);
+  ORD.n=clamp(ORD.n,1,Math.max(1,sp.max));
+  paneHead(w,(ORD.edit>=0?"CHANGE ATTACK ON ":"ATTACK ")+tName(to).toUpperCase(),"red");
+  w.append(el("p","ohelp",pl(def,"defender","defenders")+" ("+(m.o?"Team "+teamDef(m.o).name:"neutral")+")."+(m.o&&caps[to]===m.o?" It's their capital: capitals can't be captured, so if you win, your troops come home.":"")));
+  var srcs=atkSources(to);
+  if(srcs.list.length>1&&!ORD.br){
+    var sr=el("div","osrc");sr.append(el("span","lbl","ATTACK FROM"));
+    srcs.list.slice(0,4).forEach(function(id){var b=el("button","srcb"+(id===ORD.src?" on":""),tName(id));b.onclick=function(){ORD.src=id;ORD.n=clamp(ORD.n,1,Math.max(1,atkSplit().max));ordersRender()};sr.append(b)});
+    w.append(sr);
+  }else w.append(el("p","ohelp","From "+tName(ORD.src)+(ORD.br?", using your BRIDGE card":"")+"."));
+  var b2=el("div","obtns"),cx=el("button","btn sec",ORD.edit>=0?"REMOVE":"CANCEL");
+  cx.onclick=function(){if(ORD.edit>=0){ORD.draft=dWithout(ORD.draft,ORD.edit);ordSave()}closePanel();ordersRender()};
+  if(sp.max<1){w.append(el("p","ohelp warn","No troops to send. Every territory keeps 1 troop, and your reserve is empty.")); b2.append(cx);w.append(b2);return w}
+  var r=el("div","obtns cnt"),mn=el("button","btn sec","−"),v=el("span","oval big",ORD.n+(ORD.n===1?" TROOP":" TROOPS")),p1=el("button","btn sec","+"),mx=el("button","btn sec","MAX");
+  mn.setAttribute("aria-label","fewer troops");p1.setAttribute("aria-label","more troops");
+  mn.disabled=ORD.n<=1;p1.disabled=ORD.n>=sp.max;mx.disabled=ORD.n>=sp.max;
+  mn.onclick=function(){ORD.n=Math.max(1,ORD.n-1);ordersRender()};p1.onclick=function(){ORD.n=Math.min(sp.max,ORD.n+1);ordersRender()};mx.onclick=function(){ORD.n=sp.max;ordersRender()};
+  r.append(mn,v,p1,mx);w.append(r);
+  var fs=Math.min(ORD.n,sp.spare),fr=ORD.n-fs;
+  w.append(el("p","ohelp ctr",fr?(fs?fs+" from "+tName(ORD.src)+" + "+fr+" from your reserve":"All "+ORD.n+" from your reserve"):"All from "+tName(ORD.src)));
+  w.append(oddsEl(ORD.n,def));
+  if(m.o)w.append(el("p","ohelp sm","Team "+teamDef(m.o).name+" might add troops before the battle."));
+  var go=el("button","btn warn big",ORD.edit>=0?"SAVE ATTACK":"ATTACK!");go.onclick=commitAttack;
+  b2.append(cx,go);w.append(b2);
+  return w;
+}
+function reinfPane(){
+  var id=ORD.sel,m=P.map[id]||{n:0},rf=dReinf(ORD.draft)[id]||0,left=ordLeft(),w=el("div","opane");
+  paneHead(w,"ADD TROOPS: "+tName(id).toUpperCase());
+  w.append(el("p","ohelp",m.n+(m.n===1?" troop":" troops")+" there now"+(rf?", +"+rf+" added":"")+"."));
+  var row=el("div","obtns");
+  [["−1",-1],["+1",1],["+5",5],["ALL",999]].forEach(function(x){var b=el("button","btn"+(x[1]<0?" sec":""),x[0]);
+    b.disabled=x[1]<0?(rf<1||dSpare(ORD.draft,id)<1):left<1;
+    b.onclick=function(){var d=ORD.draft,add=x[1]<0?-1:Math.min(x[1],ordLeft());if(!add)return;d.p[id]=(d.p[id]||0)+add;if(d.p[id]<=0)delete d.p[id];ordSave();ordersRender()};
+    row.append(b)});
+  w.append(row,el("p","ohelp",left>0?pl(left,"troop","troops")+" left in your reserve.":"Your whole reserve is placed."));
+  var dn=el("button","btn go","DONE"),r2=el("div","obtns");dn.onclick=function(){closePanel();ordersRender()};r2.append(dn);w.append(r2);
+  return w;
+}
+function cardsPane(held){
+  var pane=el("div","opane"),dc=ORD.draft.c;
+  if(ORD.mode==="cease")pane.append(el("p","ohelp","Tap one of your territories on the map to protect it. No one can attack it this round."));
+  held.forEach(function(id){
+    var ctl=el("div","obtns");
+    if(id==="bridge"){
+      var bi=-1;attackList().forEach(function(a,i){if(a.br)bi=i});
+      if(bi<0)ctl.append(el("span","ohelp","Not in use. On the MAP tab, tap any enemy territory, even far away, to attack it with this card."));
+      else{ctl.append(el("span","ohelp","In use: your attack on "+tName(attackList()[bi].t)+"."));var nb=el("button","btn sec","DON'T USE (REMOVES THAT ATTACK)");nb.onclick=function(){ORD.draft=dWithout(ORD.draft,bi);closePanel();ordSave();ordersRender()};ctl.append(nb)}
+    }else if(id==="ceasefire"){
+      if(dc.ceasefire){ctl.append(el("span","ohelp","Protecting "+tName(dc.ceasefire)+"."));var ch=el("button","btn sec","CHANGE");ch.onclick=function(){ORD.mode="cease";ordersRender()};var un=el("button","btn sec","TURN OFF");un.onclick=function(){delete dc.ceasefire;ordSave();ordersRender()};ctl.append(ch,un)}
+      else{var pb=el("button","btn","CHOOSE A TERRITORY");pb.onclick=function(){ORD.mode="cease";ordersRender()};ctl.append(pb)}
+    }else{
+      var on=!!dc[id],tb=el("button","btn"+(on?" go":""),on?"PLAYING: TAP TO TURN OFF":"PLAY THIS ROUND");
+      tb.onclick=function(){if(dc[id])delete dc[id];else dc[id]=true;ordSave();ordersRender()};ctl.append(tb);
+    }
+    pane.append(cardEl(id,ctl));
+  });
+  pane.append(el("p","ohelp sm","You can turn any card back off until you lock your orders. Cards are used up when they take effect; Reversal only if your team loses a battle."));
+  return pane;
+}
 function drawOrdControls(t,plan,cmd,locked,cn){
   var box=$("oCtl");box.innerHTML="";
   var maxA=SETTINGS.MAX_ATTACKS,held=cardsOn(P.conf)?keys(P.teams[t].cards).sort():[];
-  if((ORD.mode==="cards"||ORD.mode==="cease")&&!held.length)ORD.mode="place";
-  function summary(){
-    var s=el("div","osum"),pk=keys(plan.p).filter(function(id){return plan.p[id]>0}),at=keys(plan.a).sort().map(function(k){return plan.a[k]}),pc=plan.c||{};
-    s.append(el("div","lbl","PLACING TROOPS"));
-    if(!pk.length)s.append(el("div","oline mute","None yet. Leftover troops go to your capital."));
-    pk.forEach(function(id){s.append(el("div","oline","+"+plan.p[id]+"  "+tName(id)))});
-    s.append(el("div","lbl","ATTACKS"));
-    if(!at.length)s.append(el("div","oline mute","None yet."));
-    at.forEach(function(a){s.append(el("div","oline",tName(a.f)+" → "+tName(a.t)+":  "+a.n+" troops"+(a.br?" (Bridge)":"")))});
-    var cl=[];if(pc.reinforce)cl.push("Reinforcements");if(pc.reversal)cl.push("Reversal");if(pc.ceasefire)cl.push("Ceasefire on "+tName(pc.ceasefire));
-    if(cl.length){s.append(el("div","lbl","CARDS PLAYED"));cl.forEach(function(x){s.append(el("div","oline",x))})}
-    if(held.length){s.append(el("div","lbl","YOUR TEAM'S CARDS"));held.forEach(function(id){s.append(cardEl(id))})}
-    return s;
-  }
+  if((ORD.mode==="cards"||ORD.mode==="cease")&&!held.length)ORD.mode="plan";
   if(!cmd){
     var p=el("div","onote");p.textContent=locked?"Your team's orders are locked. Watch the projector when the battle starts.":(cn?"Tap the map to suggest a territory to attack or reinforce. Your commander sees your ping. Tap it again to take it back.":"No one on your team is online to command, so a bot is giving orders this round.");
-    box.append(p);if(!locked&&cn)box.append(suggList(t));box.append(summary());return;
+    box.append(p);if(!locked&&cn)box.append(suggList(t));box.append(planBox(plan,false,held));return;
   }
-  if(locked){box.append(el("div","onote","Orders locked! Watch the projector when the battle starts."),summary());return}
-  var left=ordLeft(),at=attackList();
-  var tabs=el("div","otabs");
-  [["place","PLACE ("+left+")"],["attack","ATTACK ("+at.length+"/"+maxA+")"]].concat(held.length?[["cards","CARDS ("+held.length+")"]]:[]).forEach(function(x){
-    var b=el("button","otab"+(ORD.mode===x[0]||(x[0]==="cards"&&ORD.mode==="cease")?" on":""),x[1]);b.onclick=function(){ORD.mode=x[0];ORD.from=null;ORD.to=null;ORD.sel=null;ordersRender()};tabs.append(b)});
-  box.append(tabs);
-  var pane=el("div","opane");box.append(pane);
-  if(ORD.mode==="place"){
-    pane.append(el("div","obig",left+(left===1?" TROOP":" TROOPS")+" TO PLACE"));
-    if(!ORD.sel)pane.append(el("p","ohelp","Tap one of your territories on the map, then add troops to it. Anything you don't place goes to your capital."));
-    else{
-      var m=P.map[ORD.sel]||{n:0},plc=ORD.draft.p[ORD.sel]||0;
-      pane.append(el("p","ohelp",tName(ORD.sel)+": "+m.n+" troops"+(plc?" + "+plc+" placed":"")));
-      var row=el("div","obtns");
-      [["−1",-1],["+1",1],["+5",5],["ALL",999]].forEach(function(x){var b=el("button","btn"+(x[1]<0?" sec":""),x[0]);
-        b.disabled=x[1]<0?(plc<1||ordAvail(ORD.sel)<1):left<1;
-        b.onclick=function(){var d=ORD.draft,add=x[1]<0?-1:Math.min(x[1],ordLeft());if(add>0||(add<0&&ordAvail(ORD.sel)>=1)){d.p[ORD.sel]=(d.p[ORD.sel]||0)+add;if(d.p[ORD.sel]<=0)delete d.p[ORD.sel];ordSave();ordersRender()}};
-        row.append(b)});
-      pane.append(row);
-    }
-  }else if(ORD.mode==="attack"){
-    if(at.length>=maxA&&!ORD.to)pane.append(el("p","ohelp","You've used all "+maxA+" attacks. Remove one below to change it."));
-    else if(!ORD.from)pane.append(el("p","ohelp","Tap one of your territories to attack from. You must leave at least 1 troop behind."));
-    else if(!ORD.to)pane.append(el("p","ohelp","Now tap a territory next to "+tName(ORD.from)+" (outlined in gold)."+(bridgeReady()?" Your BRIDGE card also lets you hit any territory outlined in blue.":"")+" ("+Math.max(0,ordAvail(ORD.from))+" troops can attack from here.)"));
-    else{
-      var av=Math.max(0,ordAvail(ORD.from));ORD.n=clamp(ORD.n,1,Math.max(1,av));
-      pane.append(el("p","ohelp","Attack "+tName(ORD.to)+" from "+tName(ORD.from)+". Defenders: "+((P.map[ORD.to]||{}).n||0)+"."+(ORD.br?" This attack uses your BRIDGE card.":"")));
-      var r2=el("div","obtns"),mn=el("button","btn sec","−1"),v=el("span","oval",ORD.n+" TROOPS"),pl1=el("button","btn sec","+1"),mx=el("button","btn sec","MAX");
-      mn.onclick=function(){ORD.n=Math.max(1,ORD.n-1);ordersRender()};pl1.onclick=function(){ORD.n=Math.min(av,ORD.n+1);ordersRender()};mx.onclick=function(){ORD.n=av;ordersRender()};
-      r2.append(mn,v,pl1,mx);pane.append(r2);
-      var add=el("button","btn go","ADD ATTACK");add.disabled=av<1||at.length>=maxA;
-      add.onclick=function(){var list=attackList(),x={f:ORD.from,t:ORD.to,n:ORD.n};if(ORD.br)x.br=true;list.push(x);setAttacks(list);ORD.to=null;ORD.from=null;ORD.br=false;ordSave();ordersRender()};
-      var cx=el("button","btn sec","CANCEL");cx.onclick=function(){ORD.to=null;ORD.br=false;ordersRender()};
-      var r3=el("div","obtns");r3.append(cx,add);pane.append(r3);
-    }
-  }else{ // cards
-    var dc=ORD.draft.c;
-    if(ORD.mode==="cease")pane.append(el("p","ohelp","Tap one of your territories to protect it. No one can attack it this round."));
-    held.forEach(function(id){
-      var ctl=el("div","obtns");
-      if(id==="bridge"){
-        var ba=attackList().filter(function(a){return a.br})[0];
-        if(!ba)ctl.append(el("span","ohelp","Not in use. In ATTACK, territories outlined in blue can only be reached with this card."));
-        else{ctl.append(el("span","ohelp","In use: your attack on "+tName(ba.t)+"."));var nb=el("button","btn sec","DON'T USE (REMOVES THAT ATTACK)");nb.onclick=function(){setAttacks(attackList().filter(function(a){return !a.br}));ordSave();ordersRender()};ctl.append(nb)}
-      }
-      else if(id==="ceasefire"){
-        if(dc.ceasefire){ctl.append(el("span","ohelp","Protecting "+tName(dc.ceasefire)+"."));var ch=el("button","btn sec","CHANGE");ch.onclick=function(){ORD.mode="cease";ordersRender()};var un=el("button","btn sec","TURN OFF");un.onclick=function(){delete dc.ceasefire;ordSave();ordersRender()};ctl.append(ch,un)}
-        else{var pb=el("button","btn","CHOOSE A TERRITORY");pb.onclick=function(){ORD.mode="cease";ordersRender()};ctl.append(pb)}
-      }else{
-        var on=!!dc[id],tb=el("button","btn"+(on?" go":""),on?"PLAYING: TAP TO TURN OFF":"PLAY THIS ROUND");
-        tb.onclick=function(){if(dc[id])delete dc[id];else dc[id]=true;ordSave();ordersRender()};ctl.append(tb);
-      }
-      pane.append(cardEl(id,ctl));
-    });
-    pane.append(el("p","ohelp","You can turn any card back off until you lock your orders. Cards are used up when they take effect; Reversal only if your team loses a battle."));
+  if(locked){box.append(el("div","onote","Orders locked! Watch the projector when the battle starts."),planBox(plan,false,held));return}
+  var left=ordLeft(),at=attackList(),top=el("div","ostat"),stc=function(v,k){var d=el("div","ostatc");d.append(el("b",null,String(v)),el("span",null,k));return d};
+  top.append(stc(left,"TROOPS IN\nRESERVE"),stc(at.length+"/"+maxA,"ATTACKS\nPLANNED"));box.append(top);
+  if(held.length){
+    var tabs=el("div","otabs");
+    [["plan","MAP"],["cards","CARDS ("+held.length+")"]].forEach(function(x){
+      var b=el("button","otab"+(ORD.mode===x[0]||(x[0]==="cards"&&ORD.mode==="cease")?" on":""),x[1]);b.onclick=function(){ORD.mode=x[0];closePanel();ordersRender()};tabs.append(b)});
+    box.append(tabs);
   }
-  if(at.length){
-    var al=el("div","oatk");al.append(el("div","lbl","YOUR ATTACKS"));
-    at.forEach(function(a,i){var r=el("div","oline");r.append(el("span",null,tName(a.f)+" → "+tName(a.t)+": "+a.n+(a.br?" (Bridge)":"")));var x=el("button","x","×");x.setAttribute("aria-label","remove attack");x.onclick=function(){var l=attackList();l.splice(i,1);setAttacks(l);ordSave();ordersRender()};r.append(x);al.append(r)});
-    box.append(al);
-  }
+  if(ORD.mode==="plan")box.append(ORD.tgt?attackPane():ORD.sel?reinfPane():startPane());
+  else box.append(cardsPane(held));
+  box.append(planBox(plan,true,held));
   if(keys(P.sugg).length)box.append(suggList(t));
   var lk=el("button","btn go big olock","LOCK ORDERS");
   lk.onclick=function(){armButton(lk,"TAP AGAIN TO LOCK",function(){ordSave(true)})};
-  box.append(lk,el("p","ohelp",left>0?left+" unplaced "+(left===1?"troop goes":"troops go")+" to your capital when you lock.":"Orders stay secret until the battle."));
+  box.append(lk,el("p","ohelp sm","Your plan counts even if you don't lock it. Locking just tells everyone you're done."+(left>0?" Troops you don't place go to your capital.":"")));
 }
 
 // ---------- choosing questions ----------
@@ -1909,7 +2083,7 @@ function attachHost(code){
   clearInterval(H.tick);H.tick=setInterval(hostTick,250);
 }
 function hostGone(){
-  H.offs.forEach(function(f){try{f()}catch(e){}});H.offs=[];clearInterval(H.tick);lsSet("gc-host",null);
+  H.offs.forEach(function(f){try{f()}catch(e){}});H.offs=[];clearInterval(H.tick);lsSet("gc-host",null);musicStop();
   $("drawer").classList.remove("on");$("hPause").classList.remove("on");
   bye("GAME OVER","The game has ended and all of its data has been deleted.");
 }
@@ -2008,8 +2182,9 @@ function startGame(){
 }
 
 // ---------- phases ----------
+function hOrd(t,round){var o=H.orders&&H.orders[t];return o&&o.r===round?o:null} // orders saved in an earlier round are ignored
 function startTraining(round){
-  var up={},lead=0;teamIds().forEach(function(t){lead=Math.max(lead,territoryCount(t))});
+  var up={orders:null,sugg:null},lead=0;teamIds().forEach(function(t){lead=Math.max(lead,territoryCount(t))});
   teamIds().forEach(function(t){up["teams/"+t+"/bonus"]=territoryCount(t)<lead?(H.conf.catchup||0):0});
   up.phase={id:"training",round:round,ends:DB.now()+(H.conf.timers.train||SETTINGS.TRAINING_SECONDS)*1000,paused:false};
   H.botNext={};
@@ -2072,21 +2247,21 @@ function startOrders(round){
 function ordersTick(){
   var now=Date.now(),tids=teamIds();
   tids.forEach(function(t){
-    var tm=H.teams[t],o=H.orders[t];if(o&&o.lk)return;
-    if(!tm.cmd){if(now>=H.botOrdAt&&!H.botOrd[t]){H.botOrd[t]=1;var bo=botOrders(t);bo.lk=true;bo.bot=true;DB.set(roomH()+"/orders/"+t,bo)}return}
+    var tm=H.teams[t],o=hOrd(t,H.phase.round);if(o&&o.lk)return;
+    if(!tm.cmd){if(now>=H.botOrdAt&&!H.botOrd[t]){H.botOrd[t]=1;var bo=botOrders(t);bo.lk=true;bo.bot=true;bo.r=H.phase.round;DB.set(roomH()+"/orders/"+t,bo)}return}
     if(!H.online[tm.cmd]){ // commander's iPad dropped out: hand command to the next teammate
       H.cmdOff[t]=H.cmdOff[t]||now;
       if(now-H.cmdOff[t]>8000){H.cmdOff[t]=0;var c=pickCommander(t,tm.cmd),up={};up["teams/"+t+"/cmd"]=c.uid;if(c.hist)up["teams/"+t+"/cmdHist"]=c.hist;if(!c.uid)H.botOrdAt=0;DB.update(roomH(),up)}
     }else H.cmdOff[t]=0;
   });
-  if(tids.length&&tids.every(function(t){return H.orders[t]&&H.orders[t].lk}))advance();
+  if(tids.length&&tids.every(function(t){var o=hOrd(t,H.phase.round);return o&&o.lk}))advance();
 }
-function botOrders(t){
-  // a simple, sensible commander: reinforce, then hit the weakest neighbors it can beat
-  var M=gameMap(H.conf.mapN),map=H.map,left=Math.floor((H.acc[t]||0)+1e-9),p={},a={},c={},k=0,avail={},caps=capsOf(H.teams),mine=keys(map).filter(function(id){return map[id].o===t});
+// a simple, sensible plan: reinforce, then hit the weakest neighbors it can beat (bot commanders and SUGGEST A PLAN)
+function planFor(t,map,teams,reserve,mapN){
+  var M=gameMap(mapN),left=Math.max(0,Math.floor(reserve||0)),p={},a={},k=0,avail={},caps=capsOf(teams),mine=keys(map).filter(function(id){return map[id].o===t});
   mine.forEach(function(id){avail[id]=map[id].n-1});
-  var threat=function(id){var th=0;M.ids[id].adj.forEach(function(j){var m=map[M.terr[j].id];if(m.o&&m.o!==t)th+=m.n});return th};
-  var tg=[];mine.forEach(function(id){M.ids[id].adj.forEach(function(j){var to=M.terr[j].id,m=map[to];if(m.o!==t)tg.push({f:id,to:to,def:m.n,cap:!!caps[to],neu:!m.o})})});
+  var threat=function(id){var th=0;M.ids[id].adj.forEach(function(j){var m=map[M.terr[j].id];if(m&&m.o&&m.o!==t)th+=m.n});return th};
+  var tg=[];mine.forEach(function(id){M.ids[id].adj.forEach(function(j){var to=M.terr[j].id,m=map[to];if(m&&m.o!==t)tg.push({f:id,to:to,def:m.n,cap:!!caps[to],neu:!m.o})})});
   tg.sort(function(x,y){return (x.def+(x.cap?6:0)-(x.neu?.5:0))-(y.def+(y.cap?6:0)-(y.neu?.5:0))||(avail[y.f]-avail[x.f])});
   var used={};
   tg.forEach(function(cn){
@@ -2095,17 +2270,20 @@ function botOrders(t){
     if(have+add<need)return;
     if(add){p[cn.f]=(p[cn.f]||0)+add;left-=add;avail[cn.f]+=add}
     var n=Math.min(avail[cn.f],Math.max(need,Math.ceil(avail[cn.f]*0.75)));
-    a["x"+k]={f:cn.f,t:cn.to,n:n};avail[cn.f]-=n;k++;used[cn.to]=1;
+    a["x"+k]={f:cn.f,t:cn.to,n:n};if(add)a["x"+k].rs=add;avail[cn.f]-=n;k++;used[cn.to]=1;
   });
   var best=null,bt=-1;mine.forEach(function(id){var th=threat(id)-map[id].n;if(th>bt){bt=th;best=id}});
-  if(left>0){var g=best||H.teams[t].cap;p[g]=(p[g]||0)+left}
+  if(left>0){var g=best||(teams[t]&&teams[t].cap);if(g)p[g]=(p[g]||0)+left}
+  return {p:p,a:a,k:k,best:best,bt:bt,near:mine.some(function(id){return threat(id)>0})};
+}
+function botOrders(t){
+  var pl=planFor(t,H.map,H.teams,(H.acc[t]||0)+1e-9,H.conf.mapN),c={};
   // cards: reinforce and reversal when there's fighting nearby; ceasefire on the most threatened land
-  var nearEnemy=mine.some(function(id){return threat(id)>0});
-  if(holds(t,"reinforce")&&nearEnemy)c.reinforce=true;
-  if(holds(t,"reversal")&&(k>0||nearEnemy))c.reversal=true;
-  if(holds(t,"ceasefire")&&best&&bt>0)c.ceasefire=best;
+  if(holds(t,"reinforce")&&pl.near)c.reinforce=true;
+  if(holds(t,"reversal")&&(pl.k>0||pl.near))c.reversal=true;
+  if(holds(t,"ceasefire")&&pl.best&&pl.bt>0)c.ceasefire=pl.best;
   if(!cardsOn(H.conf))c={};
-  return {p:p,a:a,c:c};
+  return {p:pl.p,a:pl.a,c:c};
 }
 function rollFight(A,D,dmax){
   var rolls=[],tl=[A+":"+D],desc=function(x,y){return y-x};
@@ -2124,13 +2302,13 @@ function resolveOrders(round){
   var place={},depart={},atks=[],caps=capsOf(H.teams),used={},played={},protect={},reinf={},rev={};
   // cards first: they're revealed with the orders
   tids.forEach(function(t){
-    var c=cardsOn(H.conf)?((H.orders[t]||{}).c||{}):{};used[t]={};played[t]={};
+    var c=cardsOn(H.conf)?((hOrd(t,round)||{}).c||{}):{};used[t]={};played[t]={};
     if(c.reinforce&&holds(t,"reinforce")){reinf[t]=1;used[t].reinforce=1;played[t].reinforce=1}
     if(c.reversal&&holds(t,"reversal")){rev[t]=1;played[t].reversal=1}
     if(c.ceasefire&&holds(t,"ceasefire")&&map[c.ceasefire]&&map[c.ceasefire].o===t){protect[c.ceasefire]=t;used[t].ceasefire=1;played[t].ceasefire=c.ceasefire}
   });
   tids.forEach(function(t){
-    var o=H.orders[t]||{},res=Math.floor((H.acc[t]||0)+1e-9),left=res,pl={},bridge=cardsOn(H.conf)&&holds(t,"bridge");
+    var o=hOrd(t,round)||{},res=Math.floor((H.acc[t]||0)+1e-9),left=res,pl={},bridge=cardsOn(H.conf)&&holds(t,"bridge");
     keys(o.p).forEach(function(id){var n=Math.max(0,Math.floor(o.p[id]||0));if(!map[id]||map[id].o!==t)return;n=Math.min(n,left);if(n>0){pl[id]=(pl[id]||0)+n;left-=n}});
     if(left>0){var cap=H.teams[t].cap;pl[cap]=(pl[cap]||0)+left}
     keys(pl).forEach(function(id){map[id].n+=pl[id]});
@@ -2164,12 +2342,12 @@ function resolveOrders(round){
     }
     list["b"+i]=b;
   });
-  var n=atks.length,intro=keys(played).some(function(t){return keys(played[t]).length})?7:5,outro=3,spb=SETTINGS.SECONDS_PER_BATTLE,cap=H.conf.timers.battle||SETTINGS.BATTLE_SECONDS;
-  if(intro+n*spb+outro>cap)spb=Math.max(2,(cap-intro-outro)/Math.max(1,n));
-  var dur=Math.round(intro+n*spb+outro);
+  var n=atks.length,intro=keys(played).some(function(t){return keys(played[t]).length})?7:5,outro=5,spb=H.conf.bspeed||SETTINGS.SECONDS_PER_BATTLE,cap=H.conf.timers.battle||SETTINGS.BATTLE_SECONDS,extra=best>=0?B_BIG-1:0;
+  if(intro+(n+extra)*spb+outro>cap)spb=Math.max(2,(cap-intro-outro)/Math.max(1,n+extra));
+  var dur=Math.ceil(intro+(n+extra)*spb+outro);
   var before=regionOwners(start),after=regionOwners(map),newReg={};keys(after).forEach(function(r){if(after[r]!==before[r])newReg[r]=after[r]});
   var shown={};tids.forEach(function(t){if(keys(played[t]).length)shown[t]=played[t]});
-  var up={map:map,battle:{round:round,start:start,place:place,depart:depart,mid:mid,list:list,n:n,closest:best,intro:intro,spb:spb,cards:shown,newReg:newReg}};
+  var up={map:map,battle:{round:round,start:start,place:place,depart:depart,mid:mid,list:list,n:n,closest:best,intro:intro,spb:spb,cl:1,cards:shown,newReg:newReg}};
   tids.forEach(function(t){
     up["teams/"+t+"/reserve"]=Math.floor((H.acc[t]||0)+1e-9);up["teams/"+t+"/wr"]=wr[t];up["teams/"+t+"/won"]=(H.teams[t].won||0)+wr[t];
     keys(used[t]).forEach(function(id){up["teams/"+t+"/cards/"+id]=null}); // cards are one-use
@@ -2198,6 +2376,7 @@ function togglePause(){
 }
 function hostTick(){
   var ph=H.phase;if(!ph||!H.conf)return;
+  sndPhase(ph);
   if(!ph.paused){
     if(ph.id==="training"&&H.ld.prog&&H.ld.roster)botsStep();
     if(ph.id==="orders"&&H.ld.orders&&H.ld.online&&H.ld.teams)ordersTick();
@@ -2274,7 +2453,7 @@ $("lobbyGear").onclick=openDrawer;
 var PH_NAMES={training:"TRAINING",orders:"ORDERS",battle:"BATTLE",score:"SCOREBOARD",trainEnd:"TRAINING COMPLETE"};
 var PH_SUB={
   training:"ANSWER QUESTIONS ON YOUR IPAD. EVERY FIRST-TRY CORRECT ANSWER TRAINS A TROOP.",
-  orders:"COMMANDERS: PLACE YOUR TROOPS AND CHOOSE UP TO "+SETTINGS.MAX_ATTACKS+" ATTACKS. ORDERS STAY SECRET.",
+  orders:"COMMANDERS: TAP THE MAP TO ATTACK (UP TO "+SETTINGS.MAX_ATTACKS+") OR ADD TROOPS. ORDERS STAY SECRET.",
   battle:"ALL ORDERS REVEALED! TROOPS ARE PLACED FIRST, THEN ATTACKS GO IN RANDOM ORDER.",
   score:"THE TEAM HOLDING THE MOST TERRITORY WHEN THE GAME ENDS WINS.",
   final:"THE TEAM HOLDING THE MOST TERRITORY WINS."
@@ -2289,13 +2468,17 @@ function renderGame(){
   $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";
   var main=$("gMain");
   if(!H.g||!main.contains(H.g.body)){
-    main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),mb=el("div","gmap"),ov=el("div","gover"),side=el("div","side");
-    mw.append(mb,ov);left.append(mw,$("gTicker"));body.append(left,side);main.append(body);
-    H.g={body:body,map:mb,over:ov,side:side,view:null,viewN:0,panels:{},frameSig:""};
+    main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),mb=el("div","gmap"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
+    mw.append(mb,ov);left.append(mw,cap,$("gTicker"));body.append(left,side);main.append(body);
+    H.g={body:body,map:mb,over:ov,side:side,cap:cap,view:null,viewN:0,panels:{},frameSig:""};
   }
-  if(!H.g.view||H.g.viewN!==curMapN()){H.g.view=newMapView(H.g.map,{names:true});H.g.viewN=curMapN()}
-  if(ph.id==="battle")renderBattleFrame(true);
-  else{H.g.view.render(mapState(H.map,{caps:capsOf(H.teams),regions:regionOwners(H.map)}));sidePanels(null);overlay()}
+  if(!H.g.view||H.g.viewN!==curMapN()){
+    H.g.view=newMapView(H.g.map,{names:true});H.g.viewN=curMapN();
+    var fu=el("canvas","fxc"),fo=el("canvas","fxc");H.g.map.insertBefore(fu,H.g.view.svg);H.g.map.append(fo);H.g.fxU=fu;H.g.fxO=fo; // animation: under and over the badges
+  }
+  H.g.body.classList.toggle("batt",ph.id==="battle");
+  if(ph.id==="battle"){renderBattleFrame(true);startFx()}
+  else{H.g.view.render(mapState(H.map,{caps:capsOf(H.teams),regions:regionOwners(H.map)}));sidePanels(null);overlay();H.g.cap.innerHTML="";clearFx()}
   renderTicker();
 }
 function overlay(){
@@ -2325,7 +2508,7 @@ function sidePanels(frame){
     if(!p){p=H.g.panels[t]={};var box=el("div","tpanel"),h=el("div","thead");h.style.setProperty("--tc",d.color);h.innerHTML=crestSVG(t,26);h.append(el("span",null,teamName(H.teams,t)));
       p.stat=el("span","tst");h.append(p.stat);p.num=el("span","pnum");p.lbl=el("span","plbl");p.cards=el("span","pcards");p.sub=el("div","psub");p.council=el("div","council");
       var r=el("div","prow");r.append(p.num,p.lbl,p.cards);box.append(h,r,p.sub,p.council);side.append(box);p.box=box}
-    var tm=H.teams[t],res=tm.reserve||0,terr=frame?terrNow[t]:territoryCount(t),o=H.orders[t]||{},cmd=tm.cmd;
+    var tm=H.teams[t],res=tm.reserve||0,terr=frame?terrNow[t]:territoryCount(t),o=hOrd(t,ph.round)||{},cmd=tm.cmd;
     var num,lbl,sub="",stat="";
     if(ph.id==="training"){num=res;lbl="TROOPS IN\nRESERVE";sub=terr+(terr===1?" TERRITORY":" TERRITORIES")+(tm.bonus?" · CATCH-UP +"+fmtTroops(tm.bonus):"")}
     else if(ph.id==="orders"){num=res;lbl="TROOPS TO\nPLACE";stat=o.lk?"✔ LOCKED":"PLANNING...";sub=(cmd&&H.players[cmd]?"COMMANDER: "+H.players[cmd].name.toUpperCase():"BOT COMMANDER")+(tm.rb?" · REGION +"+tm.rb:"")}
@@ -2339,51 +2522,399 @@ function sidePanels(frame){
     var ms=members(t),sig=ms.map(function(u){var g=H.players[u].gen||{};return u+[g.s,g.a,g.b,g.k].join("")+(offline(u)?"0":"1")+(u===cmd&&ph.id==="orders"?"c":"")}).join("|");
     if(p.council.dataset.sig!==sig){p.council.dataset.sig=sig;p.council.innerHTML="";ms.forEach(function(u){var i=spriteImg(H.players[u].gen,40);i.title=H.players[u].name;if(offline(u))i.style.opacity=".35";if(u===cmd&&ph.id==="orders")i.classList.add("cmd");p.council.append(i)})}
   });
+  // battle log: every result stays readable after its battle is over (newest first)
+  if(!H.g.log||!side.contains(H.g.log)){H.g.log=el("div","blog");side.append(H.g.log)}
+  var lg=H.g.log;lg.style.display=frame?"":"none";
+  if(frame){
+    var B2=H.battle,M=gameMap(curMapN()),mx=tids.length>=5?4:6,words={won:"CAPTURED",held:"HELD",capital:"CAPITAL STOOD",blocked:"CALLED OFF",move:"MOVED IN"},lsig=frame.applied+":"+B2.round;
+    if(lg.dataset.sig!==lsig){lg.dataset.sig=lsig;lg.innerHTML="";lg.append(el("div","blh","BATTLE LOG"));
+      if(!frame.applied)lg.append(el("div","bl mute",B2.n?"Results show up here.":"No attacks this round."));
+      for(var j=frame.applied-1;j>=Math.max(0,frame.applied-mx);j--){var b=B2.list["b"+j],r=el("div","bl "+b.res);r.append(crestEl(b.t),el("span","bln",M.ids[b.to].n.toUpperCase()),el("span","blr",words[b.res]||""));lg.append(r)}
+      if(frame.applied>mx)lg.append(el("div","bl mute","+"+(frame.applied-mx)+" EARLIER"))}
+  }
 }
-function dieEl(v,cls){return el("span","die "+cls,String(v))}
 function cardTag(id,txt){var s=el("span","ctag");s.innerHTML=cardIcon(id,22);s.append(el("span",null,txt||cardById(id).n));return s}
+function crestEl(t,cls){var s=el("span",cls||"crw");s.innerHTML=crestSVG(t,26);return s}
 function renderBattleFrame(force){
   var B=H.battle,ph=H.phase;if(!B||B.round!==ph.round||!H.g||!H.g.view)return;
-  var e=battleClock(ph),fr=battleFrame(B,e),sig=[fr.cur,fr.stage,fr.applied,fr.placed].join(":");
+  var e=battleClock(ph),fr=battleFrame(B,e);
+  fr.fight=0;if(fr.stage==="fight"){var fb=B.list["b"+fr.cur],mA=B.cl?B_MARCH:0,mR=B.cl?B_RESULT:.45;if(fb&&fb.rev)fr.fight=fxCounts(fb,(fr.p-mA)/(mR-mA)).fight}
+  var sig=[fr.cur,fr.stage,fr.applied,fr.placed,fr.fight].join(":");
   if(!force&&sig===H.g.frameSig)return;H.g.frameSig=sig;
-  var M=gameMap(curMapN()),st=mapState(fr.map,{caps:capsOf(H.teams),arrows:[],hi:[],plus:{},regions:regionOwners(fr.map)});
+  var M=gameMap(curMapN()),st=mapState(fr.map,{caps:capsOf(H.teams),arrows:[],hi:[],plus:{},regions:regionOwners(fr.map)}),i,b;
   if(fr.stage==="intro"){
     if(fr.placed)keys(B.place).forEach(function(t){keys(B.place[t]).forEach(function(id){st.plus[id]="+"+B.place[t][id]})});
-    for(var i=0;i<(B.n||0);i++){var b0=B.list["b"+i];st.arrows.push({from:b0.f,to:b0.to,color:teamDef(b0.t).color,dash:true,cls:b0.br?"bridge":""})}
+    for(i=0;i<(B.n||0);i++){b=B.list["b"+i];st.arrows.push({from:b.f,to:b.to,color:teamDef(b.t).color,dash:true,cls:b.br?"bridge":""})}
     keys(B.cards).forEach(function(t){var cf=B.cards[t].ceasefire;if(cf)st.hi.push({id:cf,color:"#f4f4f4",cls:"tgt"})});
-  }else if(fr.cur>=0){var c=B.list["b"+fr.cur];st.arrows.push({from:c.f,to:c.to,color:teamDef(c.t).color,label:String(c.sent),cls:c.br?"bridge":"",dash:c.res==="blocked"});st.hi.push({id:c.to,color:c.res==="blocked"?"#f4f4f4":"#fff"})}
-  H.g.view.render(st);sidePanels(fr);
-  var ov=H.g.over;ov.innerHTML="";ov.className="gover";
-  var cb=fr.cur>=0?B.list["b"+fr.cur]:null;ov.style.alignItems=cb&&M.ids[cb.to]&&M.ids[cb.to].y>=18?"flex-start":"flex-end";
-  var card=el("div","bcard");
-  if(fr.stage==="intro"){
-    card.append(el("div","bh",fr.placed?"TROOPS PLACED. "+pl(B.n||0,"ATTACK","ATTACKS")+" COMING!":"ORDERS REVEALED!"));
-    var row=el("div","brow");keys(B.place).sort().forEach(function(t){var s=0;keys(B.place[t]).forEach(function(id){s+=B.place[t][id]});var x=el("span","bt");x.innerHTML=crestSVG(t,22);x.append(el("span",null,"+"+s));row.append(x)});card.append(row);
-    var ct=keys(B.cards).sort();
-    if(ct.length){var cr=el("div","bcards");ct.forEach(function(t){var pc=B.cards[t],line=el("div","bcl");line.innerHTML=crestSVG(t,22);line.append(el("span",null,teamDef(t).name.toUpperCase()+" PLAYS"));
-      if(pc.reinforce)line.append(cardTag("reinforce"));if(pc.ceasefire)line.append(cardTag("ceasefire","CEASEFIRE ON "+M.ids[pc.ceasefire].n.toUpperCase()));if(pc.reversal)line.append(cardTag("reversal"));if(pc.bridge)line.append(cardTag("bridge"));cr.append(line)});card.append(cr)}
   }else if(fr.cur>=0){
-    var b=B.list["b"+fr.cur],to=M.ids[b.to].n.toUpperCase(),who=el("div","bh");who.innerHTML=crestSVG(b.t,26);
-    who.append(el("span",null,teamDef(b.t).name.toUpperCase()+(b.res==="move"?" REINFORCES ":" ATTACKS ")+to));card.append(who);
-    if(b.br){var tg=el("div","bnote");tg.append(cardTag("bridge","BRIDGE ATTACK: ACROSS ENEMY LINES"));card.append(tg)}
-    if(b.res==="blocked"){var bl=el("div","bnote");bl.append(cardTag("ceasefire","CEASEFIRE!"));card.append(bl);
-      if(fr.stage==="result")card.append(el("div","bres held","TEAM "+teamDef(b.cf).name.toUpperCase()+" PROTECTS "+to+". THE ATTACK IS CALLED OFF."))}
-    else if(b.res!=="move"){
-      var vs=el("div","bvs");vs.append(el("span","ba",b.a0),el("span","bx","VS"),el("span","bd",b.d0));
-      vs.append(el("span","bdef",b.dt?"("+teamDef(b.dt).name.toUpperCase()+")":"(NEUTRAL)"));card.append(vs);
-      if(b.dm===3){var rf=el("div","bnote");rf.append(cardTag("reinforce","REINFORCED: 3 DEFENSE DICE"));card.append(rf)}
-      if(fr.stage==="result"){
-        revList(b).forEach(function(rv){var rn=el("div","bnote");rn.append(cardTag("reversal","REVERSAL! TEAM "+teamDef(rv.t).name.toUpperCase()+" FORCES A REMATCH"));card.append(rn)});
-        var last=(b.rolls||"").split(" ").pop().split("-"),dice=el("div","dice");
-        (last[0]||"").split("").forEach(function(v){dice.append(dieEl(v,"a"))});dice.append(el("span","bx","VS"));(last[1]||"").split("").forEach(function(v){dice.append(dieEl(v,"d"))});card.append(dice);
-        var msg=b.res==="won"?"CAPTURED! "+pl(b.a1,"TROOP MOVES IN","TROOPS MOVE IN"):b.res==="capital"?"THE CAPITAL STANDS! "+pl(b.a1,"ATTACKER RETURNS HOME","ATTACKERS RETURN HOME"):"HELD! "+pl(b.d1,"DEFENDER REMAINS","DEFENDERS REMAIN");
-        card.append(el("div","bres "+(b.res==="held"?"held":"won"),msg));
-      }
-    }else if(fr.stage==="result")card.append(el("div","bres won",pl(b.sent,"TROOP MOVES IN","TROOPS MOVE IN")));
-  }else card.append(el("div","bh",(B.n?"ALL BATTLES COMPLETE":"NO ATTACKS THIS ROUND")));
-  card.append(el("div","bcount",fr.cur>=0?"BATTLE "+(fr.cur+1)+" OF "+B.n:""));
-  ov.append(card);
+    for(i=fr.cur+1;i<(B.n||0);i++){b=B.list["b"+i];st.arrows.push({from:b.f,to:b.to,color:teamDef(b.t).color,dash:true,faint:true,cls:b.br?"bridge":""})} // still to come
+    var c=B.list["b"+fr.cur];st.arrows.push({from:c.f,to:c.to,color:teamDef(c.t).color,cls:c.br?"bridge":"",dash:c.res==="blocked"});
+    st.hi.push({id:c.to,color:c.res==="blocked"?"#f4f4f4":"#fff"});
+  }else battleChanges(B,fr.map).forEach(function(id){st.hi.push({id:id,color:"#fff",cls:"tgt"})}); // round recap
+  H.g.view.render(st);sidePanels(fr);battleCaption(B,fr,M);
+  // cards played are announced across the top of the map while orders are revealed
+  var ov=H.g.over;ov.innerHTML="";ov.className="gover top";
+  var ct=keys(B.cards).sort();
+  if(fr.stage==="intro"&&ct.length){var cr=el("div","cstrip");cr.append(el("div","csh","CARDS PLAYED"));
+    ct.forEach(function(t){var pc=B.cards[t],line=el("div","bcl");line.append(crestEl(t),el("span",null,teamDef(t).name.toUpperCase()));
+      if(pc.reinforce)line.append(cardTag("reinforce"));if(pc.ceasefire)line.append(cardTag("ceasefire","CEASEFIRE ON "+M.ids[pc.ceasefire].n.toUpperCase()));if(pc.reversal)line.append(cardTag("reversal"));if(pc.bridge)line.append(cardTag("bridge"));cr.append(line)});
+    ov.append(cr)}
 }
+function battleChanges(B,map){return keys(map).filter(function(id){return ((B.start[id]||{}).o||"")!==(map[id].o||"")})}
+// one line under the map that says what is happening right now (it stays up for the whole battle)
+function battleCaption(B,fr,M){
+  var cap=H.g.cap;cap.innerHTML="";cap.className="gcap";
+  var main=el("span","gct"),right=el("span","gcr");cap.append(main,right);
+  if(fr.stage==="intro"){cap.classList.add("hot");main.append(el("span",null,!fr.placed?"ORDERS REVEALED!":B.n?"TROOPS PLACED. "+pl(B.n,"ATTACK","ATTACKS")+" COMING!":"TROOPS PLACED. NO ATTACKS THIS ROUND."));return}
+  if(fr.cur<0){ // round recap: territory gained or lost by each team
+    var tids=teamIds(),net={};tids.forEach(function(t){net[t]=0});
+    battleChanges(B,fr.map).forEach(function(id){var a=(B.start[id]||{}).o,z=fr.map[id].o;if(a&&net[a]!=null)net[a]--;if(z&&net[z]!=null)net[z]++});
+    cap.classList.add("hot");main.append(el("span",null,"ROUND OVER"));
+    var ch=tids.filter(function(t){return net[t]});
+    if(!ch.length)main.append(el("span","gsub","No territory changed hands."));
+    ch.sort(function(a,b){return net[b]-net[a]}).forEach(function(t){var r=el("span","rchip "+(net[t]>0?"up":"down"));r.append(crestEl(t),el("span",null,(net[t]>0?"+":"")+net[t]));main.append(r)});
+    if(ch.length)right.textContent="TERRITORIES GAINED OR LOST";
+    return;
+  }
+  var b=B.list["b"+fr.cur],to=M.ids[b.to].n.toUpperCase(),an=teamDef(b.t).name.toUpperCase(),dn=b.dt?teamDef(b.dt).name.toUpperCase():"NEUTRAL";
+  right.textContent="BATTLE "+(fr.cur+1)+" OF "+B.n;main.append(crestEl(b.t));
+  if(b.res==="blocked"&&fr.stage!=="march"){cap.classList.add("cf");main.append(el("span",null,"CEASEFIRE! TEAM "+teamDef(b.cf).name.toUpperCase()+" PROTECTS "+to+"."));return}
+  if(b.res==="move"){main.append(el("span",null,pl(b.sent,"TROOP MOVES","TROOPS MOVE")+" INTO "+to+"."));return}
+  if(fr.stage==="result"&&b.res!=="blocked"){
+    if(b.res==="won"){cap.classList.add("won");main.append(el("span",null,"CAPTURED! "+an+" TAKES "+to+"."))}
+    else if(b.res==="capital"){cap.classList.add("cap");main.append(el("span",null,"THE CAPITAL STANDS! "+pl(b.a1,"ATTACKER RETURNS","ATTACKERS RETURN")+" HOME."))}
+    else{cap.classList.add("held");if(b.dt){main.innerHTML="";main.append(crestEl(b.dt))}main.append(el("span",null,"HELD! "+(b.dt?dn+" KEEPS ":"THE NEUTRAL DEFENDERS KEEP ")+to+"."))}
+    if(revList(b).length)main.append(cardTag("reversal","AFTER A REMATCH"));
+    return;
+  }
+  main.append(el("span",null,an+" ATTACKS "+to));
+  if(b.res!=="blocked"){var vs=el("span","gvs");vs.append(el("b",null,String(b.a0)),document.createTextNode(" VS "),el("b",null,String(b.d0)),document.createTextNode(" "+dn));main.append(vs)}
+  if(b.br)main.append(cardTag("bridge"));
+  if(b.dm===3)main.append(cardTag("reinforce","+1 DEFENSE DIE"));
+  if(fr.stage==="fight"&&fr.fight>0)main.append(cardTag("reversal","REVERSAL: REMATCH!"));
+}
+
+// =====================================================================
+//  BATTLE ANIMATION (projector): soldiers march, clash and capture on two
+//  see-through canvases over the map, one under the territory badges and
+//  one above them. Everything is drawn from the battle clock, so pausing
+//  freezes it and a reload picks up exactly where it was.
+// =====================================================================
+var SOLDIER=[[
+  "......W.","..KKK.W.",".KCCCKW.",".KSSSKW.","..KKK.S.",".KCCCCK.","KCCCCCK.",".KCCCK..",".K...K..","KK...KK."],[
+  "......W.","..KKK.W.",".KCCCKW.",".KSSSKW.","..KKK.S.",".KCCCCK.","KCCCCCK.",".KCCCK..","..K.K...","..KKK..."]];
+var SHIELD=["KKKKKKKKK","KWWWCWWWK","KWWWCWWWK","KCCCCCCCK","KWWWCWWWK","KWWWCWWWK",".KWWCWWK.","..KWCWK..","...KKK..."];
+var CASTLE_FX=["K.K.K.K","KYKYKYK","KYYYYYK","KYYKYYK","KYYKYYK","KKKKKKK"];
+var PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+var sprFx={};
+function soldierCv(col,f,flip){
+  var k=col+f+(flip?"r":"");if(sprFx[k])return sprFx[k];
+  var cv=document.createElement("canvas");cv.width=8;cv.height=10;var c=cv.getContext("2d"),pal={K:"#1a1c2c",C:col,S:"#f7d6b8",W:"#c0cbdc"};
+  SOLDIER[f].forEach(function(r,y){for(var x=0;x<8;x++){var ch=r[x];if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(flip?7-x:x,y,1,1)}}});
+  return sprFx[k]=cv;
+}
+function hr(n){var x=Math.sin(n*12.9898+4.1)*43758.5453;return x-Math.floor(x)}
+function ease(q){q=clamp(q,0,1);return q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2}
+function lerp(a,b,q){return a+(b-a)*q}
+function fxPrep(cv){
+  if(!cv)return null;var r=cv.getBoundingClientRect();if(!r.width)return null;
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  var c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;c.globalAlpha=1;
+  var u=Math.min(w/64,h/36);return {c:c,u:u,ox:(w-64*u)/2,oy:(h-36*u)/2,w:w,h:h}; // map units -> pixels, matching the SVG layer
+}
+function fxX(F,x){return F.ox+x*F.u}
+function fxY(F,y){return F.oy+y*F.u}
+function fxFont(F,sz){F.c.font=Math.round(sz*F.u)+'px "PX",monospace';F.c.textAlign="center";F.c.textBaseline="middle"}
+function fxSoldier(F,col,x,y,f,flip,al,sc){sc=sc||1;var w=Math.round(1.36*sc*F.u),h=Math.round(1.7*sc*F.u);F.c.globalAlpha=clamp(al,0,1);F.c.drawImage(soldierCv(col,f,flip),Math.round(fxX(F,x)-w/2),Math.round(fxY(F,y)-h),w,h);F.c.globalAlpha=1}
+function fxTag(F,x,y,txt,bg,al,sz){ // a speech-bubble count, so it doesn't look like a territory badge
+  var c=F.c,s=(sz||.78)*F.u;fxFont(F,sz||.78);c.globalAlpha=clamp(al==null?1:al,0,1);
+  var tw=c.measureText(txt).width,pw=tw+s*.9,ph=s*1.55,px=Math.round(fxX(F,x)-pw/2),py=Math.round(fxY(F,y)-ph/2),bd=Math.max(2,Math.round(s*.16)),nw=Math.round(s*.5);
+  c.fillStyle="#1a1c2c";c.fillRect(px-bd,py-bd,pw+bd*2,ph+bd*2);c.fillRect(px+pw/2-nw/2-bd,py+ph,nw+bd*2,nw*.8+bd);
+  c.fillStyle=bg;c.fillRect(px,py,pw,ph);c.fillRect(px+pw/2-nw/2,py+ph,nw,nw*.8);
+  c.fillStyle="#1a1c2c";c.fillText(txt,px+pw/2,py+ph/2+s*.06);c.globalAlpha=1;
+}
+function fxArmy(F,col,x,y,cnt,dir,e,al,walk,noTag,sc){ // up to 6 soldiers stand for the troops; the tag shows the real number
+  if(cnt<1||al<=0)return;sc=sc||1;var n=Math.min(6,cnt),fl=dir<0,sx=fl?-1:1;
+  for(var i=0;i<n;i++){var row=i<3?0:1,cl=i%3,dx=((cl-1)*.85-row*.42)*sx*sc,dy=(row?.42:-.3)*sc,bob=walk?0:Math.sin(e*3+i*1.7)*.07;
+    fxSoldier(F,col,x+dx,y+dy-Math.abs(bob),walk?(Math.floor(e*7+i)%2):0,fl,al,sc)}
+  if(!noTag)fxTag(F,x,y-2.75*sc,String(cnt),col,al,.8*Math.max(.8,sc));
+}
+function fxGeo(M,b){ // where an attack's troops wait, and where they clash
+  var A=M.ids[b.f],T=M.ids[b.to],x1=A.x+.5,y1=A.y+.5,x2=T.x+.5,y2=T.y+.5,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  var so=Math.min(1.2,L*.22),eo=Math.min(1.9,L*.38),w=so+.25*Math.max(0,L-so-eo),c=Math.max(w+.6,(so+L-eo)/2,L-eo-2.2);
+  return {sx:x1,sy:y1,tx:x2,ty:y2,ux:ux,uy:uy,dir:dx<0?-1:1,wx:x1+ux*w,wy:y1+uy*w+.85,cx:x1+ux*c,cy:y1+uy*c+.85};
+}
+function fxTug(F,x,y,a,d,ac,dc,al){ // tug-of-war: attackers on the left, defenders on the right
+  if(al<=0)return;x=clamp(x,5.6,58.4);var c=F.c,u=F.u,w=10.5,h=1.65,bw=2.5,L=Math.round(fxX(F,x-w/2)),T=Math.round(fxY(F,y-h/2)),bd=Math.max(2,Math.round(u*.16));
+  c.globalAlpha=clamp(al,0,1);c.fillStyle="#1a1c2c";c.fillRect(L-bd,T-bd,Math.round(w*u)+bd*2,Math.round(h*u)+bd*2);
+  var barL=L+bw*u,barW=(w-2*bw)*u,fa=a+d>0?a/(a+d):.5;
+  c.fillStyle=ac;c.fillRect(L,T,bw*u,h*u);c.fillStyle=dc;c.fillRect(L+(w-bw)*u,T,bw*u,h*u);
+  c.fillStyle="#333c57";c.fillRect(barL,T,barW,h*u);
+  c.fillStyle=dc;c.fillRect(barL,T+h*u*.22,barW,h*u*.56);c.fillStyle=ac;c.fillRect(barL,T+h*u*.22,barW*fa,h*u*.56);
+  c.fillStyle="#f4f4f4";c.fillRect(barL+barW*fa-u*.1,T,u*.2,h*u);
+  fxFont(F,1.2);c.fillStyle="#1a1c2c";c.fillText(String(a),L+bw*u/2,T+h*u/2+u*.06);c.fillText(String(d),L+(w-bw/2)*u,T+h*u/2+u*.06);
+  c.globalAlpha=1;
+}
+function fxDust(F,x,y,e){
+  var c=F.c,u=F.u,k;
+  for(k=0;k<8;k++){var cyc=e*1.7+k/8,ph=cyc%1,seed=Math.floor(cyc)*8+k,ang=hr(seed)*6.283,r=.3+ph*1.2,sz=Math.round((.3+ph*.55)*u);
+    c.globalAlpha=(1-ph)*.6;c.fillStyle=k%2?"#c2c3c7":"#8b9bb4";c.fillRect(Math.round(fxX(F,x+Math.cos(ang)*r)-sz/2),Math.round(fxY(F,y-.6+Math.sin(ang)*r*.55)-sz/2),sz,sz)}
+  var fr=Math.floor(e*12);c.globalAlpha=1;
+  for(k=0;k<5;k++){var a2=hr(fr*5+k)*6.283,r2=.2+hr(fr*5+k+50)*1,s2=Math.max(2,Math.round(u*.2));c.fillStyle=k%2?"#ffcd75":"#fff";c.fillRect(Math.round(fxX(F,x+Math.cos(a2)*r2)),Math.round(fxY(F,y-.8+Math.sin(a2)*r2*.7)),s2,s2)}
+}
+function fxPix(F,rows,x,y,px,pal,al){
+  var c=F.c,w=rows[0].length,h=rows.length,s=px*F.u,L=fxX(F,x)-w*s/2,T=fxY(F,y)-h*s/2;c.globalAlpha=clamp(al==null?1:al,0,1);
+  rows.forEach(function(r,j){for(var i=0;i<w;i++){var ch=r[i];if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(Math.floor(L+i*s),Math.floor(T+j*s),Math.ceil(s),Math.ceil(s))}}});c.globalAlpha=1;
+}
+function fxFlag(F,x,y,col,e,sc,al){ // planted at a badge's corner; waves
+  if(sc<=0)return;var c=F.c,u=F.u*sc,X0=Math.round(fxX(F,x)),Y0=Math.round(fxY(F,y)),wv=Math.floor(e*5)%2;c.globalAlpha=clamp(al==null?1:al,0,1);
+  c.fillStyle="#1a1c2c";c.fillRect(X0-u*.14,Y0-u*2.3,u*.28,u*2.3);c.fillStyle="#c0cbdc";c.fillRect(X0-u*.06,Y0-u*2.22,u*.12,u*2.15);
+  c.fillStyle="#1a1c2c";c.fillRect(X0,Y0-u*2.3,u*1.6,u*1.05);c.fillStyle=col;c.fillRect(X0+u*.12,Y0-u*2.18,u*1.36,u*.81);
+  if(wv){c.fillStyle="#1a1c2c";c.fillRect(X0+u*1.25,Y0-u*2.3,u*.35,u*.3);c.fillRect(X0+u*1.25,Y0-u*1.55,u*.35,u*.3)}
+  c.globalAlpha=1;
+}
+function fxPop(F,x,y,txt,col,q,sz){ // big word that pops in, then fades
+  if(q<0||q>1)return;var c=F.c,s=(sz||1.3)*(q<.12?lerp(1.6,1,q/.12):1);fxFont(F,s);c.globalAlpha=q>.82?(1-q)/.18:1;
+  var tw=c.measureText(txt).width,X0=clamp(fxX(F,x),tw/2+F.u,F.w-tw/2-F.u),Y0=clamp(fxY(F,y),F.u*1.5,F.h-F.u*1.5);
+  c.lineJoin="round";c.lineWidth=Math.max(3,s*F.u*.3);c.strokeStyle="#1a1c2c";c.strokeText(txt,X0,Y0);c.fillStyle=col;c.fillText(txt,X0,Y0);c.globalAlpha=1;
+}
+function fxDie(F,x,y,sz,v,red){
+  var c=F.c,s=Math.round(sz*F.u),L=Math.round(fxX(F,x)-s/2),T=Math.round(fxY(F,y)-s/2),bd=Math.max(2,Math.round(s*.08)),ps=Math.max(2,Math.round(s*.17));
+  c.fillStyle="#1a1c2c";c.fillRect(L-bd,T-bd,s+bd*2,s+bd*2+bd);c.fillStyle=red?"#e43b44":"#f4f4f4";c.fillRect(L,T,s,s);
+  c.fillStyle=red?"#fff":"#1a1c2c";(PIPS[v]||[]).forEach(function(p){c.fillRect(Math.round(L+s*(.22+p[0]*.28)-ps/2),Math.round(T+s*(.22+p[1]*.28)-ps/2),ps,ps)});
+}
+function terrTiles(M,i){
+  if(!M.tl){M.tl=M.terr.map(function(){return []});for(var y=0;y<M.H;y++)for(var x=0;x<M.W;x++){var o=M.own[y*M.W+x];if(o>=0)M.tl[o].push([x,y])}}
+  return M.tl[i];
+}
+function fxTiles(F,M,id,col,al,test){var t=M.ids[id];if(!t)return;var c=F.c,u=F.u;c.globalAlpha=clamp(al,0,1);c.fillStyle=col;
+  terrTiles(M,t.i).forEach(function(p){if(!test||test(p))c.fillRect(Math.floor(fxX(F,p[0])),Math.floor(fxY(F,p[1])),Math.ceil(u)+1,Math.ceil(u)+1)});c.globalAlpha=1}
+function fxFlood(F,M,id,oldCol,cx,cy,q){ // the winner's color spreads across the territory from the battle line
+  var t=M.ids[id];if(!t)return;var tl=terrTiles(M,t.i),mx=0,dist=function(p){return Math.hypot(p[0]+.5-cx,p[1]+.5-cy)};
+  tl.forEach(function(p){mx=Math.max(mx,dist(p))});var r=(mx+.8)*q;
+  fxTiles(F,M,id,oldCol,1,function(p){return dist(p)>r});
+  fxTiles(F,M,id,"#ffffff",.45,function(p){var d=dist(p);return d<=r&&d>r-1.6});
+}
+function fxCounts(b,q){ // troop counts partway through a fight, following the real dice results
+  var rv=revList(b),segs=rv.length+1;q=clamp(q,0,.9999);
+  var k=Math.min(segs-1,Math.floor(q*segs)),sq=clamp(q*segs-k,0,1),f=clamp(sq/.85,0,1),o={fight:k,rematch:k>0&&sq<.35,rq:sq/.35};
+  if(k<rv.length){o.a=Math.round(lerp(b.a0,rv[k].a1,f));o.d=Math.round(lerp(b.d0,rv[k].d1,f));return o}
+  var tl=String(b.tl||"").split(" ").map(function(x){var y=x.split(":");return [+y[0],+y[1]]}).filter(function(x){return !isNaN(x[0])&&!isNaN(x[1])});
+  if(!tl.length){o.a=b.a1;o.d=b.d1;return o}
+  var j=Math.round(f*(tl.length-1));o.a=tl[j][0];o.d=tl[j][1];return o;
+}
+function fxDice(F,b,G,q,e,tugY){ // the closest battle of the round: its last roll, big
+  if(q<.5)return;var last=String(b.rolls||"").split(" ").pop().split("-"),A=(last[0]||"").split("").map(Number),D=(last[1]||"").split("").map(Number);if(!A.length||!D.length)return;
+  var rolling=q<.75,sz=1.7,gap=.4,mid=1.1,w=(A.length+D.length)*sz+(A.length+D.length-2)*gap+mid+sz,below=G.cy+4.4<35,y=below?G.cy+2.5:tugY-3.5;
+  var x0=clamp(G.cx,w/2+.6,64-w/2-.6)-w/2+sz/2,fr=Math.floor(e*14);
+  A.forEach(function(v,i){fxDie(F,x0+i*(sz+gap),y,sz,rolling?1+Math.floor(hr(fr*3+i)*6):v,true)});
+  var xd=x0+A.length*(sz+gap)-gap+mid;D.forEach(function(v,i){fxDie(F,xd+i*(sz+gap),y,sz,rolling?1+Math.floor(hr(fr*3+i+9)*6):v,false)});
+  fxPop(F,G.cx,below?y+1.75:y-1.75,"CLOSEST BATTLE!","#ffcd75",.5,.7);
+}
+function fxLoop(){
+  H.fxRAF=0;var ph=H.phase,B=H.battle;
+  if(!H.g||!ph||ph.id!=="battle"||!B||B.round!==ph.round||!$("hGame").classList.contains("on")){clearFx();return}
+  try{drawFx(B,battleClock(ph))}catch(err){if(!H.fxErr){H.fxErr=1;console.error(err)}}
+  H.fxRAF=requestAnimationFrame(fxLoop);
+}
+function startFx(){if(!H.fxRAF)H.fxRAF=requestAnimationFrame(fxLoop)}
+function clearFx(){[H.g&&H.g.fxU,H.g&&H.g.fxO].forEach(function(cv){if(cv&&cv.width)cv.getContext("2d").clearRect(0,0,cv.width,cv.height)})}
+function fxColor(t){return t?teamDef(t).color:"#d5dce6"}
+function drawFx(B,e){
+  var g=H.g,M=gameMap(curMapN()),U=fxPrep(g.fxU),O=fxPrep(g.fxO);if(!U||!O)return;
+  var fr=battleFrame(B,e),sl=battleSlots(B),i,b,G;
+  fxSound(B,fr);
+  // armies wait at the start of their arrows (troops leave when orders lock)
+  if(fr.placed&&fr.stage!=="done"){
+    var pop=fr.stage==="intro"?clamp((e-B.intro*.45)/.5,0,1):1;
+    for(i=fr.stage==="intro"?0:fr.cur+1;i<(B.n||0);i++){b=B.list["b"+i];if(!b||b.res==="blocked")continue;G=fxGeo(M,b);fxArmy(O,fxColor(b.t),G.wx,G.wy-(1-pop)*1.2,b.sent,G.dir,e+i,pop*.9,false,false,.72)}
+  }
+  if(fr.cur>=0){b=B.list["b"+fr.cur];fxBattle(U,O,M,B,b,fxGeo(M,b),fr,sl[fr.cur],e)}
+  else if(fr.stage==="done"&&B.n){ // round recap: what changed hands blinks, with the new owner's flag
+    var pu=.5+.5*Math.sin(e*7);
+    battleChanges(B,fr.map).forEach(function(id){var t=M.ids[id],o=fr.map[id].o;if(!t)return;fxTiles(U,M,id,"#ffffff",.1+.32*pu);if(o)fxFlag(O,t.x+1.4,t.y-.1,teamDef(o).color,e,1)});
+  }
+}
+function fxBattle(U,O,M,B,b,G,fr,s,e){
+  var p=fr.p,mA=B.cl?B_MARCH:.001,mR=B.cl?B_RESULT:.45,ac=fxColor(b.t),dc=fxColor(b.dt);
+  var ax=G.cx-G.ux*1.05,ay=G.cy-G.uy*1.05,dx=G.cx+G.ux*1.05,dy=G.cy+G.uy*1.05,tugY=G.cy-3.6<1.3?G.cy+1.8:G.cy-3.6,popY=Math.min(tugY,G.ty-3.9);if(popY<1.4)popY=G.ty+3;
+  if(b.res==="blocked"){ // Ceasefire: the troops never left; they march to a white flag and turn back
+    var mx=lerp(G.sx,G.tx,.5),my=lerp(G.sy,G.ty,.5)+.6,bx=mx-G.ux*1.2,by=my-G.uy*1.2,stx=G.sx+G.ux*1.3,sty=G.sy+G.uy*1.3+.6;
+    if(p<mA){var q0=ease(p/mA);fxArmy(O,ac,lerp(stx,bx,q0),lerp(sty,by,q0),b.sent,G.dir,e,clamp(p/mA*4,0,1),true);return}
+    fxFlag(O,mx+G.ux*.4,my,"#f4f4f4",e,1.3);
+    if(p<mR){fxArmy(O,ac,bx,by,b.sent,G.dir,e,1,false);fxPop(O,mx,my-4.2,"CEASEFIRE!","#f4f4f4",(p-mA)/(mR-mA)*.9,1.4);return}
+    var q1=(p-mR)/(1-mR);fxArmy(O,ac,lerp(bx,stx,ease(q1)),lerp(by,sty,ease(q1)),b.sent,-G.dir,e,1-q1,true);return;
+  }
+  if(p<mA){var q=ease(p/mA);fxArmy(O,ac,lerp(G.wx,ax,q),lerp(G.wy,ay,q),b.sent,G.dir,e,1,true);return}
+  if(b.res==="move"){ // the territory was already ours by now: the troops just walk in
+    if(p<mR){var q3=ease((p-mA)/(mR-mA));fxArmy(O,ac,lerp(ax,G.tx,q3),lerp(ay,G.ty+.6,q3),b.sent,G.dir,e,1-q3*.8,true)}
+    else fxPop(O,G.tx,G.ty-2.4,"+"+b.sent,"#a7f070",(p-mR)/(1-mR));
+    return;
+  }
+  var big=B.cl&&B.closest===fr.cur;
+  if(p<mR){ // the fight: both sides shove back and forth while the counts tick down
+    var qf=(p-mA)/(mR-mA),cc=fxCounts(b,qf),jt=Math.sin(e*17)*.18;
+    fxArmy(O,dc,dx-G.ux*jt,dy-G.uy*jt,cc.d,-G.dir,e,1,false,true);
+    fxArmy(O,ac,ax+G.ux*jt,ay+G.uy*jt,cc.a,G.dir,e,1,false,true);
+    fxDust(O,G.cx,G.cy,e);
+    fxTug(O,G.cx,tugY,cc.a,cc.d,ac,dc,1);
+    if(cc.rematch)fxPop(O,G.cx,tugY-2.1,"REMATCH!","#ffcd75",cc.rq*.85,1.2);
+    if(big)fxDice(O,b,G,qf,e,tugY);
+    return;
+  }
+  var q4=(p-mR)/(1-mR),sec=q4*(1-mR)*s.d,t=M.ids[b.to];
+  fxTug(O,G.cx,tugY,b.a1,b.d1,ac,dc,1-q4/.25);
+  if(big&&q4<.4)fxDice(O,b,G,1,e,tugY);
+  if(b.res==="won"){
+    if(sec<.8)fxFlood(U,M,b.to,b.dt?teamDef(b.dt).color:mixHex(M.regions[t.r].c,"#7d8597",.35),G.cx,G.cy-.6,ease(sec/.8));
+    var q5=clamp(q4*1.8,0,1);fxArmy(O,ac,lerp(ax,G.tx,ease(q5)),lerp(ay,G.ty+.6,ease(q5)),b.a1,G.dir,e,1-q5,true,true);
+    fxFlag(O,G.tx+1.4,G.ty-.1,ac,e,ease(clamp(sec/.3,0,1)));
+    fxPop(O,G.cx,popY,"CAPTURED!","#a7f070",q4,1.5);
+  }else if(b.res==="capital"){ // capitals can't be captured: survivors march home
+    var ring=(sec*1.4)%1;O.c.globalAlpha=1-ring;O.c.strokeStyle="#ffcd75";O.c.lineWidth=Math.max(3,O.u*.25);O.c.strokeRect(fxX(O,G.tx-1.5-ring*2),fxY(O,G.ty-1.2-ring*1.5),O.u*(3+ring*4),O.u*(2.4+ring*3));O.c.globalAlpha=1;
+    fxPix(O,CASTLE_FX,G.tx,G.ty-2.6,.3,{K:"#1a1c2c",Y:"#ffcd75"},1);
+    var hm=M.ids[b.back]||M.ids[b.f],q6=ease(clamp(q4*1.4,0,1));if(hm)fxArmy(O,ac,lerp(ax,hm.x+.5,q6),lerp(ay,hm.y+1.1,q6),b.a1,hm.x<G.cx?-1:1,e,1-clamp((q4-.7)/.3,0,1),true);
+    fxPop(O,G.cx,popY,"CAPITAL STANDS!","#ffcd75",q4,1.25);
+  }else{ // held: the defenders stand firm
+    fxArmy(O,dc,dx,dy-Math.abs(Math.sin(e*8))*.25,b.d1,-G.dir,e,1-clamp((q4-.75)/.25,0,1),false,true);
+    fxPix(O,SHIELD,G.tx,G.ty-2.4,.24*(q4<.1?lerp(1.5,1,q4/.1):1),{K:"#1a1c2c",W:"#f4f4f4",C:dc},1-clamp((q4-.8)/.2,0,1));
+    fxPop(O,G.cx,popY,"HELD!","#73eff7",q4,1.5);
+  }
+}
+function fxSound(B,fr){ // sound effects follow the animation; nothing plays for moments that happened before this page loaded
+  var key=B.round+":"+(fr.stage==="intro"?(fr.placed?"placed":"intro"):fr.stage==="done"?"done":fr.cur+":"+fr.stage),prev=H.fxKey;
+  if(key!==prev){
+    H.fxKey=key;
+    if(prev!=null||(fr.stage==="intro"&&!fr.placed&&battleClock(H.phase)<1.5)){
+      if(fr.stage==="intro")sfx(fr.placed?"drop":"reveal");
+      else if(fr.stage==="done")sfx("recap");
+      else{var b=B.list["b"+fr.cur],d=battleSlots(B)[fr.cur].d;
+        if(fr.stage==="march")sfx("march",d*(B.cl?B_MARCH:.3));
+        else if(fr.stage==="fight"&&b.res==="blocked")sfx("cease");
+        else if(fr.stage==="result")sfx({won:"win",held:"held",capital:"capital",move:"drop"}[b.res]||"");}
+    }
+  }
+  if(fr.stage==="fight"&&fr.cur>=0){ // a clash sound each time the troop counts drop
+    var b2=B.list["b"+fr.cur];if(b2.res==="blocked"||b2.res==="move")return;
+    var mA=B.cl?B_MARCH:.001,mR=B.cl?B_RESULT:.45,qf=(fr.p-mA)/(mR-mA),cc=fxCounts(b2,qf),sig=B.round+":"+fr.cur+":"+cc.fight+":"+cc.a+":"+cc.d,old=H.fxClash;
+    if(old&&old!==sig&&old.split(":").slice(0,2).join(":")===B.round+":"+fr.cur)sfx(+old.split(":")[2]!==cc.fight?"rematch":"clash");
+    H.fxClash=sig;
+    if(B.cl&&B.closest===fr.cur&&qf>=.5&&H.fxDiceK!==B.round+":"+fr.cur){H.fxDiceK=B.round+":"+fr.cur;sfx("dice")}
+  }
+}
+// =====================================================================
+//  SOUND (projector only): upbeat chiptune music while students train,
+//  plus battle sound effects. All of it is made in code with the Web
+//  Audio API, so there's nothing to download. iPads stay silent.
+// =====================================================================
+var SND={ctx:null,on:lsGet("gc-sound")!==false,musicOn:lsGet("gc-music")!==false,fxOn:lsGet("gc-sfx")!==false,playing:false,timer:null,song:null,step:0,nextT:0,hurry:false};
+function sndInit(){
+  if(SND.ctx)return SND.ctx;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{SND.ctx=new AC()}catch(e){return null}
+  var c=SND.ctx;SND.master=c.createGain();SND.master.connect(c.destination);
+  SND.mbus=c.createGain();SND.mbus.connect(SND.master);SND.fbus=c.createGain();SND.fbus.connect(SND.master);
+  var nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=nb;
+  SND.p12=pulseWave(c,.125);SND.p25=pulseWave(c,.25);SND.p50=pulseWave(c,.5);
+  sndLevels();return c;
+}
+function pulseWave(c,duty){var n=40,re=new Float32Array(n),im=new Float32Array(n);for(var k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return c.createPeriodicWave(re,im)}
+function sndLevels(){if(!SND.ctx)return;var t=SND.ctx.currentTime;SND.master.gain.setTargetAtTime(SND.on?1:0,t,.05);SND.mbus.gain.setTargetAtTime(SND.musicOn?.5:0,t,.05);SND.fbus.gain.setTargetAtTime(SND.fxOn?.75:0,t,.05)}
+function sndWake(){var c=sndInit();if(c&&c.state==="suspended")c.resume().catch(function(){})}
+["pointerdown","keydown"].forEach(function(ev){document.addEventListener(ev,function(){if(document.body.classList.contains("host"))sndWake()},true)}); // browsers only allow sound after a click
+function midiF(m){return 440*Math.pow(2,(m-69)/12)}
+function note(bus,wave,f,t,dur,vol,o){ // one note with a quick attack; o.slide bends the pitch, o.decay fades it like a pluck
+  var c=SND.ctx,os=c.createOscillator(),g=c.createGain();o=o||{};
+  if(typeof wave==="string")os.type=wave;else os.setPeriodicWave(wave);
+  os.frequency.setValueAtTime(f,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(o.slide,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);
+  if(o.decay)g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  else{var r=Math.min(.06,dur*.4);g.gain.setValueAtTime(vol,t+dur-r);g.gain.linearRampToValueAtTime(0,t+dur)}
+  os.connect(g);g.connect(bus);os.start(t);os.stop(t+dur+.03);
+}
+function hiss(bus,t,dur,vol,type,freq,q){ // a burst of noise through a filter: drums, dust, clangs
+  var c=SND.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=SND.noise;f.type=type||"highpass";f.frequency.value=freq||6000;if(q)f.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5);s.stop(t+dur+.03);
+}
+function kick(bus,t,vol){var c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(vol||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.18)}
+
+// ----- the training song: 124 beats a minute, C major, 16 bars that loop with four different
+// arrangements (about 2 minutes before it repeats exactly). Lead notes are [step, MIDI note, length in 16ths].
+var SONG={bpm:124,
+  bass:[48,43,45,41,48,43,41,43,45,41,48,43,45,41,50,43],
+  minor:[0,0,1,0,0,0,0,0,1,0,0,0,1,0,1,0],
+  lead:[
+    [0,76,2,2,79,2,4,84,3,7,83,1,8,81,2,10,79,2,12,76,4],
+    [0,74,2,2,79,2,4,83,3,7,81,1,8,79,4,12,74,4],
+    [0,72,2,2,76,2,4,81,3,7,79,1,8,76,2,10,81,2,12,84,4],
+    [0,81,4,4,77,2,6,79,2,8,81,6],
+    [0,76,2,2,79,2,4,84,3,7,83,1,8,81,2,10,79,2,12,76,4],
+    [0,74,2,2,79,2,4,83,2,6,86,2,8,84,2,10,83,2,12,79,4],
+    [0,77,2,2,81,2,4,84,4,8,81,2,10,77,2,12,79,4],
+    [0,79,3,3,77,1,4,76,2,6,74,2,8,71,2,10,74,2,12,79,4],
+    [0,69,3,3,72,3,6,76,2,8,74,3,11,72,3,14,71,2],
+    [0,69,3,3,72,3,6,77,2,8,76,4,12,72,4],
+    [0,67,3,3,72,3,6,76,2,8,79,3,11,76,3,14,74,2],
+    [0,74,6,6,71,2,8,67,8],
+    [0,69,3,3,72,3,6,76,2,8,74,3,11,72,3,14,71,2],
+    [0,69,3,3,72,3,6,77,2,8,81,4,12,79,4],
+    [0,77,3,3,76,3,6,74,2,8,72,4,12,74,4],
+    [0,79,4,4,74,4,8,71,4,12,74,2,14,77,2]]};
+function musicStep(st,t,sd){
+  var bus=SND.song,s=st%16,bar=Math.floor(st/16)%16,v=Math.floor(st/256)%4,root=SONG.bass[bar],iv=SONG.minor[bar]?[0,3,7,12]:[0,4,7,12];
+  // drums (arrangement 3 is lighter: no snare)
+  if(s===0||s===8||(s===10&&bar%2))kick(bus,t,.42);
+  if((s===4||s===12)&&v!==2)hiss(bus,t,.11,.13,"bandpass",1900,.8);
+  if(s%2===0||SND.hurry)hiss(bus,t,.03,s%4===2?.055:.035,"highpass",7500);
+  // bass bounces between octaves on the eighth notes
+  if(s%2===0)note(bus,"triangle",midiF(root+((s/2)%2?12:0)),t,sd*1.7,.26);
+  // sparkly arpeggio in arrangements 2-4
+  if(v>0)note(bus,SND.p12,midiF(root+24+iv[s%4]),t,sd*.85,.032,{decay:1});
+  // the tune (arrangement 3 drops it for the first half)
+  if(!(v===2&&bar<8)){var L=SONG.lead[bar];for(var i=0;i<L.length;i+=3)if(L[i]===s)note(bus,SND.p25,midiF(L[i+1]),t,L[i+2]*sd*.9,.06)}
+}
+function musicSched(){var c=SND.ctx;if(!c||!SND.playing)return;var sd=60/SONG.bpm/4;while(SND.nextT<c.currentTime+.15){musicStep(SND.step,SND.nextT,sd);SND.step++;SND.nextT+=sd}}
+function musicStart(){
+  if(SND.playing||!SND.on||!SND.musicOn)return;var c=sndInit();if(!c||c.state!=="running")return;
+  SND.song=c.createGain();SND.song.gain.setValueAtTime(0,c.currentTime);SND.song.gain.linearRampToValueAtTime(1,c.currentTime+1.5);SND.song.connect(SND.mbus);
+  SND.playing=true;SND.step=0;SND.nextT=c.currentTime+.08;clearInterval(SND.timer);SND.timer=setInterval(musicSched,25);musicSched();
+}
+function musicStop(){
+  if(!SND.playing)return;SND.playing=false;clearInterval(SND.timer);SND.timer=null;
+  var c=SND.ctx,g=SND.song;SND.song=null;
+  if(c&&g){var t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.7);setTimeout(function(){try{g.disconnect()}catch(e){}},1000)}
+}
+function sfx(name,arg){
+  if(!name||!SND.on||!SND.fxOn)return;var c=sndInit();if(!c||c.state!=="running")return;
+  var t=c.currentTime+.01,b=SND.fbus,i;
+  if(name==="reveal"){[67,72,76,79].forEach(function(m,i){note(b,SND.p25,midiF(m),t+i*.09,.13,.11)});note(b,SND.p25,midiF(84),t+.36,.55,.11,{decay:1});note(b,"triangle",midiF(48),t+.36,.55,.22,{decay:1});hiss(b,t,.45,.04,"bandpass",3000,.5)}
+  else if(name==="drop"){note(b,"square",560,t,.13,.05,{slide:190,decay:1});note(b,"square",700,t+.08,.12,.04,{slide:240,decay:1})}
+  else if(name==="march"){var n=Math.max(2,Math.floor((arg||1.6)/.19));for(i=0;i<n;i++){hiss(b,t+i*.19,.07,i%2?.07:.12,"bandpass",1500,1.2);if(i%2===0)note(b,"triangle",98,t+i*.19,.11,.2,{slide:68,decay:1})}}
+  else if(name==="clash"){hiss(b,t,.09,.2,"bandpass",2400+Math.random()*900,1.4);note(b,SND.p50,1300+Math.random()*600,t,.07,.04,{slide:650,decay:1})}
+  else if(name==="win"){[72,76,79,84].forEach(function(m,i){note(b,SND.p25,midiF(m),t+i*.08,.12,.11)});note(b,SND.p25,midiF(88),t+.32,.5,.1,{decay:1});note(b,"triangle",midiF(60),t+.32,.5,.22,{decay:1})}
+  else if(name==="held"){note(b,"square",220,t,.2,.08,{slide:110,decay:1});note(b,"triangle",110,t,.35,.28,{slide:65,decay:1});hiss(b,t,.18,.1,"lowpass",900)}
+  else if(name==="capital"){[0,.2].forEach(function(d){note(b,"sine",880,t+d,.9,.12,{decay:1});note(b,"sine",1320,t+d,.6,.05,{decay:1})})}
+  else if(name==="cease"){hiss(b,t,.45,.07,"bandpass",1200,.7);note(b,"triangle",midiF(79),t+.05,.25,.16);note(b,"triangle",midiF(74),t+.32,.45,.16,{decay:1})}
+  else if(name==="rematch"){note(b,SND.p25,900,t,.3,.08,{slide:220});note(b,SND.p25,260,t+.3,.25,.08,{slide:900})}
+  else if(name==="dice"){for(i=0;i<7;i++)hiss(b,t+i*.05+Math.random()*.02,.035,.13,"highpass",2800)}
+  else if(name==="recap"){[72,79,76,84].forEach(function(m,i){note(b,SND.p12,midiF(m),t+i*.12,.16,.08)})}
+  else if(name==="horn"){note(b,SND.p25,midiF(67),t,.18,.09);note(b,SND.p25,midiF(72),t+.2,.45,.09,{decay:1});note(b,"triangle",midiF(48),t+.2,.45,.2,{decay:1})}
+  else if(name==="victory"){[60,64,67,72,67,72,76,79].forEach(function(m,i){note(b,SND.p25,midiF(m+12),t+i*.11,.14,.1)});[72,76,79,84].forEach(function(m){note(b,SND.p25,midiF(m),t+.9,1.3,.07,{decay:1})});note(b,"triangle",midiF(48),t+.9,1.3,.25,{decay:1})}
+}
+function sndPhase(ph){ // called every host tick: music during training, a few phase jingles
+  var pk=ph.id+":"+ph.round;if(H.sndPh!==pk){var was=H.sndPh;H.sndPh=pk;if(was){if(ph.id==="orders")sfx("horn");else if(ph.id==="final")sfx("victory")}}
+  if(ph.id==="training"&&!ph.paused&&phaseLeft(ph)>0)musicStart();else musicStop();
+  SND.hurry=ph.id==="training"&&phaseLeft(ph)<=30000;
+}
+function drawSoundSet(){
+  var box=$("dSound");if(!box)return;box.innerHTML="";
+  [["on","gc-sound","SOUND"],["musicOn","gc-music","MUSIC"],["fxOn","gc-sfx","EFFECTS"]].forEach(function(x){var on=SND[x[0]],b=el("button","btn "+(on?"go":"sec"),x[2]+": "+(on?"ON":"OFF"));
+    b.onclick=function(){SND[x[0]]=!SND[x[0]];lsSet(x[1],SND[x[0]]);sndWake();sndLevels();if(!SND.on||!SND.musicOn)musicStop();drawSoundSet();soundLabel()};box.append(b)});
+  var tb=el("button","btn sec","TEST");tb.onclick=function(){sndWake();setTimeout(function(){sfx("win")},60)};box.append(tb);
+}
+function soundLabel(){var b=$("gSound");if(b)b.textContent=SND.on?"SOUND: ON":"SOUND: OFF"}
 $("gPause").onclick=togglePause;
 $("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
 $("gEnd").onclick=function(){var fin=H.phase&&H.phase.id==="final";armButton(this,fin?"TAP AGAIN TO DELETE":"TAP AGAIN TO END",endGame)};
@@ -2399,7 +2930,7 @@ function openDrawer(){
   H.drawerOn=true;$("drawer").classList.add("on");
   drawTimerSet($("dTimers"),true);
   var dc=$("dCatch");dc.innerHTML="";dc.append(stepper("TROOPS PER ANSWER",function(){return H.conf.catchup||0},function(v){H.conf.catchup=v;DB.set(roomH()+"/conf/catchup",v)},0.25,0,3));
-  drawCardToggle();
+  drawCardToggle();drawSpeedSet();drawSoundSet();
   var db=$("dBots");db.innerHTML="";
   db.append(stepper("SECONDS PER QUESTION",function(){return H.botSpeed},function(v){H.botSpeed=v},5,5,120));
   db.append(stepper("ACCURACY",function(){return H.botAcc},function(v){H.botAcc=v},10,0,100,function(v){return v+"%"}));
@@ -2416,6 +2947,12 @@ function renderDrawerPlayers(){
     box.append(r);
   });
 }
+function drawSpeedSet(){
+  var box=$("dSpeed");box.innerHTML="";var cur=(H.conf&&H.conf.bspeed)||SETTINGS.SECONDS_PER_BATTLE;
+  [["FAST",5],["NORMAL",7],["SLOW",10]].forEach(function(x){var b=el("button","btn "+(cur===x[1]?"go":"sec"),x[0]+" ("+x[1]+" SEC)");b.onclick=function(){H.conf.bspeed=x[1];DB.set(roomH()+"/conf/bspeed",x[1]);drawSpeedSet()};box.append(b)});
+}
+$("gSound").onclick=function(){SND.on=!SND.on;lsSet("gc-sound",SND.on);sndWake();sndLevels();if(!SND.on)musicStop();soundLabel();if(H.drawerOn)drawSoundSet()};
+soundLabel();
 $("drawerClose").onclick=function(){H.drawerOn=false;$("drawer").classList.remove("on")};
 $("bot1").onclick=function(){addBots(1)};
 $("bot5").onclick=function(){addBots(5)};
