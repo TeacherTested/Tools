@@ -77,6 +77,19 @@ var SETTINGS = {
   BOT_SECONDS_PER_QUESTION: 20,
   BOT_ACCURACY: 70,         // percent of bot answers that are correct
 
+  // Battleship mode (choose it on the host setup screen). Sized so games
+  // usually last 15 to 25 minutes, about 6 rounds.
+  BS_TRAINING_SECONDS: 120,
+  BS_AIM_SECONDS: 45,
+  BS_FLEET_SECONDS: 40,     // before round 1: students see their fleet and the captain may shuffle it
+  BS_SHUFFLES: 2,           // how many times a captain can get a new random fleet
+  BS_SQUARES_PER_PLAYER: 11, // ocean size grows with the class: squares per student with 4-6 teams
+  BS_SQUARES_PER_PLAYER_FEW_TEAMS: 13, // ...and with 2-3 teams
+  BS_FINAL_ROUND_MINUTES: 20, // once a game has run this long (pauses don't count), the next round is the FINAL ROUND
+  BS_HIT_POINTS: 1,         // each shell that hits a ship
+  BS_SINK_POINTS: 2,        // bonus for each team whose shells finished off a ship
+  BS_AFLOAT_POINTS: 3,      // added for each of your ships still afloat (counted in the score all game long)
+
   // Housekeeping
   ROOM_MAX_AGE_HOURS: 3,    // rooms older than this are deleted when a new game starts (keep at 3 or more: the security rules use 3 hours)
   QUESTION_SOURCE: "Grammar_Quest.html"
@@ -579,6 +592,27 @@ table.stand{border-collapse:collapse;width:100%}
 .side.many .thead svg{width:1.5em;height:1.5em}
 .side.many .pnum{line-height:1.1}
 .side.many .tpanel .council img{width:1.2em;height:1.2em}
+/* ---------- battleship mode ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{text-align:left;background:var(--panel2);color:var(--paper);border:3px solid #000;box-shadow:0 5px 0 #000;padding:14px 16px;font-size:15px;line-height:1.45}
+.mode b{display:block;font-family:"PX",monospace;font-size:14px;font-weight:400;color:var(--gold);margin-bottom:8px;line-height:1.4}
+.mode.on{background:var(--gold);color:#000}.mode.on b{color:#000}
+.mode:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.teams.n2{grid-template-columns:repeat(2,1fr)}.teams.n3{grid-template-columns:repeat(3,1fr)}
+.seab,.sea{position:relative;width:100%;background:#1a1c2c}
+.seab{border:.22em solid #000;box-shadow:.3em .3em 0 #000}
+.sea{border:4px solid #000;box-shadow:6px 6px 0 #000}
+.seab canvas,.sea canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+@media (orientation:landscape) and (min-width:900px){.olay.sl{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}}
+.spips{display:flex;gap:.3em;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;max-width:5.6em}
+.spip{display:inline-block;width:1.5em;height:.55em;background:#c0cbdc;border-radius:0 .35em .35em 0;box-shadow:0 0 0 .12em #000}
+.spip.gone{background:#566c86;opacity:.45}
+.pnum.sm{font-size:1.45em}
+.side.many .spip{width:1.2em;height:.45em}
+.aimc{display:inline-block;font-family:"PX",monospace;font-size:11px;background:var(--gold);color:#000;border:2px solid #000;padding:5px 7px;margin:0 4px 4px 0}
+.aimc.mate{background:var(--paper)}
+.stand td.sc{font-size:1.5em;color:var(--gold)}
+.finr{font-family:"PX",monospace;color:var(--orange);text-align:center;font-size:.9em;margin:-.2em 0 .7em}
 @media (max-width:520px){h1{font-size:20px}.title{font-size:24px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}}
 </style>
 </head>
@@ -689,6 +723,13 @@ table.stand{border-collapse:collapse;width:100%}
   <div class="olay"><div class="omap" id="oMap"></div><div class="octl" id="oCtl"></div></div>
 </div></div>
 
+<div class="screen" id="pSea"><div class="wrap wide">
+  <div class="phud"><div class="team" id="sTeam"></div><div class="stat clock"><b id="sClock">0:45</b></div></div>
+  <div class="orole" id="sRole"></div>
+  <div class="owarn" id="sWarn"></div>
+  <div class="olay sl"><div class="sea" id="sMap"></div><div class="octl" id="sCtl"></div></div>
+</div></div>
+
 <div class="cardpop" id="cardPop"><div class="cpbox"><div class="cph">CARD UNLOCKED!</div><div id="cpCard"></div><p id="cpMsg"></p><button class="btn go big" id="cpOk">AWESOME!</button></div></div>
 <div class="paused" id="pPause"><div class="h">PAUSED</div><p>The teacher paused the game.</p></div>
 
@@ -697,12 +738,13 @@ table.stand{border-collapse:collapse;width:100%}
   <h1>HOST A GAME</h1>
   <div class="tag">YOUR PROJECTOR IS THE BATTLEFIELD. STUDENTS PLAY ON THEIR IPADS.</div>
   <div id="hResume"></div>
+  <div class="card"><h2>GAME MODE</h2><div class="modes" id="modePick"></div></div>
   <div class="card"><h2>1. PICK THE SKILLS IN PLAY</h2>
     <p>Tap a skill to turn it on or off, or tap ALL to switch a whole playlist.</p>
     <div class="plist" id="skillPick"></div>
     <div class="sum" id="skillSum"></div>
   </div>
-  <div class="card"><h2>2. TIMERS AND MAP</h2><p>You can change the timers between rounds too.</p><div class="steppers" id="timerSet"></div></div>
+  <div class="card"><h2 id="timerH">2. TIMERS AND MAP</h2><p>You can change the timers between rounds too.</p><div class="steppers" id="timerSet"></div></div>
   <div class="row"><button class="btn sec" id="setupBack">BACK</button><button class="btn go big" id="createRoom">CREATE ROOM</button></div>
   <div class="err" id="setupErr"></div>
 </div></div>
@@ -750,10 +792,12 @@ table.stand{border-collapse:collapse;width:100%}
 <div class="drawer" id="drawer">
   <div class="top"><span class="px">SETTINGS</span><button class="btn sec" id="drawerClose">CLOSE</button></div>
   <h2>TIMERS</h2><p>Changes apply the next time each phase starts.</p><div class="steppers" id="dTimers"></div>
+  <div id="dCq">
   <h2>CATCH-UP BONUS</h2><p>Extra troops per correct answer for teams holding fewer territories than the leader.</p><div class="steppers" id="dCatch"></div>
   <h2>BATTLE SPEED</h2><p>How long the projector spends on each battle. Applies from the next battle.</p><div class="row" style="justify-content:flex-start" id="dSpeed"></div>
+  </div>
   <h2>SOUND</h2><p>Music plays during training and sound effects play during battles. Sound comes only from this computer, never from student iPads.</p><div class="row" style="justify-content:flex-start" id="dSound"></div>
-  <h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div>
+  <div id="dCq2"><h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div></div>
   <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone.</p>
   <div class="steppers" id="dBots"></div>
   <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="bot1">+1 BOT</button><button class="btn" id="bot5">+5 BOTS</button><button class="btn sec" id="botRm">REMOVE ALL BOTS</button></div>
@@ -1420,12 +1464,16 @@ function playerRender(){
     }
     show("pWait");return;
   }
+  var bs=isBS(P.conf);
   if(ph.id==="training"){
     show("pTrain");
-    $("tTeam").innerHTML=crestSVG(t,30);$("tTeam").append(el("span",null,teamName(P.teams,t)));
+    $("tTeam").innerHTML=crestSVG(t,30);$("tTeam").append(el("span",null,teamName(P.teams,t)+(bs&&ph.fin?" · FINAL ROUND!":"")));
+    $("tMineBox").firstChild.nodeValue=bs?"MY SHELLS ":"MY TROOPS ";$("tTeamBox").firstChild.nodeValue=bs?"TEAM SHELLS ":"TEAM RESERVE ";
+    if(bs&&ph.fin&&P.finSeen!==ph.round){P.finSeen=ph.round;toast("FINAL ROUND! EVERY SHELL COUNTS!")}
     if(!P.q&&!P.regroup)nextQ();
     hudNumbers();return;
   }
+  if(bs){if(ph.id==="fleet"||ph.id==="aim")seaRender();else bsMsg(t);return}
   if(ph.id==="orders"){show("pOrders");ordersRender();return}
   msgScreen(t);
 }
@@ -1467,6 +1515,12 @@ function playerTick(){
     if(hurry)wn.textContent=Math.ceil(lf/1000)+" SECONDS LEFT! YOUR PLAN WILL BE USED AS IT IS."+(ORD.tgt&&ORD.edit<0?" PRESS ATTACK! TO ADD THE ATTACK YOU'RE SETTING UP.":"");
   }
   if(ph.id==="battle"&&$("pMsg").classList.contains("on"))battleFeed();
+  if((ph.id==="fleet"||ph.id==="aim")&&$("pSea").classList.contains("on")){
+    var sl=phaseLeft(ph),sw=$("sWarn"),late=ph.id==="aim"&&!ph.paused&&sl>0&&sl<=10000&&myDeal()>keys(SEA.mine).length;
+    $("sClock").textContent=mmss(sl);sw.classList.toggle("on",late);
+    if(late)sw.textContent=Math.ceil(sl/1000)+" SECONDS LEFT! SHELLS YOU DON'T AIM WILL BE AIMED FOR YOU.";
+  }
+  if(ph.id==="volley"&&$("pMsg").classList.contains("on"))bsFeed();
 }
 
 // ---------- between phases: battle feed, scoreboard, final ----------
@@ -1526,11 +1580,14 @@ function watchOrders(t){
   P.ordKey=key;P.orders=null;P.sugg={};
   if(t){
     P.ordOff=DB.on(roomP()+"/orders/"+t,function(v){
+      if(isBS(P.conf)){P.orders=v;if(P.phase&&(P.phase.id==="fleet"||P.phase.id==="aim")&&!P.editing)seaRender();return} // Battleship: the team's fleet and shell deal
       var prevLk=!!(P.orders&&P.orders.lk);P.orders=v;
       if(isCommander()&&ORD.dirty&&v&&v.by===DB.uid&&!!v.lk===prevLk)return; // just our own save coming back: redrawing would swallow taps
       if(!ORD.dirty)ORD.key=""; // nothing changed on this iPad yet: start from what's saved
       if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
-    P.suggOff=DB.on(roomP()+"/sugg/"+t,function(v){P.sugg=v||{};if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
+    P.suggOff=DB.on(roomP()+"/sugg/"+t,function(v){P.sugg=v||{};
+      if(isBS(P.conf)){if(P.phase&&(P.phase.id==="fleet"||P.phase.id==="aim")&&!P.editing)seaRender();return} // Battleship: teammates' crosshairs
+      if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
   }
 }
 function isCommander(){var t=myTeam();return !!t&&P.teams[t].cmd===DB.uid}
@@ -1847,7 +1904,7 @@ function hasAnswer(){var c=P.q,it=c.it;if(it.t==="pl"||it.t==="or")return true;i
 function drawQ(){
   var c=P.q,it=c.it,st=$("qStage");st.innerHTML="";
   $("tSkill").textContent=(BANK.SK[c.k].n||"").toUpperCase();var mk=masteryEl(c.k);if(mk)$("tSkill").append(mk);
-  if(c.retry){var rg=teamRate(myTeam())*SETTINGS.RETRY_CREDIT;st.append(el("div","retrytag","SECOND CHANCE: +"+fmtTroops(rg)+(rg<=1?" TROOP":" TROOPS")))}
+  if(c.retry){var rg=teamRate(myTeam())*SETTINGS.RETRY_CREDIT;st.append(el("div","retrytag","SECOND CHANCE: +"+fmtTroops(rg)+" "+unitW(rg)))}
   st.append(el("div","prompt",it.t==="ev"?DEFQ.ev:(it.q||DEFQ[it.t])));
   if(it.t==="or"){
     var ol=el("div");
@@ -1931,8 +1988,8 @@ function checkQ(){
   c.done=true;c.ok=ok;
   var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry?rate*SETTINGS.RETRY_CREDIT:rate;
   var back=recordAnswer(c.k,c.id,ok,!!c.retry);
-  if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+(gain<=1?" TROOP":" TROOPS"),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
-  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more troops than quick guesses.":"")};
+  if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+" "+unitW(gain),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
+  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
   drawQ();hudNumbers();
   if(ok){var bx=$("tMineBox");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop")}
 }
@@ -1967,7 +2024,8 @@ function recordAnswer(k,id,ok,retry){
 var H={code:null,sel:{},timers:null,teamsN:0,botSpeed:SETTINGS.BOT_SECONDS_PER_QUESTION,botAcc:SETTINGS.BOT_ACCURACY,
   meta:null,conf:null,phase:null,teams:{},roster:{},players:{},prog:{},cred:{},acc:{},offs:[],tick:null,
   botNext:{},botProg:{},assigning:{},advanced:null,flushT:null,lastRes:{},drawerOn:false,renderQ:false,metaSeen:false,online:{},ld:{},
-  map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{},cardsOn:SETTINGS.UPGRADE_CARDS};
+  map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{},cardsOn:SETTINGS.UPGRADE_CARDS,
+  mode:lsGet("gc-host-mode")==="bs"?"bs":"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0};
 function roomH(){return "rooms/"+H.code}
 function teamIds(){return keys(H.teams).sort()}
 
@@ -1982,7 +2040,8 @@ function hostSetup(){
   var saved=lsGet("gc-host-skills");H.sel={};
   if(saved&&saved.length)saved.forEach(function(k){if(BANK.SK[k])H.sel[k]=1});else (BANK.PL[0]?BANK.PL[0].s:[]).forEach(function(k){H.sel[k]=1});
   if(!H.timers)H.timers={train:SETTINGS.TRAINING_SECONDS,orders:SETTINGS.ORDERS_SECONDS,battle:SETTINGS.BATTLE_SECONDS,score:SETTINGS.SCOREBOARD_SECONDS};
-  drawSkillPick();drawTimerSet($("timerSet"),false);
+  if(!H.timersBS)H.timersBS={train:SETTINGS.BS_TRAINING_SECONDS,aim:SETTINGS.BS_AIM_SECONDS};
+  drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false);
   var res=$("hResume");res.innerHTML="";
   var tok=lsGet("gc-host");
   if(tok&&Date.now()-tok.ts<MAXAGE){
@@ -2009,7 +2068,9 @@ function drawSkillPick(){
     c.append(chips);box.append(c);
   });
   var ks=keys(H.sel),n=ks.reduce(function(s,k){return s+BANK.items[k].length},0),sum=$("skillSum");
-  sum.innerHTML="";var p=el("div");p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. "+(H.cardsOn?"Upgrade cards your class can unlock:":"Upgrade cards are <b>OFF</b> for this game.");sum.append(p);
+  sum.innerHTML="";var p=el("div");
+  if(H.mode==="bs"){p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. Battleship doesn't use upgrade cards.";sum.append(p);if(ks.length)lsSet("gc-host-skills",ks);return}
+  p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. "+(H.cardsOn?"Upgrade cards your class can unlock:":"Upgrade cards are <b>OFF</b> for this game.");sum.append(p);
   var cl=el("div","cardlist"),tg=el("button","btn "+(H.cardsOn?"go":"sec")+" cardtog",H.cardsOn?"CARDS: ON":"CARDS: OFF");
   tg.onclick=function(){H.cardsOn=!H.cardsOn;drawSkillPick()};cl.append(tg);
   if(H.cardsOn)CARDS.forEach(function(cd){var yes=cd.skills.some(function(k){return H.sel[k]});var pill=el("span","cardpill "+(yes?"yes":"no"),cd.n+" ("+cd.sk+")");cl.append(pill)});
@@ -2027,12 +2088,22 @@ function stepper(label,get,set,step,min,max,fmt){
 }
 function drawTimerSet(box,live){
   box.innerHTML="";
-  var T=live?H.conf.timers:H.timers;
+  var bs=live?isBS(H.conf):H.mode==="bs",T=live?H.conf.timers:(bs?H.timersBS:H.timers);
   var save=function(){if(live)DB.update(roomH()+"/conf/timers",T)};
-  [["TRAINING","train"],["ORDERS","orders"],["BATTLE (LONGEST)","battle"],["SCOREBOARD","score"]].forEach(function(x){
-    box.append(stepper(x[0],function(){return T[x[1]]},function(v){T[x[1]]=v;save()},30,30,1200,mmssS));
+  var list=bs?[["TRAINING","train",30,30,SETTINGS.BS_TRAINING_SECONDS],["AIM","aim",15,15,SETTINGS.BS_AIM_SECONDS]]:
+    [["TRAINING","train",30,30],["ORDERS","orders",30,30],["BATTLE (LONGEST)","battle",30,30],["SCOREBOARD","score",30,30]];
+  list.forEach(function(x){
+    box.append(stepper(x[0],function(){return T[x[1]]||x[4]||0},function(v){T[x[1]]=v;save()},x[2],x[3],1200,mmssS));
   });
-  if(!live)box.append(stepper("MAP SIZE",function(){return H.mapN},function(v){H.mapN=v},1,30-MAP_DATA.dropOrder.length,MAP_DATA.seeds.length,function(v){return v+" LANDS"}));
+  if(!live&&!bs)box.append(stepper("MAP SIZE",function(){return H.mapN},function(v){H.mapN=v},1,30-MAP_DATA.dropOrder.length,MAP_DATA.seeds.length,function(v){return v+" LANDS"}));
+  if(!live)$("timerH").textContent=bs?"2. TIMERS":"2. TIMERS AND MAP";
+}
+function drawModePick(){
+  var box=$("modePick");box.innerHTML="";
+  [["cq","CONQUEST","Risk-style map. Commanders send troops to capture territory. Plan on a full class period."],
+   ["bs","BATTLESHIP","Every team's fleet hides in one big ocean, and every student aims shells. Usually 15 to 25 minutes."]].forEach(function(m){
+    var b=el("button","mode"+(H.mode===m[0]?" on":""));b.append(el("b",null,m[1]),el("span",null,m[2]));
+    b.onclick=function(){H.mode=m[0];lsSet("gc-host-mode",m[0]);drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false)};box.append(b)});
 }
 function mmssS(s){return mmss(s*1000)}
 $("setupBack").onclick=function(){document.body.classList.remove("host");landing()};
@@ -2042,10 +2113,12 @@ $("createRoom").onclick=function(){
   var b=$("createRoom");b.disabled=true;$("setupErr").textContent="";
   freeCode(0).then(function(code){
     var skills={};ks.forEach(function(k){skills[k]=true});
-    var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:{skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN,cards:H.cardsOn},phase:{id:"lobby",round:0}};
+    var conf=H.mode==="bs"?{mode:"bs",skills:skills,timers:Object.assign({},H.timersBS),catchup:0,tpc:SETTINGS.TROOPS_PER_CORRECT,cards:false}:
+      {skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN,cards:H.cardsOn};
+    var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:conf,phase:{id:"lobby",round:0}};
     return DB.set("rooms/"+code,room).then(function(){return DB.set("roomIndex/"+code,{host:DB.uid,created:DB.TS})}).then(function(){
       lsSet("gc-host",{code:code,ts:Date.now()});b.disabled=false;
-      cleanupOldRooms(code);H.cred={};H.credf={};H.acc={};attachHost(code);
+      cleanupOldRooms(code);H.cred={};H.credf={};H.acc={};H.fleet={};attachHost(code);
     });
   }).catch(function(e){b.disabled=false;$("setupErr").textContent="Couldn't create the room: "+e.message;console.error(e)});
 };
@@ -2058,7 +2131,7 @@ function cleanupOldRooms(except){
 }
 function resumeRoom(code){
   loading("RESUMING "+code+"...");
-  DB.get("rooms/"+code+"/host").then(function(hp){hp=hp||{};H.cred=hp.cred||{};H.credf=hp.credf||{};H.acc=hp.acc||{};attachHost(code)}).catch(function(e){bye("COULDN'T RESUME",e.message)});
+  DB.get("rooms/"+code+"/host").then(function(hp){hp=hp||{};H.cred=hp.cred||{};H.credf=hp.credf||{};H.acc=hp.acc||{};H.fleet=hp.fleet||{};attachHost(code)}).catch(function(e){bye("COULDN'T RESUME",e.message)});
 }
 
 // ---------- live room ----------
@@ -2076,7 +2149,8 @@ function attachHost(code){
   on("log",function(v){H.log=v||{};renderTicker()});
   on("map",function(v){H.map=v||{};hostRender()});
   on("orders",function(v){H.orders=v||{};hostRender()});
-  on("battle",function(v){H.battle=v;if(H.g)H.g.frameSig="";hostRender()});
+  on("battle",function(v){H.battle=v;if(H.g){H.g.frameSig="";H.g.sig=""}hostRender()});
+  on("sugg",function(v){H.sugg=v||{};if(isBS(H.conf))hostRender()});
   var url=location.origin+location.pathname+"?room="+code;
   $("roomCode").textContent=code;$("joinUrl").textContent=url.replace(/^https?:\/\//,"");
   drawQR(url);
@@ -2173,6 +2247,7 @@ function territoryCount(t){var n=0;keys(H.map).forEach(function(id){if(H.map[id]
 function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function startGame(){
   if(!teamIds().length){toast("MAKE TEAMS FIRST");return}
+  if(isBS(H.conf))return startGameBS();
   var tids=teamIds(),M=gameMap(H.conf.mapN),slots=shuffle(startPositions(M,tids.length)),map={},up={};
   M.terr.forEach(function(t){map[t.id]={n:randInt(SETTINGS.NEUTRAL_TROOPS_MIN,SETTINGS.NEUTRAL_TROOPS_MAX)}});
   tids.forEach(function(t,k){var s=slots[k];s.forEach(function(i,j){map[M.terr[i].id]={o:t,n:j?SETTINGS.START_TERRITORY_TROOPS:SETTINGS.CAPITAL_START_TROOPS}});
@@ -2359,6 +2434,7 @@ function resolveOrders(round){
 }
 function advance(){ // next phase; guarded so it only fires once per phase
   var ph=H.phase,key=ph.id+":"+ph.round;if(H.advanced===key)return;H.advanced=key;
+  if(isBS(H.conf))return advanceBS(ph);
   if(ph.id==="lobby")return startGame();
   if(ph.id==="training")return startOrders(ph.round);
   if(ph.id==="orders")return resolveOrders(ph.round);
@@ -2371,21 +2447,28 @@ function advance(){ // next phase; guarded so it only fires once per phase
 }
 function togglePause(){
   var ph=H.phase;if(!ph||!ph.ends)return;
-  if(ph.paused)DB.update(roomH()+"/phase",{paused:false,ends:DB.now()+(ph.left||0),left:null});
-  else DB.update(roomH()+"/phase",{paused:true,left:Math.max(0,ph.ends-DB.now())});
+  if(ph.paused){
+    if(isBS(H.conf)&&ph.pAt&&H.map)DB.set(roomH()+"/map/pz",(H.map.pz||0)+Math.max(0,DB.now()-ph.pAt)); // paused time doesn't count toward the final round
+    DB.update(roomH()+"/phase",{paused:false,ends:DB.now()+(ph.left||0),left:null,pAt:null});
+  }
+  else DB.update(roomH()+"/phase",{paused:true,left:Math.max(0,ph.ends-DB.now()),pAt:DB.now()});
 }
 function hostTick(){
   var ph=H.phase;if(!ph||!H.conf)return;
   sndPhase(ph);
+  var bs=isBS(H.conf);
   if(!ph.paused){
     if(ph.id==="training"&&H.ld.prog&&H.ld.roster)botsStep();
-    if(ph.id==="orders"&&H.ld.orders&&H.ld.online&&H.ld.teams)ordersTick();
+    if(!bs&&ph.id==="orders"&&H.ld.orders&&H.ld.online&&H.ld.teams)ordersTick();
+    if(bs&&ph.id==="fleet"&&H.ld.sugg&&H.ld.online&&H.ld.teams)fleetTick();
+    if(bs&&ph.id==="aim"&&H.ld.sugg&&H.ld.orders&&H.ld.online)aimTick();
     if(ph.ends&&DB.now()>=ph.ends)advance();
   }
   var ck=$("gClock");
-  if(ph.ends){var left=phaseLeft(ph);ck.textContent=mmss(left);ck.style.display="";ck.classList.toggle("low",!ph.paused&&left<=10000&&ph.id!=="battle")}
+  if(ph.ends){var left=phaseLeft(ph);ck.textContent=mmss(left);ck.style.display="";ck.classList.toggle("low",!ph.paused&&left<=10000&&ph.id!=="battle"&&ph.id!=="volley")}
   else ck.style.display="none";
   if(ph.id==="battle"&&$("hGame").classList.contains("on"))renderBattleFrame(false);
+  if(ph.id==="volley"&&$("hGame").classList.contains("on"))renderVolleyFrame(false);
 }
 
 // ---------- rendering ----------
@@ -2409,6 +2492,9 @@ function gchip(u,draggable){
 }
 function renderLobby(){
   var main=$("lobbyMain");main.innerHTML="";
+  // Battleship works with 2 to 6 teams; Conquest's map needs 4 to 6
+  var sel=$("teamsN"),opts=isBS(H.conf)?[0,2,3,4,5,6]:[0,4,5,6],ok=opts.join(",");
+  if(sel.dataset.k!==ok){sel.dataset.k=ok;sel.innerHTML="";opts.forEach(function(n){var o=el("option",null,n?n+" TEAMS":"AUTO TEAMS");o.value=n;sel.append(o)});if(opts.indexOf(H.teamsN)<0)H.teamsN=0;sel.value=String(H.teamsN)}
   var uids=keys(H.players).sort(function(a,b){return (H.players[a].t||0)-(H.players[b].t||0)}),tids=teamIds();
   $("pCount").textContent=uids.length+(uids.length===1?" PLAYER":" PLAYERS");
   if(!tids.length){
@@ -2459,6 +2545,7 @@ var PH_SUB={
   final:"THE TEAM HOLDING THE MOST TERRITORY WINS."
 };
 function renderGame(){
+  if(isBS(H.conf))return renderGameBS();
   var ph=H.phase,tids=teamIds(),fin=ph.id==="final";
   $("gPhase").innerHTML="";$("gPhase").append(document.createTextNode(fin?"FINAL RESULTS":"ROUND "+ph.round+" · "+(PH_NAMES[ph.id]||ph.id.toUpperCase())));
   $("gPhase").append(el("small",null,PH_SUB[ph.id]||""));
@@ -2467,7 +2554,7 @@ function renderGame(){
   if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
   $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";
   var main=$("gMain");
-  if(!H.g||!main.contains(H.g.body)){
+  if(!H.g||H.g.bs||!main.contains(H.g.body)){
     main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),mb=el("div","gmap"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
     mw.append(mb,ov);left.append(mw,cap,$("gTicker"));body.append(left,side);main.append(body);
     H.g={body:body,map:mb,over:ov,side:side,cap:cap,view:null,viewN:0,panels:{},frameSig:""};
@@ -2838,7 +2925,7 @@ function hiss(bus,t,dur,vol,type,freq,q){ // a burst of noise through a filter: 
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5);s.stop(t+dur+.03);
 }
-function kick(bus,t,vol){var c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(vol||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.18)}
+function drum(bus,t,vol){var c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(vol||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.18)}
 
 // ----- the training song: 124 beats a minute, C major, 16 bars that loop with four different
 // arrangements (about 2 minutes before it repeats exactly). Lead notes are [step, MIDI note, length in 16ths].
@@ -2865,7 +2952,7 @@ var SONG={bpm:124,
 function musicStep(st,t,sd){
   var bus=SND.song,s=st%16,bar=Math.floor(st/16)%16,v=Math.floor(st/256)%4,root=SONG.bass[bar],iv=SONG.minor[bar]?[0,3,7,12]:[0,4,7,12];
   // drums (arrangement 3 is lighter: no snare)
-  if(s===0||s===8||(s===10&&bar%2))kick(bus,t,.42);
+  if(s===0||s===8||(s===10&&bar%2))drum(bus,t,.42);
   if((s===4||s===12)&&v!==2)hiss(bus,t,.11,.13,"bandpass",1900,.8);
   if(s%2===0||SND.hurry)hiss(bus,t,.03,s%4===2?.055:.035,"highpass",7500);
   // bass bounces between octaves on the eighth notes
@@ -2901,10 +2988,15 @@ function sfx(name,arg){
   else if(name==="dice"){for(i=0;i<7;i++)hiss(b,t+i*.05+Math.random()*.02,.035,.13,"highpass",2800)}
   else if(name==="recap"){[72,79,76,84].forEach(function(m,i){note(b,SND.p12,midiF(m),t+i*.12,.16,.08)})}
   else if(name==="horn"){note(b,SND.p25,midiF(67),t,.18,.09);note(b,SND.p25,midiF(72),t+.2,.45,.09,{decay:1});note(b,"triangle",midiF(48),t+.2,.45,.2,{decay:1})}
+  else if(name==="whistle"){note(b,SND.p50,1900,t,.5,.03,{slide:520})}
+  else if(name==="boom"){drum(b,t,.6);hiss(b,t,.5,.25,"lowpass",700);hiss(b,t,.15,.12,"bandpass",2200,1)}
+  else if(name==="splash"){hiss(b,t,.22,.07,"bandpass",1400+Math.random()*800,.9);hiss(b,t+.03,.12,.035,"highpass",5000)}
+  else if(name==="sink"){drum(b,t,.6);hiss(b,t,.9,.2,"lowpass",500);[67,63,60,55].forEach(function(m,i){note(b,SND.p25,midiF(m),t+.15+i*.13,.16,.09)});note(b,"triangle",midiF(43),t+.7,.7,.22,{decay:1})}
+  else if(name==="fleet"){[55,51,48,43].forEach(function(m,i){note(b,"square",midiF(m),t+i*.2,.24,.05)});note(b,"triangle",midiF(31),t+.8,1,.25,{decay:1})}
   else if(name==="victory"){[60,64,67,72,67,72,76,79].forEach(function(m,i){note(b,SND.p25,midiF(m+12),t+i*.11,.14,.1)});[72,76,79,84].forEach(function(m){note(b,SND.p25,midiF(m),t+.9,1.3,.07,{decay:1})});note(b,"triangle",midiF(48),t+.9,1.3,.25,{decay:1})}
 }
 function sndPhase(ph){ // called every host tick: music during training, a few phase jingles
-  var pk=ph.id+":"+ph.round;if(H.sndPh!==pk){var was=H.sndPh;H.sndPh=pk;if(was){if(ph.id==="orders")sfx("horn");else if(ph.id==="final")sfx("victory")}}
+  var pk=ph.id+":"+ph.round;if(H.sndPh!==pk){var was=H.sndPh;H.sndPh=pk;if(was){if(ph.id==="orders"||ph.id==="aim")sfx("horn");else if(ph.id==="final")sfx("victory")}}
   if(ph.id==="training"&&!ph.paused&&phaseLeft(ph)>0)musicStart();else musicStop();
   SND.hurry=ph.id==="training"&&phaseLeft(ph)<=30000;
 }
@@ -2916,7 +3008,7 @@ function drawSoundSet(){
 }
 function soundLabel(){var b=$("gSound");if(b)b.textContent=SND.on?"SOUND: ON":"SOUND: OFF"}
 $("gPause").onclick=togglePause;
-$("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
+$("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final"&&isBS(H.conf)){if(bsAlive().length>1)startTrainingBS(H.phase.round+1);return}if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
 $("gEnd").onclick=function(){var fin=H.phase&&H.phase.id==="final";armButton(this,fin?"TAP AGAIN TO DELETE":"TAP AGAIN TO END",endGame)};
 $("gGear").onclick=openDrawer;
 
@@ -2929,6 +3021,7 @@ function drawCardToggle(){
 function openDrawer(){
   H.drawerOn=true;$("drawer").classList.add("on");
   drawTimerSet($("dTimers"),true);
+  $("dCq").style.display=$("dCq2").style.display=isBS(H.conf)?"none":"";
   var dc=$("dCatch");dc.innerHTML="";dc.append(stepper("TROOPS PER ANSWER",function(){return H.conf.catchup||0},function(v){H.conf.catchup=v;DB.set(roomH()+"/conf/catchup",v)},0.25,0,3));
   drawCardToggle();drawSpeedSet();drawSoundSet();
   var db=$("dBots");db.innerHTML="";
@@ -2959,6 +3052,631 @@ $("bot5").onclick=function(){addBots(5)};
 $("botRm").onclick=function(){removeBots()};
 
 // =====================================================================
+//  BATTLESHIP MODE
+//  Every team's fleet hides in one shared ocean. Training loads shells
+//  (1 per first-try correct answer). The team's shells are dealt to the
+//  students who are online, every student aims their own, and all the
+//  shells fire at once in a volley. Hits score, sinking a ship scores a
+//  bonus, and every ship still afloat adds to the score.
+//
+//  Where the data lives (so the security rules don't need to change):
+//    map          the public ocean: its size, shots fired, sunk ships
+//    orders/{t}   the team's own fleet and shell deal (only that team can read it)
+//    sugg/{t}/{u} each student's crosshairs (only their team can read them);
+//                 in the fleet phase, the captain's SHUFFLE and READY
+//    host/fleet   every fleet (only the projector can read it)
+//    battle       the volley, replayed on the projector and the iPads
+// =====================================================================
+function isBS(c){return !!c&&c.mode==="bs"}
+function unitW(n){var bs=isBS(H.code?H.conf:P.conf);return n<=1?(bs?"SHELL":"TROOP"):(bs?"SHELLS":"TROOPS")}
+var COLS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function ck(x,y){return x+"_"+y}
+function cxy(c){c=String(c);var i=c.indexOf("_");return [+c.slice(0,i),+c.slice(i+1)]}
+function cname(c){var p=cxy(c);return COLS[p[0]]+(p[1]+1)}
+function cells(s){return s?String(s).split(",").filter(Boolean):[]}
+var BS_NAMES={5:"CARRIER",4:"BATTLESHIP",3:"CRUISER",2:"DESTROYER"};
+function bsFleetLens(n){return n<=2?[5,4,3,3,2]:n<=4?[4,3,3,2]:[4,3,2]}
+function bsShipNames(lens){var seen={};return lens.map(function(L){var nm=L===3&&seen[3]?"SUBMARINE":(BS_NAMES[L]||"SHIP");seen[L]=1;return nm})}
+function bsScore(tm){tm=tm||{};return (tm.pts||0)+(tm.afloat||0)*SETTINGS.BS_AFLOAT_POINTS}
+function bsStandings(teams){
+  return keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,score:bsScore(tm),pts:tm.pts||0,hits:tm.hits||0,sk:tm.sk||0,afloat:tm.afloat||0,ships:tm.ships||0}})
+    .sort(function(a,b){return b.score-a.score||b.pts-a.pts||b.afloat-a.afloat});
+}
+// volley timing in seconds: crosshairs appear, misses splash, then each hit and each sinking, then a recap
+var BS_T={intro:3,splash:3.5,hit:1.6,sink:4.2,fleet:1.8,recap:8},BS_HIT_AT=.4,BS_SINK_AT=.25;
+function bsSinkAt(v){return BS_SINK_AT*BS_T.sink/(BS_T.sink+(v.fl?BS_T.fleet:0))}
+
+// ---------- fleets: random, never overlapping, never touching (not even at the corners) ----------
+function bsBlock(bl,cs,W,Hh){cs.forEach(function(c){var p=cxy(c);for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){var x=p[0]+dx,y=p[1]+dy;if(x>=0&&y>=0&&x<W&&y<Hh)bl[ck(x,y)]=1}})}
+function bsPlace(W,Hh,lens,blocked){ // one team's ships, kept away from blocked squares
+  for(var attempt=0;attempt<60;attempt++){
+    var bl=Object.assign({},blocked),ships=[],ok=true;
+    for(var i=0;i<lens.length&&ok;i++){
+      var L=lens[i],done=false;
+      for(var tr=0;tr<300&&!done;tr++){
+        var hz=Math.random()<.5,x=Math.floor(Math.random()*(W-(hz?L-1:0))),y=Math.floor(Math.random()*(Hh-(hz?0:L-1))),cs=[];
+        for(var j=0;j<L;j++)cs.push(ck(hz?x+j:x,hz?y:y+j));
+        if(cs.some(function(c){return bl[c]}))continue;
+        ships.push(cs);bsBlock(bl,cs,W,Hh);done=true;
+      }
+      if(!done)ok=false;
+    }
+    if(ok)return ships;
+  }
+  return null;
+}
+function bsDealAll(W,Hh,tids,lens){var bl={},out={};for(var k=0;k<tids.length;k++){var s=bsPlace(W,Hh,lens,bl);if(!s)return null;out[tids[k]]=s;s.forEach(function(cs){bsBlock(bl,cs,W,Hh)})}return out}
+// ocean size: about 11 squares per student (13 with 2-3 teams), about 1.5 times wider than tall.
+// A simulation of classroom games put these sizes at 15-25 minutes for 20-36 students.
+function bsOceanSize(players,nTeams,lens){
+  var per=nTeams<=3?SETTINGS.BS_SQUARES_PER_PLAYER_FEW_TEAMS:SETTINGS.BS_SQUARES_PER_PLAYER,ship=lens.reduce(function(a,b){return a+b},0)*nTeams;
+  var area=Math.max(players*per,ship*5),Hh=clamp(Math.round(Math.sqrt(area/1.5)),8,20),W=clamp(Math.round(area/Hh),10,26);
+  return {W:W,H:Hh};
+}
+function bsGrow(sz){if(sz.W<26&&(sz.W<sz.H*1.5||sz.H>=20))sz.W++;else if(sz.H<20)sz.H++;else return false;return true}
+
+// ---------- a volley, replayed from its clock (projector and iPads) ----------
+function bsSlots(B){var t=B.intro+B.sp,out=[];for(var i=0;i<(B.n||0);i++){var v=B.ev["e"+i]||{},d=v.k==="hit"?BS_T.hit:BS_T.sink+(v.fl?BS_T.fleet:0);out.push({t0:t,d:d});t+=d}return {sl:out,end:t}}
+function bsFrame(B,e){
+  var S=bsSlots(B),st={s:Object.assign({},(B.start&&B.start.s)||{}),k:JSON.parse(JSON.stringify((B.start&&B.start.k)||{}))},ms=cells(B.miss),landed={},i;
+  var mq=e<B.intro?0:clamp((e-B.intro)/(B.sp*.85),0,1),mn=Math.min(ms.length,Math.floor(mq*ms.length+1e-9));
+  for(i=0;i<mn;i++){st.s[ms[i]]=1;landed[ms[i]]=1}
+  var pts={},af={},cur=-1,p=0,applied=0;
+  keys(B.pts0).forEach(function(t){pts[t]=B.pts0[t]||0;af[t]=(B.af0&&B.af0[t])||0});
+  for(i=0;i<S.sl.length;i++){
+    var v=B.ev["e"+i],s=S.sl[i];if(!v)continue;
+    if(e>=s.t0&&e<s.t0+s.d){cur=i;p=(e-s.t0)/s.d}
+    if(e<s.t0+s.d*(v.k==="hit"?BS_HIT_AT:bsSinkAt(v)))continue;
+    applied=i+1;
+    if(v.k==="hit"){st.s[v.c]=2;landed[v.c]=1;cells(v.by).forEach(function(t){pts[t]=(pts[t]||0)+SETTINGS.BS_HIT_POINTS})}
+    else{st.k[v.id]={t:v.t,c:v.c,n:v.n,by:v.by};cells(v.w).forEach(function(c){st.s[c]=3});cells(v.by).forEach(function(t){pts[t]=(pts[t]||0)+SETTINGS.BS_SINK_POINTS});af[v.t]=(af[v.t]||0)-1}
+  }
+  var stage=e<B.intro?"intro":e<B.intro+B.sp?"splash":e<S.end?"ev":"recap";
+  return {st:st,stage:stage,cur:cur,p:p,applied:applied,mn:mn,ms:ms,landed:landed,pts:pts,af:af,end:S.end};
+}
+// what the ocean should show right now: a volley that's been worked out stays hidden until it plays
+function seaShown(M,B,ph){
+  if(B&&B.bs&&ph&&B.round===ph.round&&(ph.id==="aim"||ph.id==="volley"))return {s:(B.start&&B.start.s)||{},k:(B.start&&B.start.k)||{}};
+  return {s:(M&&M.s)||{},k:(M&&M.k)||{}};
+}
+
+// ---------- drawing the ocean (canvas; projector and iPads) ----------
+function seaFit(cv,W,Hh){ // sizes the canvas to its box; one extra row and column hold the coordinates
+  if(!cv)return null;var r=cv.getBoundingClientRect();if(!r.width||!r.height)return null;
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  var cs=Math.floor(Math.min(w/(W+1),h/(Hh+1)));if(cs<4)return null;
+  var c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.globalAlpha=1;
+  return {c:c,cs:cs,ox:Math.floor((w-(W+1)*cs)/2)+cs,oy:Math.floor((h-(Hh+1)*cs)/2)+cs,W:W,H:Hh,w:w,h:h};
+}
+function seaRect(S,x,y,fx,fy,fw,fh,col){var cs=S.cs;S.c.fillStyle=col;S.c.fillRect(Math.round(S.ox+(x+fx)*cs),Math.round(S.oy+(y+fy)*cs),Math.max(1,Math.round(fw*cs)),Math.max(1,Math.round(fh*cs)))}
+function seaBase(S){
+  var c=S.c,cs=S.cs,x,y;c.fillStyle="#1a1c2c";c.fillRect(0,0,S.w,S.h);
+  for(y=0;y<S.H;y++)for(x=0;x<S.W;x++){var X=S.ox+x*cs,Y=S.oy+y*cs;c.fillStyle=(x+y)%2?"#22306a":"#26387a";c.fillRect(X,Y,cs,cs);
+    if(tileHash(x,y,21)<.22){var p=Math.max(1,Math.round(cs/10));c.fillStyle="#3b5dc9";c.fillRect(X+Math.round(cs*(.15+tileHash(x,y,22)*.4)),Y+Math.round(cs*(.3+tileHash(x,y,23)*.4)),p*3,p)}}
+  var lw=Math.max(1,Math.round(cs/22));c.fillStyle="rgba(26,28,44,.6)";
+  for(x=0;x<=S.W;x++)c.fillRect(S.ox+x*cs-(x===S.W?lw:0),S.oy,lw,S.H*cs);
+  for(y=0;y<=S.H;y++)c.fillRect(S.ox,S.oy+y*cs-(y===S.H?lw:0),S.W*cs,lw);
+  c.fillStyle="#94b0c2";c.font=Math.max(7,Math.round(cs*.4))+'px "PX",monospace';c.textAlign="center";c.textBaseline="middle";
+  for(x=0;x<S.W;x++)c.fillText(COLS[x],S.ox+x*cs+cs/2,S.oy-cs/2);
+  for(y=0;y<S.H;y++)c.fillText(String(y+1),S.ox-cs/2,S.oy+y*cs+cs/2);
+}
+function seaPeg(S,x,y,col,al,sz){ // a round-ish pixel peg, like the real game
+  sz=sz||1;var a=.5-.2*sz,b=.5-.12*sz,l=.4*sz,d=.24*sz,o=.06;S.c.globalAlpha=al==null?1:al;
+  seaRect(S,x,y,a-o,b-o,l+2*o,d+2*o,"#1a1c2c");seaRect(S,x,y,b-o,a-o,d+2*o,l+2*o,"#1a1c2c");
+  seaRect(S,x,y,a,b,l,d,col);seaRect(S,x,y,b,a,d,l,col);S.c.globalAlpha=1;
+}
+function seaHit(S,x,y,e){seaPeg(S,x,y,"#e43b44",1,1.1);var f=e?Math.floor(e*8+x*3+y)%2:0;seaRect(S,x,y,.44,.4+.04*f,.12,.14,f?"#ffcd75":"#ef7d57")}
+// ships: 8x8 pixels per square, seen from above (hull, deck stripe, bridge with windows, gun turrets)
+var SHIPBMP={},SHIPCV={};
+function shipRows(L){
+  if(SHIPBMP[L])return SHIPBMP[L];var w=8*L,rows=[],top=[],bot=[],x,y;
+  for(x=0;x<w;x++){var db=w-1-x,t=1,b=6;if(db===0){t=3;b=4}else if(db<=2){t=2;b=5}if(x===0){t=2;b=5}top.push(t);bot.push(b)}
+  for(y=0;y<8;y++){var r=[];for(x=0;x<w;x++){var ch=".";
+    if(y>=top[x]&&y<=bot[x]){var edge=y===top[x]||y===bot[x]||x===0||x===w-1||y<top[x-1]||y>bot[x-1]||y<top[x+1]||y>bot[x+1];ch=edge?"K":(y===3||y===4)?"D":"H"}
+    r.push(ch)}rows.push(r)}
+  var bc=L===2?5:Math.floor(w/2),tw=L>=4?6:4,b0=bc-tw/2;
+  for(y=2;y<=5;y++)for(x=b0;x<b0+tw;x++)rows[y][x]=(y===2||y===5||x===b0||x===b0+tw-1)?"K":"T";
+  function gun(gx,dir){rows[3][gx]=rows[4][gx]=rows[3][gx+1]=rows[4][gx+1]="G";rows[3][dir>0?gx+2:gx-1]="K";rows[3][dir>0?gx+3:gx-2]="K"}
+  gun(w-9,1);if(L>=4)gun(5,-1);
+  return SHIPBMP[L]=rows;
+}
+function shipPal(col,sunk){return sunk?{K:"#1a1c2c",H:mixHex(col,"#1a1c2c",.25),D:mixHex(col,"#1a1c2c",.55),T:mixHex(col,"#f4f4f4",.35),G:"#1a1c2c"}:{K:"#1a1c2c",H:"#94b0c2",D:"#566c86",T:"#f4f4f4",G:"#333c57"}}
+function shipCv(L,vert,flip,key,pal){
+  var k=L+(vert?"v":"h")+(flip?"f":"")+key;if(SHIPCV[k])return SHIPCV[k];
+  var rows=shipRows(L),w=8*L,cv=document.createElement("canvas");cv.width=vert?8:w;cv.height=vert?w:8;var c=cv.getContext("2d");
+  for(var y=0;y<8;y++)for(var x=0;x<w;x++){var ch=rows[y][x];if(!pal[ch])continue;var xx=flip?w-1-x:x;c.fillStyle=pal[ch];if(vert)c.fillRect(7-y,xx,1,1);else c.fillRect(xx,y,1,1)}
+  return SHIPCV[k]=cv;
+}
+function seaShip(S,cl,pal,key,al){
+  var ps=cl.map(cxy),xs=ps.map(function(p){return p[0]}),ys=ps.map(function(p){return p[1]}),x0=Math.min.apply(null,xs),y0=Math.min.apply(null,ys),L=ps.length,vert=L>1&&xs[0]===xs[1];
+  var cv=shipCv(L,vert,tileHash(x0,y0,31)<.5,key,pal);
+  S.c.globalAlpha=al==null?1:al;S.c.drawImage(cv,S.ox+x0*S.cs,S.oy+y0*S.cs,(vert?1:L)*S.cs,(vert?L:1)*S.cs);S.c.globalAlpha=1;
+}
+function seaCrest(S,x,y,t,f){
+  var rows=CRESTS[teamDef(t).crest],c=S.c,ps=Math.max(1,Math.floor(S.cs*(f||.7)/9)),w=ps*9,X=Math.round(S.ox+(x+.5)*S.cs-w/2),Y=Math.round(S.oy+(y+.5)*S.cs-w/2);
+  c.fillStyle="#1a1c2c";c.fillRect(X,Y,w,w);c.fillStyle=teamDef(t).color;c.fillRect(X+ps,Y+ps,w-2*ps,w-2*ps);c.fillStyle="#1a1c2c";
+  rows.forEach(function(r,yy){for(var xx=0;xx<7;xx++)if(r[xx]==="#")c.fillRect(X+(xx+1)*ps,Y+(yy+1)*ps,ps,ps)});
+}
+function seaWreck(S,cl,t,e){ // a sunk ship in its team's color, with the team's crest and a little smoke
+  var col=teamDef(t).color;seaShip(S,cl,shipPal(col,true),"s"+col);
+  cl.forEach(function(c,j){var p=cxy(c),f=e?Math.floor(e*6+j)%2:j%2;seaRect(S,p[0],p[1],.2+.1*f,.12,.14,.14,"#566c86");seaRect(S,p[0],p[1],.62-.1*f,.7,.12,.12,"#e43b44")});
+  var mid=cxy(cl[Math.floor((cl.length-1)/2)]);seaCrest(S,mid[0],mid[1],t,.72);
+}
+function seaReticle(S,x,y,col,al,th){ // crosshair brackets
+  var cs=S.cs,X=Math.round(S.ox+x*cs),Y=Math.round(S.oy+y*cs),t=Math.max(2,Math.round(cs*(th||.1))),i=Math.round(cs*.06),L=Math.round(cs*.32),c=S.c;
+  function draw(col,o){c.fillStyle=col;
+    c.fillRect(X+i-o,Y+i-o,L+2*o,t+2*o);c.fillRect(X+i-o,Y+i-o,t+2*o,L+2*o);
+    c.fillRect(X+cs-i-L-o,Y+i-o,L+2*o,t+2*o);c.fillRect(X+cs-i-t-o,Y+i-o,t+2*o,L+2*o);
+    c.fillRect(X+i-o,Y+cs-i-t-o,L+2*o,t+2*o);c.fillRect(X+i-o,Y+cs-i-L-o,t+2*o,L+2*o);
+    c.fillRect(X+cs-i-L-o,Y+cs-i-t-o,L+2*o,t+2*o);c.fillRect(X+cs-i-t-o,Y+cs-i-L-o,t+2*o,L+2*o);
+    c.fillRect(Math.round(X+cs/2-t/2)-o,Math.round(Y+cs/2-t/2)-o,t+2*o,t+2*o)}
+  c.globalAlpha=clamp(al==null?1:al,0,1);draw("#1a1c2c",Math.max(1,Math.round(t/3)));draw(col,0);c.globalAlpha=1;
+}
+function seaSplash(S,x,y,q,seed){
+  var c=S.c,cs=S.cs,cx=S.ox+(x+.5)*cs,cy=S.oy+(y+.5)*cs,k,r=cs*(.15+.55*ease(q)),sz=Math.max(2,Math.round(cs*.1));
+  c.globalAlpha=clamp(1-q,0,1);c.fillStyle="#73eff7";
+  for(k=0;k<12;k++){var a=k/12*6.283;c.fillRect(Math.round(cx+Math.cos(a)*r-sz/2),Math.round(cy+Math.sin(a)*r*.7-sz/2),sz,sz)}
+  c.fillStyle="#f4f4f4";for(k=0;k<5;k++){var a2=hr(seed*7+k)*6.283,h2=Math.sin(q*3.14)*cs*.6*hr(seed*7+k+3);c.fillRect(Math.round(cx+Math.cos(a2)*cs*.22-sz/2),Math.round(cy-h2-sz/2),sz,sz)}
+  c.globalAlpha=1;
+}
+function seaBoom(S,x,y,q,seed){
+  if(q<=0||q>=1)return;var c=S.c,cs=S.cs,cx=S.ox+(x+.5)*cs,cy=S.oy+(y+.5)*cs,k;
+  if(q<.18){c.globalAlpha=1-q/.18;c.fillStyle="#ffffff";c.fillRect(Math.round(cx-cs*.75),Math.round(cy-cs*.75),Math.round(cs*1.5),Math.round(cs*1.5))}
+  for(k=0;k<16;k++){var a=hr(seed*31+k)*6.283,sp=.4+hr(seed*31+k+99)*.9,r=sp*cs*ease(q)*1.2,sz=Math.max(2,Math.round(cs*(.26-.16*q)));
+    c.globalAlpha=clamp(1.25-q,0,1);c.fillStyle=["#ffcd75","#ef7d57","#e43b44","#f4f4f4"][k%4];c.fillRect(Math.round(cx+Math.cos(a)*r-sz/2),Math.round(cy+Math.sin(a)*r-sz/2),sz,sz)}
+  c.globalAlpha=1;
+}
+function seaShell(S,x,y,q){ // a shell dropping onto its target, with its shadow growing
+  var c=S.c,cs=S.cs,tx=S.ox+(x+.5)*cs,ty=S.oy+(y+.5)*cs,Y=ty-cs*3.2*(1-ease(q)),w=Math.max(3,Math.round(cs*.2)),h=Math.max(5,Math.round(cs*.4)),sw=Math.round(cs*.5*q);
+  c.globalAlpha=.25+.4*q;c.fillStyle="#1a1c2c";c.fillRect(Math.round(tx-sw/2),Math.round(ty-sw*.2),sw+1,Math.round(sw*.4)+1);c.globalAlpha=1;
+  c.fillStyle="#1a1c2c";c.fillRect(Math.round(tx-w/2)-1,Math.round(Y-h)-1,w+2,h+2);c.fillStyle="#ffcd75";c.fillRect(Math.round(tx-w/2),Math.round(Y-h),w,h);
+  c.fillStyle="#f4f4f4";c.fillRect(Math.round(tx-w/2),Math.round(Y-h),Math.max(1,Math.round(w/3)),h);
+}
+function seaPop(S,x,y,txt,col,q,sz){ // big word that pops in, then fades
+  if(q<0||q>1)return;var c=S.c,s=(sz||1)*S.cs*(q<.12?lerp(1.5,1,q/.12):1);c.font=Math.round(s)+'px "PX",monospace';c.textAlign="center";c.textBaseline="middle";c.globalAlpha=q>.8?(1-q)/.2:1;
+  var tw=c.measureText(txt).width,X=clamp(S.ox+(x+.5)*S.cs,tw/2+8,S.w-tw/2-8),Y=clamp(S.oy+y*S.cs,s,S.h-s);
+  c.lineJoin="round";c.lineWidth=Math.max(3,s*.28);c.strokeStyle="#1a1c2c";c.strokeText(txt,X,Y);c.fillStyle=col;c.fillText(txt,X,Y);c.globalAlpha=1;
+}
+function seaDraw(S,st,o){ // water, then your own fleet (iPads only), sunk ships, and the pegs
+  o=o||{};seaBase(S);var s=st.s||{},k=st.k||{},sunk={};
+  keys(k).forEach(function(id){cells(k[id].c).forEach(function(c){sunk[c]=1})});
+  (o.fleet||[]).forEach(function(sh){if(!sunk[sh.c[0]])seaShip(S,sh.c,shipPal(o.tc,false),"o"+o.tc)});
+  keys(k).forEach(function(id){seaWreck(S,cells(k[id].c),k[id].t,o.e||0)});
+  keys(s).forEach(function(c){if(sunk[c])return;var p=cxy(c),v=s[c];if(v===1)seaPeg(S,p[0],p[1],"#f4f4f4");else if(v===2)seaHit(S,p[0],p[1],o.e||0);else if(v===3)seaRect(S,p[0],p[1],.43,.43,.14,.14,"#566c86")});
+}
+
+// #####################################################################
+//  BATTLESHIP: HOST
+// #####################################################################
+function bsAlive(){return teamIds().filter(function(t){return (H.teams[t].afloat||0)>0})}
+function bsOwn(t){var s={},f=H.fleet[t]||{};keys(f).forEach(function(id){cells(f[id].c).forEach(function(c){s[c]=1})});return s}
+function bsDeal(t){var rd=H.phase&&H.phase.round,o=H.orders&&H.orders[t];if(H.deal[t]&&H.dealR===rd)return H.deal[t];return (o&&o.r===rd&&o.deal)||{}}
+function bsTeamAims(t,except){var out={},rd=H.phase.round,s=H.sugg[t]||{};keys(s).forEach(function(u){if(u===except)return;var a=s[u];if(a&&a.r===rd)keys(a.c).forEach(function(c){out[c]=1})});return out}
+function bsAimedCount(t){var d=bsDeal(t),rd=H.phase.round,n=0,s=H.sugg[t]||{};keys(d).forEach(function(u){if(u==="_auto")return;var a=s[u];if(a&&a.r===rd)n+=Math.min(d[u],keys(a.c).length)});return n}
+// auto-aim (bots and any shells nobody aimed): follow up on hits first, then try open water
+function bsTargets(M,own,n,taken){
+  var W=M.W,Hh=M.H,s=M.s||{},sunk={},out=[],tk=Object.assign({},taken),D4=[[1,0],[-1,0],[0,1],[0,-1]];
+  keys(M.k).forEach(function(id){cells(M.k[id].c).forEach(function(c){sunk[c]=1})});
+  function open(x,y){if(x<0||y<0||x>=W||y>=Hh)return false;var c=ck(x,y);return !s[c]&&!own[c]&&!tk[c]}
+  var hs={};keys(s).forEach(function(c){if(s[c]===2&&!sunk[c])hs[c]=1});
+  var line=[],adj=[],bad={};
+  keys(hs).forEach(function(c){var p=cxy(c),iso=!D4.some(function(d){return hs[ck(p[0]+d[0],p[1]+d[1])]});
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(d){bad[ck(p[0]+d[0],p[1]+d[1])]=1}); // ships never touch, so corners of a hit are empty water
+    D4.forEach(function(d){var x=p[0]+d[0],y=p[1]+d[1];if(!open(x,y))return;if(hs[ck(p[0]-d[0],p[1]-d[1])])line.push(ck(x,y));else if(iso)adj.push(ck(x,y))})});
+  function take(list){shuffle(list).forEach(function(c){if(out.length<n&&!tk[c]){tk[c]=1;out.push(c)}})}
+  take(line);take(adj);
+  if(out.length<n){var water=[];for(var y=0;y<Hh;y++)for(var x=0;x<W;x++)if(open(x,y)&&!bad[ck(x,y)])water.push(ck(x,y));take(water)}
+  if(out.length<n){var any=[];for(y=0;y<Hh;y++)for(x=0;x<W;x++)if(open(x,y))any.push(ck(x,y));take(any)}
+  return out;
+}
+function startGameBS(){
+  var tids=teamIds();if(!tids.length){toast("MAKE TEAMS FIRST");return}
+  var n=keys(H.roster).filter(function(u){return H.players[u]&&H.teams[H.roster[u].team]}).length;
+  var lens=bsFleetLens(tids.length),names=bsShipNames(lens),sz=bsOceanSize(n,tids.length,lens),all=null;
+  for(var g=0;g<40&&!all;g++){all=bsDealAll(sz.W,sz.H,tids,lens);if(!all&&!bsGrow(sz))break}
+  if(!all){toast("THE FLEETS DIDN'T FIT. TRY FEWER TEAMS.");H.advanced=null;return}
+  var fleet={},up={};
+  tids.forEach(function(t){
+    var fl={};all[t].forEach(function(cs,i){fl["s"+i]={c:cs.join(","),n:names[i]}});fleet[t]=fl;
+    var c=pickCommander(t);up["orders/"+t]={fleet:fl,r:0};up["teams/"+t+"/cmd"]=c.uid;up["teams/"+t+"/cmdHist"]=c.hist||null;
+    ["pts","hits","sk","rp","shots","shuf"].forEach(function(k){up["teams/"+t+"/"+k]=0});
+    up["teams/"+t+"/afloat"]=lens.length;up["teams/"+t+"/ships"]=lens.length;up["teams/"+t+"/rdy"]=null;
+  });
+  H.fleet=fleet;H.shufBusy={};
+  up["host/fleet"]=fleet;up.map={W:sz.W,H:sz.H,t0:DB.now(),pz:0};up.battle=null;up.sugg=null;H.map=up.map;
+  up.phase={id:"fleet",round:0,ends:DB.now()+SETTINGS.BS_FLEET_SECONDS*1000,paused:false};
+  DB.update(roomH(),up);
+}
+function bsReshuffle(t){ // the captain asked for a new random spot (other fleets stay put)
+  var M=H.map,bl={},cur=H.fleet[t]||{};
+  teamIds().forEach(function(o){if(o!==t)keys(H.fleet[o]).forEach(function(id){bsBlock(bl,cells(H.fleet[o][id].c),M.W,M.H)})});
+  var ids=keys(cur).sort(),ships=bsPlace(M.W,M.H,ids.map(function(id){return cells(cur[id].c).length}),bl),up={};
+  up["teams/"+t+"/shuf"]=(H.teams[t].shuf||0)+1;
+  if(ships){var fl={};ids.forEach(function(id,i){fl[id]={c:ships[i].join(","),n:cur[id].n}});H.fleet[t]=fl;up["host/fleet/"+t]=fl;up["orders/"+t+"/fleet"]=fl}
+  DB.update(roomH(),up);
+}
+function fleetTick(){
+  var tids=teamIds();
+  tids.forEach(function(t){
+    var tm=H.teams[t],s=tm.cmd&&H.sugg[t]&&H.sugg[t][tm.cmd];if(!s)return;
+    if((s.sh||0)>(tm.shuf||0)&&(tm.shuf||0)<SETTINGS.BS_SHUFFLES&&H.shufBusy[t]!==s.sh){H.shufBusy[t]=s.sh;bsReshuffle(t)}
+    else if(s.rdy&&!tm.rdy&&(s.sh||0)<=(tm.shuf||0))DB.set(roomH()+"/teams/"+t+"/rdy",true);
+  });
+  // every captain who's here pressed READY: start training early
+  if(tids.length&&tids.every(function(t){var tm=H.teams[t];return tm.rdy||!tm.cmd||!H.online[tm.cmd]}))advance();
+}
+function startTrainingBS(round){
+  var M=H.map||{},played=DB.now()-(M.t0||DB.now())-(M.pz||0),fin=round>1&&played>=SETTINGS.BS_FINAL_ROUND_MINUTES*60000;
+  var up={sugg:null};teamIds().forEach(function(t){up["teams/"+t+"/bonus"]=0;up["teams/"+t+"/rdy"]=null});
+  up.phase={id:"training",round:round,ends:DB.now()+((H.conf.timers&&H.conf.timers.train)||SETTINGS.BS_TRAINING_SECONDS)*1000,paused:false};
+  if(fin){up.phase.fin=true;logEvent("FINAL ROUND! EVERY SHELL COUNTS!")}
+  H.botNext={};DB.update(roomH(),up);
+}
+function startAimBS(round){
+  // each team's shells go to the teammates who are here: everyone gets one before anyone
+  // gets a second, and extras go to whoever answered the most this round
+  var rk="R"+round,up={sugg:null},now=Date.now();H.aimBot={};H.allAimed=0;H.deal={};H.dealR=round;
+  teamIds().forEach(function(t){
+    var pool=Math.floor((H.acc[t]||0)+1e-9);H.acc[t]=(H.acc[t]||0)-pool;
+    var ms=members(t).filter(function(u){return H.players[u].bot||H.online[u]}),sc={};
+    ms.forEach(function(u){var p=H.prog[u]||{};sc[u]=((p.r&&p.r[rk])||0)+((p.fr&&p.fr[rk])||0)*SETTINGS.RETRY_CREDIT+Math.random()*.01});
+    ms.sort(function(a,b){return sc[b]-sc[a]});
+    var deal={},left=pool;
+    if(!ms.length){if(pool)deal._auto=pool}
+    else while(left>0)for(var i=0;i<ms.length&&left>0;i++){deal[ms[i]]=(deal[ms[i]]||0)+1;left--}
+    H.deal[t]=deal;up["orders/"+t+"/deal"]=keys(deal).length?deal:null;up["orders/"+t+"/r"]=round;
+    up["teams/"+t+"/shots"]=pool;up["teams/"+t+"/reserve"]=Math.floor((H.acc[t]||0)+1e-9);
+    ms.forEach(function(u){if(H.players[u].bot&&deal[u])H.aimBot[u]=now+2000+Math.random()*5000});
+  });
+  up["host/acc"]=H.acc;
+  up.phase={id:"aim",round:round,ends:DB.now()+((H.conf.timers&&H.conf.timers.aim)||SETTINGS.BS_AIM_SECONDS)*1000,paused:false};if(H.phase.fin)up.phase.fin=true;
+  DB.update(roomH(),up);
+}
+function aimTick(){
+  var rd=H.phase.round,now=Date.now();
+  keys(H.aimBot).forEach(function(u){ // bots aim a few seconds in, so students see their crosshairs
+    if(now<H.aimBot[u])return;delete H.aimBot[u];
+    var t=H.roster[u]&&H.roster[u].team,n=t?(bsDeal(t)[u]||0):0;if(!n)return;
+    var c={};bsTargets(H.map,bsOwn(t),n,bsTeamAims(t,u)).forEach(function(x){c[x]=1});
+    DB.set(roomH()+"/sugg/"+t+"/"+u,{r:rd,c:c});
+  });
+  // every shell is aimed (students who left don't count): fire early
+  var done=keys(H.aimBot).length===0&&teamIds().every(function(t){var d=bsDeal(t),s=H.sugg[t]||{};return keys(d).every(function(u){
+    if(u==="_auto")return true;var p=H.players[u];if(!p||(!p.bot&&!H.online[u]))return true;var a=s[u];return !!a&&a.r===rd&&keys(a.c).length>=d[u]})});
+  if(!done){H.allAimed=0;return}
+  if(!H.allAimed)H.allAimed=now;else if(now-H.allAimed>1500)advance();
+}
+function resolveVolleyBS(round){
+  var M=H.map,W=M.W,Hh=M.H,s0=Object.assign({},M.s||{}),k0=JSON.parse(JSON.stringify(M.k||{})),tids=teamIds(),occ={},shots={};
+  tids.forEach(function(t){keys(H.fleet[t]).forEach(function(id){cells(H.fleet[t][id].c).forEach(function(c){occ[c]={t:t,id:t+id}})})});
+  function valid(c){var p=cxy(c);return p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<Hh&&!s0[c]}
+  // collect every team's targets; duplicates and shells nobody aimed are aimed automatically
+  tids.forEach(function(t){
+    var deal=bsDeal(t),own=bsOwn(t),mine={},auto=0,sg=H.sugg[t]||{};
+    keys(deal).forEach(function(u){var n=deal[u]||0;if(u==="_auto"){auto+=n;return}
+      var a=sg[u],got=0;if(a&&a.r===round)keys(a.c).sort().forEach(function(c){if(got<n&&valid(c)&&!own[c]&&mine[c]===undefined){mine[c]=u;got++}});auto+=n-got});
+    if(auto>0)bsTargets(M,own,auto,mine).forEach(function(c){mine[c]="-"});
+    shots[t]=mine;
+  });
+  var hitBy={},miss={};
+  tids.forEach(function(t){keys(shots[t]).forEach(function(c){if(occ[c])(hitBy[c]=hitBy[c]||[]).push(t);else miss[c]=1})});
+  var s1=Object.assign({},s0);keys(miss).forEach(function(c){s1[c]=1});keys(hitBy).forEach(function(c){s1[c]=2});
+  function gun(c){return (hitBy[c]||[]).map(function(t){return t+":"+(shots[t][c]||"-")}).join(",")}
+  // ships whose every square is now hit go down; every team that hit one of its squares this round shares the sink
+  var sinks=[];
+  tids.forEach(function(t){keys(H.fleet[t]).sort().forEach(function(id){var key=t+id;if(k0[key])return;var cs=cells(H.fleet[t][id].c);
+    if(cs.every(function(c){return s1[c]===2})){var by={};cs.forEach(function(c){(hitBy[c]||[]).forEach(function(x){by[x]=1})});sinks.push({id:key,t:t,cs:cs,n:H.fleet[t][id].n,by:keys(by).sort()})}})});
+  var rp={},hitsN={},skN={},af0={},af1={},k1=JSON.parse(JSON.stringify(k0));
+  tids.forEach(function(t){rp[t]=0;hitsN[t]=0;skN[t]=0;var tot=keys(H.fleet[t]).length;af0[t]=tot-keys(k0).filter(function(id){return k0[id].t===t}).length;af1[t]=af0[t]});
+  keys(hitBy).forEach(function(c){hitBy[c].forEach(function(t){rp[t]+=SETTINGS.BS_HIT_POINTS;hitsN[t]++})});
+  sinks.forEach(function(sk){
+    sk.by.forEach(function(t){rp[t]+=SETTINGS.BS_SINK_POINTS;skN[t]++});af1[sk.t]--;
+    var bl={};bsBlock(bl,sk.cs,W,Hh);sk.w=keys(bl).filter(function(c){return !s1[c]&&!occ[c]});sk.w.forEach(function(c){s1[c]=3}); // water all around it
+    k1[sk.id]={t:sk.t,c:sk.cs.join(","),n:sk.n,r:round,by:sk.by.join(",")};
+  });
+  // reveal order: plain hits first, then each sinking ship's hits followed by the sinking itself
+  var sinkOf={},ev=[],left=Object.assign({},af0);sinks.forEach(function(sk){sk.cs.forEach(function(c){sinkOf[c]=sk})});
+  shuffle(keys(hitBy).filter(function(c){return !sinkOf[c]})).forEach(function(c){ev.push({k:"hit",c:c,by:hitBy[c].join(","),g:gun(c)})});
+  shuffle(sinks.slice()).forEach(function(sk){
+    sk.cs.filter(function(c){return hitBy[c]}).forEach(function(c){ev.push({k:"hit",c:c,by:hitBy[c].join(","),g:gun(c)})});
+    left[sk.t]--;var e={k:"sink",id:sk.id,t:sk.t,c:sk.cs.join(","),n:sk.n,by:sk.by.join(",")};if(sk.w.length)e.w=sk.w.join(",");if(!left[sk.t])e.fl=1;ev.push(e);
+  });
+  var alive=tids.filter(function(t){return af1[t]>0}).length,fin=!!H.phase.fin,end=alive<=1||fin;
+  var nm=keys(miss).length,sp=nm?BS_T.splash:1,dur=BS_T.intro+sp;ev.forEach(function(e){dur+=e.k==="hit"?BS_T.hit:BS_T.sink+(e.fl?BS_T.fleet:0)});dur=Math.ceil(dur+BS_T.recap);
+  var evo={};ev.forEach(function(e,i){evo["e"+i]=e});
+  var sh={},pts0={};tids.forEach(function(t){if(keys(shots[t]).length)sh[t]=shots[t];pts0[t]=H.teams[t].pts||0});
+  var B={round:round,bs:1,start:{s:s0,k:k0},shots:sh,miss:nm?shuffle(keys(miss)).join(","):null,ev:evo,n:ev.length,intro:BS_T.intro,sp:sp,dur:dur,rp:rp,pts0:pts0,af0:af0,af1:af1,end:end,alive:alive,why:alive<=1?"fleet":(fin?"final":null)};
+  var up={battle:B,"map/s":s1,"map/k":k1};
+  tids.forEach(function(t){var tm=H.teams[t];
+    up["teams/"+t+"/pts"]=(tm.pts||0)+rp[t];up["teams/"+t+"/rp"]=rp[t];up["teams/"+t+"/hits"]=(tm.hits||0)+hitsN[t];
+    up["teams/"+t+"/sk"]=(tm.sk||0)+skN[t];up["teams/"+t+"/afloat"]=af1[t];up["teams/"+t+"/shots"]=0});
+  up.phase={id:"volley",round:round,ends:DB.now()+dur*1000,dur:dur,paused:false};if(fin)up.phase.fin=true;
+  H.map=Object.assign({},M,{s:s1,k:k1});
+  DB.update(roomH(),up);
+}
+function advanceBS(ph){
+  if(ph.id==="lobby")return startGameBS();
+  if(ph.id==="fleet")return startTrainingBS(1);
+  if(ph.id==="training")return startAimBS(ph.round);
+  if(ph.id==="aim")return resolveVolleyBS(ph.round);
+  if(ph.id==="volley"){
+    var B=H.battle;
+    if(B&&B.bs&&B.round===ph.round){
+      for(var i=0;i<(B.n||0);i++){var v=B.ev["e"+i];if(v&&v.k==="sink")cells(v.by).forEach(function(t){logEvent("TEAM "+teamDef(t).name.toUpperCase()+" SANK A "+v.n+"!")})}
+      if(B.end)return DB.set(roomH()+"/phase",{id:"final",round:ph.round});
+    }
+    return startTrainingBS(ph.round+1);
+  }
+}
+
+// ---------- projector ----------
+var BS_PH={fleet:"DEPLOY FLEETS",training:"TRAINING",aim:"AIM",volley:"VOLLEY!"};
+var BS_SUB={
+  fleet:"EVERY TEAM'S FLEET IS HIDDEN SOMEWHERE IN THIS OCEAN. CAPTAINS CAN SHUFFLE THEIRS ON THEIR IPAD.",
+  training:"ANSWER QUESTIONS ON YOUR IPAD. EVERY FIRST-TRY CORRECT ANSWER LOADS A SHELL FOR YOUR TEAM.",
+  aim:"EVERYONE WITH SHELLS: TAP THE OCEAN ON YOUR IPAD TO AIM. TARGETS STAY SECRET.",
+  volley:"ALL SHELLS FIRE AT ONCE! RED MEANS A HIT. A SHIP'S TEAM IS REVEALED WHEN IT SINKS.",
+  final:"SCORE: "+SETTINGS.BS_HIT_POINTS+" PER HIT, +"+SETTINGS.BS_SINK_POINTS+" FOR EACH SHIP YOU HELP SINK, +"+SETTINGS.BS_AFLOAT_POINTS+" FOR EACH SHIP STILL AFLOAT."
+};
+function renderGameBS(){
+  var ph=H.phase,fin=ph.id==="final",M=H.map||{},W=M.W||22,Hh=M.H||15;
+  $("gPhase").innerHTML="";
+  $("gPhase").append(document.createTextNode(fin?"FINAL RESULTS":ph.id==="fleet"?"DEPLOY YOUR FLEETS":"ROUND "+ph.round+(ph.fin?" · FINAL ROUND":"")+" · "+(BS_PH[ph.id]||ph.id.toUpperCase())));
+  $("gPhase").append(el("small",null,BS_SUB[ph.id]||""));
+  $("gPause").textContent=ph.paused?"RESUME":"PAUSE";$("gPause").disabled=!ph.ends;$("gPause").style.display=fin?"none":"";
+  if(!$("gSkip").dataset.arm)$("gSkip").textContent=fin?"KEEP PLAYING":"SKIP ▶▶";
+  $("gSkip").style.display=fin&&bsAlive().length<2?"none":"";
+  if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
+  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";
+  var main=$("gMain"),ar=(W+1)+"/"+(Hh+1);
+  if(!H.g||!H.g.bs||!main.contains(H.g.body)||H.g.ar!==ar){
+    main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),box=el("div","seab"),cv=el("canvas"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
+    box.style.aspectRatio=ar;mw.style.width="min(100%,calc((100vh - 15.5em) * "+((W+1)/(Hh+1)).toFixed(4)+"))";
+    box.append(cv);mw.append(box,ov);left.append(mw,cap,$("gTicker"));body.append(left,side);main.append(body);
+    H.g={bs:1,ar:ar,body:body,box:box,cv:cv,over:ov,side:side,cap:cap,panels:{},sig:""};
+  }
+  H.g.body.classList.toggle("batt",ph.id==="volley");
+  if(ph.id==="volley"&&H.battle&&H.battle.bs&&H.battle.round===ph.round){renderVolleyFrame(true);startSeaFx()}
+  else{seaStatic();bsPanels(null);bsOverlay();H.g.cap.innerHTML="";H.g.cap.className="gcap"}
+  renderTicker();
+}
+function seaStatic(){var M=H.map||{};if(!M.W||!H.g||!H.g.bs)return;var S=seaFit(H.g.cv,M.W,M.H);if(S)seaDraw(S,seaShown(M,H.battle,H.phase),{})}
+function bsPanels(fr){
+  var ph=H.phase,side=H.g.side,tids=teamIds(),AF=SETTINGS.BS_AFLOAT_POINTS;
+  if(side.dataset.k!==tids.join(",")){side.innerHTML="";side.dataset.k=tids.join(",");H.g.panels={}}
+  side.classList.toggle("many",tids.length>=5);
+  tids.forEach(function(t){
+    var p=H.g.panels[t],d=teamDef(t);
+    if(!p){p=H.g.panels[t]={};var box=el("div","tpanel"),h=el("div","thead");h.style.setProperty("--tc",d.color);h.innerHTML=crestSVG(t,26);h.append(el("span",null,teamName(H.teams,t)));
+      p.stat=el("span","tst");h.append(p.stat);p.num=el("span","pnum");p.lbl=el("span","plbl");p.pips=el("div","spips");p.sub=el("div","psub");p.council=el("div","council");
+      var r=el("div","prow");r.append(p.num,p.lbl,p.pips);box.append(h,r,p.sub,p.council);side.append(box);p.box=box}
+    var tm=H.teams[t]||{},ships=tm.ships||0,af=fr?(fr.af[t]||0):(tm.afloat||0),pts=fr?(fr.pts[t]||0):(tm.pts||0),score=pts+af*AF,num,lbl,sub="",stat="",bump=false;
+    if(ph.id==="fleet"){num=ships;lbl="SHIPS\nAT SEA";stat=tm.rdy?"✔ READY":"";sub=tm.cmd&&H.players[tm.cmd]?"CAPTAIN: "+H.players[tm.cmd].name.toUpperCase():"BOT CAPTAIN"}
+    else if(ph.id==="training"){num=tm.reserve||0;lbl="SHELLS\nLOADED";sub="SCORE "+score;bump=true}
+    else if(ph.id==="aim"){var a=bsAimedCount(t),tot=tm.shots||0;num=a+"/"+tot;lbl="SHELLS\nAIMED";stat=tot&&a>=tot?"✔ AIMED":"";sub="SCORE "+score}
+    else{num=score;lbl="SCORE";bump=ph.id==="volley";
+      if(ph.id==="volley"&&fr){var gain=(fr.pts[t]||0)-((H.battle&&H.battle.pts0&&H.battle.pts0[t])||0);sub=gain?"+"+gain+" THIS ROUND":""}
+      else sub="HITS "+(tm.hits||0)+" · SHIPS SUNK "+(tm.sk||0)}
+    p.stat.textContent=stat;p.lbl.textContent=lbl;p.sub.textContent=sub;
+    var pk=ships+":"+af;if(p.pips.dataset.k!==pk){p.pips.dataset.k=pk;p.pips.innerHTML="";for(var i=0;i<ships;i++)p.pips.append(el("span","spip"+(i>=af?" gone":"")))}
+    var prev=p.last;p.num.textContent=num;p.last=num;p.num.classList.toggle("sm",String(num).length>3);
+    if(bump&&typeof num==="number"&&typeof prev==="number"&&num>prev){p.num.classList.remove("bump");void p.num.offsetWidth;p.num.classList.add("bump");var plx=el("div","plus","+"+(num-prev));p.box.append(plx);setTimeout(function(){plx.remove()},1000)}
+    var ms=members(t),cap=ph.id==="fleet"?tm.cmd:null,sig=ms.map(function(u){var g=H.players[u].gen||{};return u+[g.s,g.a,g.b,g.k].join("")+(offline(u)?"0":"1")+(u===cap?"c":"")}).join("|");
+    if(p.council.dataset.sig!==sig){p.council.dataset.sig=sig;p.council.innerHTML="";ms.forEach(function(u){var im=spriteImg(H.players[u].gen,40);im.title=H.players[u].name;if(offline(u))im.style.opacity=".35";if(u===cap)im.classList.add("cmd");p.council.append(im)})}
+  });
+}
+function bsStandTable(st,rp){
+  var tb=el("table","stand"),hr=el("tr"),AF=SETTINGS.BS_AFLOAT_POINTS;
+  (rp?["","TEAM","THIS ROUND","SHIPS AFLOAT","SCORE"]:["","TEAM","HITS","SHIPS SUNK","SHIPS AFLOAT (+"+AF+" EACH)","SCORE"]).forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
+  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk","#"+(i+1)),n);
+    if(rp)r.append(el("td",null,"+"+(rp[s.t]||0)),el("td",null,s.afloat+"/"+s.ships),el("td","sc",s.score));
+    else r.append(el("td",null,s.hits),el("td",null,s.sk),el("td",null,s.afloat+"/"+s.ships),el("td","sc",s.score));
+    tb.append(r)});
+  return tb;
+}
+function bsOverlay(){
+  var ov=H.g.over,ph=H.phase;ov.innerHTML="";ov.className="gover";ov.dataset.k="";
+  if(ph.id!=="final")return;
+  var st=bsStandings(H.teams),card=el("div","scard");ov.classList.add("on");
+  if(st.length){var w=st[0],ban=el("div","winner");ban.style.setProperty("--tc",teamDef(w.t).color);ban.append(el("div","wv","VICTORY!"));var nm=el("div","wn");nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));ban.append(nm);
+    var cn=el("div","council");members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))});ban.append(cn);card.append(ban)}
+  card.append(bsStandTable(st,null));ov.append(card);
+}
+function renderVolleyFrame(force){
+  var B=H.battle,ph=H.phase;if(!B||!B.bs||B.round!==ph.round||!H.g||!H.g.bs)return;
+  var fr=bsFrame(B,battleClock(ph)),sig=[fr.stage,fr.cur,fr.applied,fr.mn,fr.cur>=0&&fr.p>=BS_HIT_AT?1:0,fr.cur>=0&&B.ev["e"+fr.cur].fl&&fr.p>BS_T.sink/(BS_T.sink+BS_T.fleet)?1:0].join(":");
+  if(!force&&sig===H.g.sig)return;H.g.sig=sig;
+  bsPanels(fr);bsCaption(B,fr);bsRecap(B,fr);
+}
+function bsGunners(g){return cells(g).map(function(x){var u=x.slice(x.indexOf(":")+1),p=H.players[u];return u==="-"||!u?"AUTO-AIM":p?p.name.toUpperCase():"A STUDENT"})}
+function bsCaption(B,fr){ // one line under the ocean that says what is happening right now
+  var cap=H.g.cap;cap.innerHTML="";cap.className="gcap";var main=el("span","gct"),right=el("span","gcr");cap.append(main,right);
+  if(fr.stage==="intro"){var n=0;keys(B.shots).forEach(function(t){n+=keys(B.shots[t]).length});cap.classList.add("hot");main.append(el("span",null,n?"VOLLEY! "+pl(n,"SHELL","SHELLS")+" INCOMING!":"NO SHELLS THIS ROUND."));
+    keys(B.shots).sort().forEach(function(t){var r=el("span","rchip");r.append(crestEl(t),el("span",null,String(keys(B.shots[t]).length)));main.append(r)});return}
+  if(fr.stage==="splash"){main.append(el("span",null,fr.ms.length?"SPLASH! "+pl(fr.mn,"SHELL","SHELLS")+" HIT OPEN WATER.":"NO MISSES!"));right.textContent=B.n?"NOW THE HITS...":"NO HITS THIS ROUND";return}
+  if(fr.stage==="recap"){cap.classList.add("hot");main.append(el("span",null,"ROUND OVER"));
+    teamIds().filter(function(t){return (B.rp||{})[t]}).sort(function(a,b){return B.rp[b]-B.rp[a]}).forEach(function(t){var r=el("span","rchip up");r.append(crestEl(t),el("span",null,"+"+B.rp[t]));main.append(r)});
+    right.textContent="POINTS THIS ROUND";return}
+  var v=B.ev["e"+fr.cur];if(!v)return;var by=cells(v.by);
+  if(v.k==="hit"){var landed=fr.p>=BS_HIT_AT;cap.classList.add(landed?"won":"hot");by.forEach(function(t){main.append(crestEl(t))});
+    main.append(el("span",null,landed?"HIT AT "+cname(v.c)+"!":"INCOMING AT "+cname(v.c)+"..."));right.textContent=landed?"SHOT BY "+bsGunners(v.g).join(" + "):"";return}
+  var own=teamDef(v.t).name.toUpperCase();cap.classList.add("cap");
+  if(v.fl&&fr.p>BS_T.sink/(BS_T.sink+BS_T.fleet)){main.append(crestEl(v.t),el("span",null,own+"'S WHOLE FLEET HAS SUNK!"));right.textContent="THEY CAN STILL FIRE AND SCORE";return}
+  by.forEach(function(t){main.append(crestEl(t))});
+  main.append(el("span",null,"SUNK! "+by.map(function(t){return teamDef(t).name.toUpperCase()}).join(" + ")+" SANK "+own+"'S "+v.n+"!"));right.textContent="+"+SETTINGS.BS_SINK_POINTS+" BONUS";
+}
+function bsRecap(B,fr){
+  var ov=H.g.over,k=(fr.stage==="recap"?"r":"-")+B.round;if(ov.dataset.k===k)return;ov.dataset.k=k;
+  ov.innerHTML="";ov.className="gover";if(fr.stage!=="recap")return;
+  ov.classList.add("on");var card=el("div","scard");card.append(el("div","sh",B.end?"GAME OVER!":"ROUND "+B.round+" RESULTS"));
+  if(B.end)card.append(el("div","finr",B.why==="fleet"?(B.alive===1?"ONLY ONE FLEET IS STILL AFLOAT.":"EVERY FLEET HAS SUNK."):"THAT WAS THE FINAL ROUND."));
+  card.append(bsStandTable(bsStandings(H.teams),B.rp||{}));ov.append(card);
+}
+function seaFxLoop(){
+  H.seaRAF=0;var ph=H.phase,B=H.battle;
+  if(!H.g||!H.g.bs||!ph||ph.id!=="volley"||!B||!B.bs||B.round!==ph.round||!$("hGame").classList.contains("on"))return;
+  try{seaVolleyDraw(B,battleClock(ph))}catch(err){if(!H.fxErr){H.fxErr=1;console.error(err)}}
+  H.seaRAF=requestAnimationFrame(seaFxLoop);
+}
+function startSeaFx(){if(!H.seaRAF)H.seaRAF=requestAnimationFrame(seaFxLoop)}
+function seaVolleyDraw(B,e){
+  var M=H.map||{},S=seaFit(H.g.cv,M.W,M.H);if(!S)return;
+  var fr=bsFrame(B,e),i;seaSound(B,fr);
+  seaDraw(S,fr.st,{e:e});
+  // incoming: every team's crosshairs stay up until that shell lands
+  if(fr.stage!=="recap"){var n=0;keys(B.shots).sort().forEach(function(t){var col=teamDef(t).color;keys(B.shots[t]).forEach(function(c){var k=n++;if(fr.landed[c])return;var p=cxy(c),q=clamp((e-(k%50)*.035)/.35,0,1);if(q>0)seaReticle(S,p[0],p[1],col,q*(.8+.2*Math.sin(e*9+k)),.09)})})}
+  // misses splash in one after another
+  for(i=0;i<fr.mn;i++){var t0=B.intro+B.sp*.85*i/Math.max(1,fr.ms.length),q=(e-t0)/.7;if(q>=0&&q<1){var mp=cxy(fr.ms[i]);seaSplash(S,mp[0],mp[1],q,i)}}
+  if(fr.cur<0)return;
+  var v=B.ev["e"+fr.cur],p=fr.p;
+  if(v.k==="hit"){var c=cxy(v.c);
+    if(p<BS_HIT_AT)seaShell(S,c[0],c[1],p/BS_HIT_AT);
+    else{var q2=(p-BS_HIT_AT)/(1-BS_HIT_AT);seaBoom(S,c[0],c[1],clamp(q2*1.6,0,1),fr.cur);seaPop(S,c[0],c[1]-.9,"HIT!","#ffcd75",q2,1.1)}
+    return;
+  }
+  var cl=cells(v.c).map(cxy),mx=0,my=0;cl.forEach(function(q){mx+=q[0];my+=q[1]});mx/=cl.length;my/=cl.length;
+  var spl=BS_T.sink/(BS_T.sink+(v.fl?BS_T.fleet:0)),ps=p/spl;
+  if(ps<BS_SINK_AT){var bl=Math.floor(e*10)%2;S.c.globalAlpha=.65;cl.forEach(function(q){seaRect(S,q[0],q[1],0,0,1,1,bl?"#ffffff":"#e43b44")});S.c.globalAlpha=1}
+  else if(ps<1){var q3=(ps-BS_SINK_AT)/(1-BS_SINK_AT);cl.forEach(function(q,j){seaBoom(S,q[0],q[1],clamp(q3*2-j*.12,0,1),fr.cur*7+j)});seaPop(S,mx,my-1,"SUNK!","#ff8a80",q3,1.4);
+    cells(v.w).forEach(function(c,j){var wp=cxy(c),qq=q3*2.5-j*.02;if(qq>0&&qq<1)seaSplash(S,wp[0],wp[1],qq,j)})}
+  else seaPop(S,mx,my-1,"FLEET DESTROYED!","#ef7d57",(p-spl)/(1-spl),1);
+}
+function seaSound(B,fr){ // sound effects follow the animation; nothing plays for moments before the page loaded
+  var v=fr.cur>=0?B.ev["e"+fr.cur]:null,hitp=v?(fr.p>=(v.k==="hit"?BS_HIT_AT:bsSinkAt(v))?1:0):0,key=B.round+":"+fr.stage+":"+fr.cur+":"+hitp,prev=H.seaKey;
+  if(key!==prev){H.seaKey=key;
+    if(prev!=null||(fr.stage==="intro"&&battleClock(H.phase)<1.5)){
+      if(fr.stage==="intro")sfx("reveal");
+      else if(fr.stage==="recap")sfx("recap");
+      else if(v){if(v.k==="hit")sfx(hitp?"boom":"whistle");else if(hitp)sfx("sink")}
+    }
+  }
+  if(v&&v.k==="sink"&&v.fl){var k2=B.round+":"+fr.cur+":fl";if(fr.p>=BS_T.sink/(BS_T.sink+BS_T.fleet)&&H.seaFl!==k2){H.seaFl=k2;sfx("fleet")}}
+  if(fr.stage==="splash"){var m=B.round+":"+fr.mn;if(H.seaMn!==m){var was=H.seaMn;H.seaMn=m;if(was&&was.split(":")[0]===String(B.round)&&Date.now()-(H.seaSpT||0)>90){H.seaSpT=Date.now();sfx("splash")}}}
+}
+
+// #####################################################################
+//  BATTLESHIP: STUDENT IPADS
+// #####################################################################
+var SEA={key:"",mine:{},S:null,cv:null};
+function myFleet(){var f=P.orders&&P.orders.fleet;return keys(f).sort().map(function(id){return {id:id,c:cells(f[id].c),n:f[id].n}})}
+function myOwnSet(){var s={};myFleet().forEach(function(sh){sh.c.forEach(function(c){s[c]=1})});return s}
+function myDeal(){var o=P.orders,ph=P.phase;return (o&&ph&&o.r===ph.round&&o.deal&&o.deal[DB.uid])||0}
+function mateAims(){var out={},ph=P.phase;keys(P.sugg).forEach(function(u){if(u===DB.uid)return;var a=P.sugg[u];if(a&&ph&&a.r===ph.round)keys(a.c).forEach(function(c){out[c]=u})});return out}
+function seaRender(){
+  var t=myTeam(),ph=P.phase,M=P.map||{};if(!t||!ph)return;
+  show("pSea");
+  $("sTeam").innerHTML=crestSVG(t,30);$("sTeam").append(el("span",null,teamName(P.teams,t)+(ph.fin?" · FINAL ROUND!":"")));
+  var tm=P.teams[t]||{},cap=tm.cmd===DB.uid,cn=tm.cmd&&P.players[tm.cmd];
+  $("sRole").textContent=ph.id==="fleet"?(cap?"YOU ARE YOUR TEAM'S CAPTAIN":"MEET YOUR FLEET"):"AIM YOUR SHELLS";
+  $("sRole").classList.toggle("me",ph.id==="aim"||cap);
+  var key=t+":"+ph.round+":"+ph.id;
+  if(SEA.key!==key){SEA.key=key;var a=P.sugg[DB.uid];SEA.mine=(ph.id==="aim"&&a&&a.r===ph.round&&a.c)?Object.assign({},a.c):{}}
+  var box=$("sMap");
+  if(!SEA.cv||!box.contains(SEA.cv)){box.innerHTML="";SEA.cv=document.createElement("canvas");box.append(SEA.cv);SEA.cv.addEventListener("click",seaTap)}
+  if(M.W)box.style.aspectRatio=(M.W+1)+"/"+(M.H+1);
+  seaDrawP();
+  var ctl=$("sCtl");ctl.innerHTML="";
+  if(ph.id==="fleet")fleetCtl(ctl,t,tm,cap,cn);else aimCtl(ctl,t);
+}
+function seaDrawP(){
+  var t=myTeam(),M=P.map||{},ph=P.phase;if(!SEA.cv||!t||!M.W||!ph)return;
+  var S=seaFit(SEA.cv,M.W,M.H);if(!S)return;SEA.S=S;
+  seaDraw(S,seaShown(M,P.battle,ph),{fleet:myFleet(),tc:teamDef(t).color});
+  if(ph.id==="aim"){var ma=mateAims();keys(ma).forEach(function(c){var p=cxy(c);seaReticle(S,p[0],p[1],"#f4f4f4",.9,.07)});
+    keys(SEA.mine).forEach(function(c){var p=cxy(c);seaReticle(S,p[0],p[1],"#ffcd75",1,.12)})}
+}
+function seaTap(e){
+  var S=SEA.S,ph=P.phase,t=myTeam();if(!S||!ph||!t||ph.id!=="aim")return;
+  if(ph.paused){toast("THE GAME IS PAUSED");return}
+  var r=SEA.cv.getBoundingClientRect(),px=(e.clientX-r.left)*SEA.cv.width/r.width,py=(e.clientY-r.top)*SEA.cv.height/r.height;
+  var x=Math.floor((px-S.ox)/S.cs),y=Math.floor((py-S.oy)/S.cs);if(x<0||y<0||x>=S.W||y>=S.H)return;
+  var c=ck(x,y),n=myDeal(),st=seaShown(P.map,P.battle,ph);
+  if(SEA.mine[c])delete SEA.mine[c];
+  else{
+    if(!n){toast("YOU HAVE NO SHELLS THIS ROUND");return}
+    if(st.s[c]){toast(cname(c)+" HAS ALREADY BEEN FIRED ON");return}
+    if(myOwnSet()[c]){toast("THAT'S YOUR OWN SHIP!");return}
+    if(mateAims()[c]){toast("A TEAMMATE IS ALREADY AIMING AT "+cname(c));return}
+    if(keys(SEA.mine).length>=n){toast("ALL YOUR SHELLS ARE AIMED. TAP A GOLD CROSSHAIR TO TAKE ONE BACK.");return}
+    SEA.mine[c]=1;
+  }
+  DB.set(roomP()+"/sugg/"+t+"/"+DB.uid,{r:ph.round,c:SEA.mine}).catch(function(err){console.error(err);toast("COULDN'T SAVE. CHECK THE WI-FI.")});
+  seaRender();
+}
+function aimCtl(box,t){
+  var n=myDeal(),a=keys(SEA.mine).length,top=el("div","ostat"),stc=function(v,k){var d=el("div","ostatc");d.append(el("b",null,String(v)),el("span",null,k));return d};
+  top.append(stc(n,"YOUR\nSHELLS"),stc(a+"/"+n,"AIMED"));box.append(top);
+  var pane=el("div","opane");
+  if(!n){pane.append(el("div","obig","NO SHELLS THIS ROUND"),el("p","ohelp","Your team's shells went to teammates this round. Watch their crosshairs on the map. Answer more questions next round to earn shells of your own!"))}
+  else{
+    pane.append(el("div","obig",a>=n?"ALL AIMED!":"TAP THE OCEAN TO AIM"));
+    var tips=el("div","otips"),tip=function(c,txt){var d=el("div","otip");var sw=el("i");sw.style.borderColor=c;d.append(sw,el("span",null,txt));return d};
+    tips.append(tip("#ffcd75","Gold crosshair: your shell. Tap it again to take it back."),tip("#f4f4f4","White crosshair: a teammate's shell."),tip("#e43b44","Red peg: a hit on a ship that hasn't sunk yet. Try the squares next to it!"));
+    pane.append(tips);
+    if(a>=n)pane.append(el("p","ohelp ctr","Nice! Your shells fire when the timer runs out, or sooner if everyone is ready."));
+  }
+  box.append(pane);
+  if(a){var mt=el("div");mt.append(el("div","lbl","YOUR TARGETS"));keys(SEA.mine).sort().forEach(function(c){mt.append(el("span","aimc",cname(c)))});box.append(mt)}
+  var ma=mateAims(),by={};keys(ma).forEach(function(c){(by[ma[c]]=by[ma[c]]||[]).push(c)});
+  if(keys(by).length){var tw=el("div");tw.append(el("div","lbl","TEAMMATES' TARGETS"));keys(by).forEach(function(u){var r=el("div","oline");r.append(el("span",null,(P.players[u]?P.players[u].name:"Teammate")+": "+by[u].map(cname).join(", ")));tw.append(r)});box.append(tw)}
+  box.append(el("p","ohelp sm","Shells nobody aims before time runs out are aimed automatically."));
+}
+function fleetCtl(box,t,tm,cap,cn){
+  var pane=el("div","opane");pane.append(el("div","obig","YOUR FLEET"),el("p","ohelp","Your ships are hidden somewhere in this ocean. Only your team can see them, so keep their spot a secret!"));
+  myFleet().forEach(function(sh){pane.append(el("div","oline",sh.n+": "+cname(sh.c[0])+" to "+cname(sh.c[sh.c.length-1])))});
+  box.append(pane);
+  var left=Math.max(0,SETTINGS.BS_SHUFFLES-(tm.shuf||0)),mine=P.sugg[DB.uid]||{},busy=(mine.sh||0)>(tm.shuf||0);
+  if(!cap){box.append(el("p","onote",cn?"Captain "+cn.name+" can shuffle your fleet to a new random spot before training starts.":"Training starts soon."));return}
+  var p2=el("div","opane");p2.append(el("div","obig",tm.rdy?"READY!":"CAPTAIN'S CHOICE"),el("p","ohelp",tm.rdy?"Your fleet is set. Training starts soon.":"Don't like where your fleet is? Shuffle it to a new random spot. When you're happy, press READY."));
+  if(!tm.rdy){var r=el("div","obtns"),sb=el("button","btn sec",busy?"SHUFFLING...":"SHUFFLE ("+left+" LEFT)"),rb=el("button","btn go","READY");sb.disabled=!left||busy;
+    sb.onclick=function(){sb.disabled=true;DB.set(roomP()+"/sugg/"+t+"/"+DB.uid,{sh:(tm.shuf||0)+1}).catch(function(err){console.error(err);toast("COULDN'T SHUFFLE. TRY AGAIN.")})};
+    rb.onclick=function(){rb.disabled=true;DB.set(roomP()+"/sugg/"+t+"/"+DB.uid,{sh:tm.shuf||0,rdy:true}).catch(function(err){console.error(err);toast("COULDN'T SAVE. TRY AGAIN.")})};
+    r.append(sb,rb);p2.append(r)}
+  box.append(p2);
+}
+function bsMsg(t){
+  var ph=P.phase;
+  $("msgTeam").innerHTML="";$("msgTeam").append(teamBanner(t));
+  var tl=$("msgTiles");tl.innerHTML="";$("msgFeed").innerHTML="";P.feedSig=null;
+  function tile(v,k){var x=el("div","tile");x.append(el("span","v",v),el("span","k",k));return x}
+  if(ph.id==="volley"){$("msgH").textContent="VOLLEY!";$("msgP").textContent="Every shell fires at once. Watch the projector! Your team's shots show up here as they land.";bsFeed()}
+  else if(ph.id==="final"){
+    var st=bsStandings(P.teams),rank=1+st.findIndex(function(s){return s.t===t}),me=st[rank-1]||{};
+    $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!";
+    var g=el("div","tiles");g.append(tile(String(me.score||0),"your team's score"),tile((me.afloat||0)+"/"+(me.ships||0),"ships still afloat"));tl.append(g);
+    var box=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);
+      r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.score+(s.score===1?" point":" points")));box.append(r)});tl.append(box);
+  }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent=""}
+  show("pMsg");
+}
+function bsFeed(){
+  var B=P.battle,ph=P.phase,t=myTeam();if(!B||!B.bs||!t||!ph||B.round!==ph.round)return;
+  var fr=bsFrame(B,battleClock(ph)),items=[],mine=(B.shots&&B.shots[t])||{},own={},n=keys(mine).length,me=keys(mine).filter(function(c){return mine[c]===DB.uid}).length;
+  myFleet().forEach(function(sh){sh.c.forEach(function(c){own[c]=sh.n})});
+  var names=function(list){return list.map(function(x){return "Team "+teamDef(x).name}).join(" and ")};
+  items.push({cls:"info",txt:n?"Your team fired "+pl(n,"shell","shells")+(me?" (you aimed "+me+")":"")+".":"Your team had no shells this round."});
+  if(fr.stage==="ev"||fr.stage==="recap"){var mm=fr.ms.filter(function(c){return mine[c]!==undefined}).length;if(mm)items.push({cls:"info",txt:pl(mm,"shell","shells")+" splashed into open water."})}
+  for(var i=0;i<fr.applied;i++){var v=B.ev["e"+i],by=cells(v.by),ours=by.indexOf(t)>=0;
+    if(v.k==="hit"){
+      if(ours)items.push({cls:"good",txt:"HIT! "+(mine[v.c]===DB.uid?"Your shell":"Your team")+" hit "+cname(v.c)+"!"+(by.length>1?" "+names(by.filter(function(x){return x!==t}))+" hit it too.":"")});
+      if(own[v.c])items.push({cls:"bad",txt:"Your "+own[v.c].toLowerCase()+" was hit at "+cname(v.c)+"!"});
+    }else{
+      if(ours)items.push({cls:"good",txt:"SUNK! Your team sank Team "+teamDef(v.t).name+"'s "+v.n.toLowerCase()+"! +"+SETTINGS.BS_SINK_POINTS+" bonus."});
+      if(v.t===t){items.push({cls:"bad",txt:"Your "+v.n.toLowerCase()+" was sunk by "+names(by)+"."});if(v.fl)items.push({cls:"info",txt:"Your whole fleet is gone, but your team can still fire shells and score points!"})}
+    }
+  }
+  if(fr.stage==="recap"){var tm=P.teams[t]||{};items.push({cls:"info",txt:"This round: +"+pl((B.rp||{})[t]||0,"point","points")+". Team score: "+bsScore(tm)+"."})}
+  var sig=items.map(function(x){return x.txt}).join("|");if(sig===P.feedSig)return;P.feedSig=sig;
+  var f=$("msgFeed");f.innerHTML="";items.forEach(function(x){f.append(el("div","feed "+x.cls,x.txt))});
+}
+window.addEventListener("resize",function(){
+  if(H.code&&isBS(H.conf)){if(H.g&&H.g.bs&&H.phase&&H.phase.id!=="volley")seaStatic()}
+  else if(P.phase&&isBS(P.conf)&&$("pSea").classList.contains("on"))seaDrawP();
+});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(H.code&&isBS(H.conf))seaStatic();else if(P.phase&&isBS(P.conf)&&$("pSea").classList.contains("on"))seaDrawP()});
+
+// =====================================================================
 //  START
 // =====================================================================
 (function boot(){
@@ -2967,7 +3685,7 @@ $("botRm").onclick=function(){removeBots()};
   if(room.length===4){join(room);return}
   landing();
 })();
-window.__gc={H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD};
+window.__gc={SEA:SEA,bsFrame:bsFrame,H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD};
 })();
 </script>
 </body>
