@@ -91,6 +91,16 @@ var SETTINGS = {
   BS_SINK_POINTS: 2,        // bonus for each team whose shells finished off a ship
   BS_AFLOAT_POINTS: 3,      // added for each of your ships still afloat (counted in the score all game long)
 
+  // Skill reports. Every answer is counted either way; the switches only decide
+  // what is shown when the game ends. The host can change both on the setup
+  // screen (remembered on that computer) or in Settings during a game.
+  STUDENT_REPORTS: true,    // each student sees their own results by skill on their iPad
+  CLASS_SUMMARY: true,      // the projector shows the class's results by skill (no names)
+  REPORT_STRONG: 80,        // percent right on the first try to count as STRONG
+  REPORT_OK: 50,            // ...as GETTING THERE (below this: PRACTICE THIS)
+  REPORT_MIN_QUESTIONS: 3,  // fewer first tries than this on a skill: NOT ENOUGH YET
+  REPORT_MOST_MISSED: 10,   // how many most-missed questions the class summary lists
+
   // Housekeeping
   ROOM_MAX_AGE_HOURS: 3,    // rooms older than this are deleted when a new game starts (keep at 3 or more: the security rules use 3 hours)
   QUESTION_SOURCE: "Grammar_Quest.html"
@@ -631,6 +641,108 @@ table.stand{border-collapse:collapse;width:100%}
 .stand td.sc{font-size:1.5em;color:var(--gold)}
 .finr{font-family:"PX",monospace;color:var(--orange);text-align:center;font-size:.9em;margin:-.2em 0 .7em}
 @media (max-width:520px){h1{font-size:20px}.title{font-size:24px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}}
+/* ---------- skill reports ---------- */
+.bchip{font-family:"PX",monospace;font-size:.6em;padding:.45em .6em;border:2px solid #000;line-height:1.3;white-space:nowrap;color:#000;display:inline-block}
+.bchip.strong{background:#38b764}.bchip.ok{background:var(--gold)}.bchip.prac{background:var(--orange)}.bchip.few{background:var(--slate);color:#fff}
+.srep{background:var(--panel);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:1em;margin:1.4em 0;text-align:left;font-size:16px;scroll-margin-top:12px}
+.srep .shd{display:flex;gap:.7em;align-items:center;margin-bottom:.7em}
+.srep .srh{font-family:"PX",monospace;font-size:.9em;color:var(--cyan);line-height:1.5}
+.srep .ss{color:var(--mute);font-size:.85em;margin-top:.3em;line-height:1.45}
+.srep .sov{background:#000;border:3px solid var(--panel2);padding:.7em .8em;font-size:1em;line-height:1.45;margin-bottom:.4em;color:var(--paper)}
+.skr{background:var(--panel2);border:3px solid #000;padding:.6em .7em;margin:.5em 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35em .6em;align-items:center}
+.skr .n{font-family:"PX",monospace;font-size:.72em;line-height:1.5;color:var(--paper)}
+.skr .bchip{justify-self:end}
+.skr .d{font-size:.92em;color:#d7dfe6;line-height:1.4}
+.skr .f{grid-column:1/-1;font-size:.85em;color:var(--lime)}
+.lv{justify-self:end;font-family:"PX",monospace;font-size:.55em;color:var(--mute);display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.lv i{width:1.1em;height:1.1em;background:#1a1c2c;border:2px solid #000;display:inline-block}.lv i.on{background:var(--cyan)}
+.snext{background:#000;border:3px solid var(--gold);padding:.8em .9em;margin-top:.9em;line-height:1.5}
+.snext b{font-family:"PX",monospace;font-size:.75em;font-weight:400;color:var(--gold);display:block;margin-bottom:.4em;line-height:1.5}
+.snext p{margin:.3em 0 0;font-size:.95em;color:#d7dfe6}
+.sfoot{font-size:.8em;color:var(--mute);margin-top:.8em;line-height:1.45}
+.srepjump{display:block;margin:0 auto 4px}
+#byeRep{max-width:640px;margin:10px auto 0}
+/* projector: reports screen */
+.rep{position:fixed;inset:0;z-index:86;background:var(--bg);overflow-y:auto;display:none;padding:0 1.5em 3em}
+.rep.on{display:block}
+.rtop{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:.6em;flex-wrap:wrap;padding:.8em 0;border-bottom:.15em solid #000;margin-bottom:1em}
+.rtop .btn{font-size:.72em;padding:.8em 1em;min-height:0;box-shadow:0 .25em 0 #000}
+.rtt{flex:1;min-width:12em}.rtt .px{font-size:1.3em;color:var(--gold);text-shadow:.1em .1em 0 #000}.rtt small{display:block;color:var(--mute);font-size:.8em;margin-top:.3em}
+.rtab{background:var(--panel2);color:var(--paper)}.rtab.on{background:var(--gold);color:#000}
+.rh{font-family:"PX",monospace;font-size:.9em;color:var(--cyan);margin:1.4em 0 .6em;line-height:1.5}
+.rtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}
+.rtile{background:#000;border:.15em solid var(--panel2);padding:.8em;text-align:center}
+.rtile b{display:block;font-family:"PX",monospace;font-weight:400;font-size:1.5em;color:var(--gold);margin-bottom:.4em}.rtile span{font-size:.8em;color:var(--mute)}
+.rtbl{border-collapse:collapse;width:100%;background:#000;border:.15em solid #000}
+.rtbl th{font-family:"PX",monospace;font-weight:400;font-size:.55em;color:var(--mute);text-align:left;padding:.7em .8em;line-height:1.5;vertical-align:bottom;background:#11131f}
+.rtbl td{padding:.5em .8em;border-top:.1em solid var(--panel2);font-size:.95em;vertical-align:middle}
+.rtbl td small{display:block;font-size:.75em;color:var(--mute);margin-top:.15em}
+.rtbl td.sn{font-weight:700;color:var(--paper)}.rtbl td.std{font-family:ui-monospace,Menlo,monospace;font-size:.8em;color:#d7dfe6;white-space:nowrap}
+.rtbl td.num{white-space:nowrap;color:#d7dfe6}
+.rtbl td.pc{min-width:9em}.pv{font-family:"PX",monospace;font-size:.8em;color:var(--gold)}
+.pbar{height:.5em;background:var(--panel2);margin-top:.35em}.pbar i{display:block;height:100%}
+.dist{display:flex;min-width:12em;height:1.6em;border:.1em solid #000}
+.dist .seg{display:flex;align-items:center;justify-content:center;font-family:"PX",monospace;font-size:.6em;color:#000;min-width:1.8em}
+.dist .seg.strong{background:#38b764}.dist .seg.ok{background:var(--gold)}.dist .seg.prac{background:var(--orange)}.dist .seg.few{background:var(--slate);color:#fff}.dist .seg.none{flex:1;color:var(--mute);background:#1a1c2c}
+.blegend{display:flex;flex-wrap:wrap;gap:.5em 1.4em;margin:.7em 0 0;font-size:.85em;color:var(--mute)}.bli{display:inline-flex;align-items:center;gap:.5em}
+.rnote{color:var(--mute);font-size:.9em;line-height:1.5;margin:0}
+.rrow{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin-bottom:.8em}.rrow .sp{flex:1}.rrow .rnote{flex:1;min-width:16em}
+.rrow .btn{font-size:.72em;padding:.8em 1em;min-height:0;box-shadow:0 .25em 0 #000}
+.mlist{display:grid;gap:.5em}
+.mrow{display:flex;align-items:center;gap:.9em;background:var(--panel2);border:.15em solid #000;padding:.6em .8em}
+.mrow .mrk{font-family:"PX",monospace;font-size:.75em;color:var(--gold);min-width:2.4em}
+.mrow .mt{flex:1;min-width:0}.mrow .ms{font-family:"PX",monospace;font-size:.55em;color:var(--cyan);line-height:1.5}.mrow .mp{font-size:.95em;line-height:1.4;color:var(--paper);margin-top:.2em}
+.mrow .mm{white-space:nowrap;color:var(--orange);font-size:.9em}
+.mrow .btn{font-size:.65em;padding:.7em .9em;min-height:0;box-shadow:0 .25em 0 #000}
+.rwarn{max-width:44em;margin:2em auto}.rwarn h2{color:var(--orange)}
+.rscroll{overflow-x:auto}
+.rtbl.stu th.sk{min-width:7em;max-width:10em;text-align:center;padding:.7em .5em}
+.rtbl.stu td.bc{min-width:5em}
+.rtbl.stu tr.click{cursor:pointer}.rtbl.stu tr.click:hover td.snm,.rtbl.stu tr.click:hover td.tcr,.rtbl.stu tr.click:hover td.num,.rtbl.stu tr.click:hover td.bc:not(.strong):not(.ok):not(.prac):not(.few){background:#1f2440}
+.rtbl td.snm{white-space:nowrap}.rtbl td.snm img{width:1.6em;height:1.6em;vertical-align:middle;margin-right:.5em}
+.rtbl td.tcr svg{display:inline-block!important}
+.rtbl td.bc{text-align:center;font-family:"PX",monospace;font-size:.65em;color:var(--slate);white-space:nowrap}
+.rtbl td.bc.strong{background:#38b764;color:#000}.rtbl td.bc.ok{background:var(--gold);color:#000}.rtbl td.bc.prac{background:var(--orange);color:#000}.rtbl td.bc.few{background:var(--slate);color:#fff}
+.rtbl.stu tr.click:hover td.bc{filter:brightness(1.15)}
+.rdetail{max-width:46em;margin:0 auto}.rep .srep{font-size:1.05em}.rep .srep img{width:3em;height:3em}
+/* projector: one question at a time */
+.qshow{position:fixed;inset:0;z-index:87;background:var(--bg);display:none;flex-direction:column}
+.qshow.on{display:flex}
+.qstop{display:flex;align-items:baseline;gap:1em;flex-wrap:wrap;padding:.8em 1.5em;background:#000;border-bottom:.15em solid #000}
+.qstop .px{font-size:.9em;color:var(--cyan);line-height:1.5}.qstop .st{margin-left:auto;color:var(--mute);font-size:.95em}
+.qsbody{flex:1;overflow-y:auto;display:flex;padding:1.5em 3em 2em}
+.qshow .hbar{position:static}
+.qv{max-width:60em;width:100%;margin:auto}
+.qvp{font-family:"PX",monospace;font-size:1em;color:var(--gold);line-height:1.6;margin-bottom:.9em}
+.qvs{font-size:2.1em;line-height:1.6;color:var(--paper);background:#000;border:.08em solid var(--panel2);padding:.45em .7em}
+.qvs.qvpara{font-size:1.5em}.qvs.qvlong{font-size:1.22em;line-height:1.55}
+.qvs sup{font-family:"PX",monospace;font-size:.45em;color:var(--mute);margin-right:.25em;vertical-align:.6em}
+.qmk{color:#000;background:var(--lime);font-weight:800;padding:0 .12em;margin-left:.04em;border-radius:.1em}
+.qbad{background:var(--red);color:#fff;padding:0 .15em;box-shadow:0 .08em 0 #ffb3a8}
+.qsn.qgood{background:rgba(56,183,100,.35);outline:.08em solid var(--lime)}
+.qvq{font-size:1.5em;line-height:1.55;color:var(--paper);background:#000;border-left:.25em solid var(--gold);padding:.4em .7em;margin-bottom:.6em}.qvq.long{font-size:1.2em}
+.qvo{display:grid;gap:.5em;margin-top:.8em}
+.qopt{display:flex;gap:.8em;align-items:flex-start;background:var(--panel2);border:.12em solid #000;padding:.5em .8em;font-size:1.4em;line-height:1.4}
+.qopt .ql{font-family:"PX",monospace;font-size:.65em;color:var(--gold);min-width:1.6em;padding-top:.35em}.qopt .qt{flex:1}
+.qopt.qgood{background:#1f5c38;border-color:var(--lime)}
+.qck{color:var(--lime);font-weight:800}
+.qvp2{font-size:1.25em;color:#d7dfe6;margin:.9em 0 .2em;line-height:1.45}
+.qvok{font-family:"PX",monospace;font-size:.85em;color:var(--lime);margin-top:.9em;line-height:1.6}
+.qvex{margin-top:1em;background:#000;border:.12em solid var(--lime);padding:.7em 1em;font-size:1.25em;line-height:1.5}
+.qvex p{margin:0 0 .4em}.qvex p:last-child{margin:0}.qvex .qvr{font-size:.78em;color:var(--mute)}
+/* projector: class summary beside the final results */
+.side.fin>.tpanel,.side.fin>.blog{display:none!important}
+.csbox{display:none;background:#000;border:.2em solid #000;box-shadow:.3em .3em 0 #000;outline:.12em solid var(--panel2);padding:.8em .9em}
+.side.fin>.csbox{display:block}
+.csh{font-family:"PX",monospace;font-size:.8em;color:var(--cyan);line-height:1.5}
+.csbig{display:flex;align-items:baseline;gap:.5em;margin:.5em 0 .7em}.csbig b{font-family:"PX",monospace;font-weight:400;font-size:1.6em;color:var(--gold)}.csbig span{font-size:.7em;color:var(--mute);line-height:1.35}
+.css{font-family:"PX",monospace;font-size:.5em;color:var(--mute);margin:.6em 0 .2em;line-height:1.5}
+.csrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2em .5em;margin:.45em 0;font-size:.85em;align-items:baseline}
+.csrow .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--paper)}
+.csrow .v{font-family:"PX",monospace;font-size:.75em;color:var(--gold)}
+.csrow .bar{grid-column:1/-1;height:.4em;background:var(--panel2)}.csrow .bar i{display:block;height:100%}
+.csbtns{display:flex;flex-direction:column;gap:.5em;margin-top:.8em}
+.csbtns .btn{font-size:.6em;padding:.8em .6em;min-height:0;box-shadow:0 .25em 0 #000}
 </style>
 </head>
 <body>
@@ -642,6 +754,7 @@ table.stand{border-collapse:collapse;width:100%}
   <div id="practiceNote"></div>
   <div class="landbtns">
     <button class="btn big" id="goRejoin" style="display:none"></button>
+    <button class="btn big sec" id="goReport" style="display:none">MY SKILL REPORT</button>
     <button class="btn big go" id="goJoin">JOIN A GAME</button>
     <button class="btn big sec" id="goHost">HOST A GAME</button>
   </div>
@@ -678,7 +791,7 @@ table.stand{border-collapse:collapse;width:100%}
   <div class="row"><button class="btn go" id="helpBack">BACK</button></div>
 </div></div>
 
-<div class="screen" id="bye"><div class="wrap bigmsg"><div class="h" id="byeH">GAME OVER</div><p id="byeP"></p><div class="row" style="margin-top:20px"><button class="btn go" id="byeHome">HOME</button></div></div></div>
+<div class="screen" id="bye"><div class="wrap bigmsg"><div class="h" id="byeH">GAME OVER</div><p id="byeP"></p><div class="row" style="margin-top:20px"><button class="btn go" id="byeHome">HOME</button></div><div id="byeRep"></div></div></div>
 
 <!-- ======================= PLAYER (iPad) ======================= -->
 <div class="screen" id="pJoin"><div class="wrap">
@@ -762,6 +875,7 @@ table.stand{border-collapse:collapse;width:100%}
     <div class="sum" id="skillSum"></div>
   </div>
   <div class="card"><h2 id="timerH">2. TIMERS AND MAP</h2><p>You can change the timers between rounds too.</p><div class="steppers" id="timerSet"></div></div>
+  <div class="card"><h2>3. SKILL REPORTS</h2><p>Every answer is counted either way. These switches decide what is shown when the game ends, and you can change them during the game in Settings. Your own full reports (each student's results and the most-missed questions) are under REPORTS at the end, or in Settings any time.</p><div class="modes" id="repPick"></div></div>
   <div class="row"><button class="btn sec" id="setupBack">BACK</button><button class="btn go big" id="createRoom">CREATE ROOM</button></div>
   <div class="err" id="setupErr"></div>
 </div></div>
@@ -801,6 +915,7 @@ table.stand{border-collapse:collapse;width:100%}
     <span class="sp"></span>
     <button class="btn sec" id="gSound">SOUND: ON</button>
     <button class="btn sec" id="gGear">&#9881; SETTINGS</button>
+    <button class="btn" id="gRep" style="display:none">REPORTS</button>
     <button class="btn warn" id="gEnd">END GAME</button>
   </div>
 </div>
@@ -815,10 +930,34 @@ table.stand{border-collapse:collapse;width:100%}
   </div>
   <h2>SOUND</h2><p>Music plays during training and sound effects play during battles. Sound comes only from this computer, never from student iPads.</p><div class="row" style="justify-content:flex-start" id="dSound"></div>
   <div id="dCq2"><h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div></div>
-  <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone.</p>
+  <h2>SKILL REPORTS</h2><p>Every answer is counted either way. STUDENT REPORTS shows each student their own results on their iPad at the end; CLASS SUMMARY shows the class's results (no names) on the projector at the end. OPEN REPORTS works any time.</p><div class="row" style="justify-content:flex-start" id="dRep"></div>
+  <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone. Bots aren't counted in skill reports.</p>
   <div class="steppers" id="dBots"></div>
   <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="bot1">+1 BOT</button><button class="btn" id="bot5">+5 BOTS</button><button class="btn sec" id="botRm">REMOVE ALL BOTS</button></div>
   <h2>PLAYERS</h2><p>Move a player to another team, or remove them from the game.</p><div id="dPlayers"></div>
+</div>
+
+<!-- skill reports (host): class summary, most-missed questions, each student's results -->
+<div class="rep" id="rep">
+  <div class="rtop">
+    <div class="rtt"><span class="px">SKILL REPORTS</span><small id="repSub"></small></div>
+    <button class="btn rtab" data-tab="class">CLASS SUMMARY</button>
+    <button class="btn rtab" data-tab="students">STUDENTS</button>
+    <button class="btn sec" id="repClose">CLOSE</button>
+  </div>
+  <div id="repBody"></div>
+</div>
+<div class="qshow" id="qshow">
+  <div class="qstop"><span class="px" id="qsInfo"></span><span class="st" id="qsStat"></span></div>
+  <div class="qsbody" id="qsBody"></div>
+  <div class="hbar">
+    <button class="btn sec" id="qsPrev">&#9664; PREVIOUS</button>
+    <button class="btn go" id="qsAns">SHOW ANSWER</button>
+    <button class="btn sec" id="qsNext">NEXT &#9654;</button>
+    <span class="info">Keys: &larr; &rarr; to move, SPACE for the answer, ESC to close</span>
+    <span class="sp"></span>
+    <button class="btn sec" id="qsClose">CLOSE</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -841,7 +980,7 @@ function pl(n,one,many){return n+" "+(n===1?one:many)}
 function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.toggle("on",s[i].id===id)}
 var toastT;function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none"},2800)}
 function loading(msg,sub){$("loadMsg").textContent=msg||"LOADING...";$("loadSub").textContent=sub||"";show("loading")}
-function bye(h,p){$("byeH").textContent=h;$("byeP").textContent=p||"";show("bye")}
+function bye(h,p){$("byeH").textContent=h;$("byeP").textContent=p||"";$("byeRep").innerHTML="";show("bye")}
 function armButton(b,label,fn){ // tap once to arm, again to confirm
   if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.orig;fn();return}
   b.dataset.orig=b.textContent;b.dataset.arm=1;b.textContent=label;
@@ -1358,6 +1497,8 @@ function landing(){
   var n=$("practiceNote");n.innerHTML="";
   var tok=lsGet("gc-token"),rj=$("goRejoin");
   if(tok&&tok.code&&Date.now()-tok.ts<MAXAGE){rj.style.display="";rj.textContent="REJOIN GAME "+tok.code;rj.onclick=function(){join(tok.code)}}else rj.style.display="none";
+  var lr=lastReport(),gr=$("goReport");gr.style.display=lr&&!(tok&&tok.code&&Date.now()-tok.ts<MAXAGE)?"":"none"; // this tab's report from a game that has ended
+  gr.onclick=function(){loading("LOADING YOUR REPORT...");loadBank().then(function(){bye("LAST GAME","");$("byeRep").append(skillReportEl(lr,{who:"me"}))}).catch(bankError)};
   if(PRACTICE){var b=el("div","banner");b.innerHTML="<b>PRACTICE MODE.</b> Firebase isn't connected yet, so the game only works in tabs of this browser on this computer. Open HOST in one tab and JOIN in another to try it. Click <i>Firebase setup help</i> to connect real iPads.";n.append(b)}
   show("land");
 }
@@ -1435,7 +1576,7 @@ function startPlayer(){
   function online(){DB.set(me,true).catch(function(){});DB.onDisconnect(me,null)}
   online();DB.onConn=function(c){if(c&&P.code&&!P.gone)online()};
   DB.get(roomP()+"/prog/"+DB.uid).then(function(v){
-    var pg=P.prog=v||{};pg.n=pg.n||0;pg.r=pg.r||{};pg.f=pg.f||0;pg.fr=pg.fr||{};pg.a=pg.a||0;pg.rq=pg.rq||{};pg.seen=pg.seen||{};pg.st=pg.st||{};pg.tier=pg.tier||1;pg.ts=pg.ts||0;pg.mc=pg.mc||0;pg.cd=pg.cd||0;
+    var pg=P.prog=v||{};pg.n=pg.n||0;pg.r=pg.r||{};pg.f=pg.f||0;pg.fr=pg.fr||{};pg.a=pg.a||0;pg.rq=pg.rq||{};pg.seen=pg.seen||{};pg.st=pg.st||{};pg.tier=pg.tier||1;pg.ts=pg.ts||0;pg.mc=pg.mc||0;pg.cd=pg.cd||0;pg.qa=pg.qa||{};pg.qx=pg.qx||{};pg.qf=pg.qf||{};
     var on=function(path,fn){P.offs.push(DB.on(roomP()+"/"+path,fn))};
     on("meta",function(v){if(v)P.metaSeen=true;else if(P.metaSeen)playerGone("ended")});
     on("kicked/"+DB.uid,function(v){if(v)playerGone("kicked")});
@@ -1454,7 +1595,7 @@ function playerGone(why){
   if(P.gone)return;P.gone=true;P.offs.forEach(function(f){try{f()}catch(e){}});P.offs=[];if(P.ordOff){P.ordOff();P.ordOff=null}if(P.suggOff){P.suggOff();P.suggOff=null}$("cardPop").classList.remove("on");clearInterval(P.timer);$("pPause").classList.remove("on");
   lsSet("gc-token",null);
   if(why==="kicked")bye("YOU WERE REMOVED","The teacher removed you from this game.");
-  else bye("GAME OVER","The teacher ended the game. Thanks for playing!");
+  else{bye("GAME OVER","The teacher ended the game. Thanks for playing!");if(myReportOk()){saveMyReport();$("byeRep").append(skillReportEl(P.prog,{who:"me"}))}}
 }
 function myTeam(){var r=P.roster[DB.uid];return r&&P.teams[r.team]?r.team:null}
 function teamRate(t){var tm=P.teams[t]||{},c=P.conf||{};return (c.tpc!=null?c.tpc:SETTINGS.TROOPS_PER_CORRECT)+(tm.bonus||0)}
@@ -1557,6 +1698,7 @@ function msgScreen(t){
     $("msgP").textContent=ph.id==="final"?(rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!"):"Your team is #"+rank+" of "+st.length+". Next up: more training.";
     var g=el("div","tiles");g.append(tile(fmtTroops(myRoundTroops()),"troops you earned this round"),tile(rank?st[rank-1].terr:0,"territories your team holds"));tl.append(g);
     tl.append(standingsList(P.teams,st,t));
+    if(ph.id==="final")myReportBits(tl);
   }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent="";}
   show("pMsg");
 }
@@ -2049,10 +2191,12 @@ function recordAnswer(k,id,ok,retry){
   p.seen[id]=1;up["seen/"+id]=1;
   if(retry){
     var r=p.rq[id]||{t:0};
-    if(ok){p.f++;p.fr[rk]=(p.fr[rk]||0)+1;delete p.rq[id];up.f=p.f;up["fr/"+rk]=p.fr[rk];up["rq/"+id]=null}
+    if(ok){p.f++;p.fr[rk]=(p.fr[rk]||0)+1;delete p.rq[id];up.f=p.f;up["fr/"+rk]=p.fr[rk];up["rq/"+id]=null;p.qf[id]=(p.qf[id]||0)+1;up["qf/"+id]=p.qf[id]}
     else if(r.t+1<SETTINGS.RETRY_LIMIT){p.rq[id]={d:p.a+SETTINGS.RETRY_AFTER,t:r.t+1};up["rq/"+id]=p.rq[id];back=true}
     else{delete p.rq[id];up["rq/"+id]=null}
   }else{
+    // skill reports: first tries and first-try misses, per question
+    p.qa[id]=(p.qa[id]||0)+1;up["qa/"+id]=p.qa[id];if(!ok){p.qx[id]=(p.qx[id]||0)+1;up["qx/"+id]=p.qx[id]}
     if(ok){p.n++;p.r[rk]=(p.r[rk]||0)+1;p.st[k]=(p.st[k]||0)+1;p.ts++;if(p.ts>=SETTINGS.TIER_UP_STREAK){p.tier=Math.min(3,p.tier+1);p.ts=0}}
     else{p.st[k]=0;p.ts=0;p.tier=Math.max(1,p.tier-1);if(SETTINGS.RETRY_LIMIT>0){p.rq[id]={d:p.a+SETTINGS.RETRY_AFTER,t:0};up["rq/"+id]=p.rq[id];back=true}}
     up.n=p.n;up["r/"+rk]=p.r[rk]||0;up["st/"+k]=p.st[k];up.tier=p.tier;up.ts=p.ts;
@@ -2064,6 +2208,80 @@ function recordAnswer(k,id,ok,retry){
   return back;
 }
 
+// =====================================================================
+//  SKILL REPORTS (shared by iPads and the projector)
+//  Each answer is saved per question in prog/{uid}: qa = first tries,
+//  qx = first-try misses, qf = fixed on a second chance. Every report is
+//  worked out from those three lists and the question bank, so the switches
+//  (conf.srep, conf.csum) only decide what is shown, never what is counted.
+// =====================================================================
+function srepOn(c){return c&&c.srep!=null?c.srep!==false:SETTINGS.STUDENT_REPORTS} // students see their own report when the game ends
+function csumOn(c){return c&&c.csum!=null?c.csum!==false:SETTINGS.CLASS_SUMMARY}   // the projector shows the class summary when the game ends
+var BANDS={strong:"STRONG",ok:"GETTING THERE",prac:"PRACTICE THIS",few:"NOT ENOUGH YET"},BAND_ORDER={strong:0,ok:1,prac:2,few:3};
+function bandOf(a,c){if(a<SETTINGS.REPORT_MIN_QUESTIONS)return "few";var r=100*c/a;return r>=SETTINGS.REPORT_STRONG?"strong":r>=SETTINGS.REPORT_OK?"ok":"prac"}
+function pct(a,c){return a?Math.round(100*c/a):0}
+function skillName(k){return (BANK.SK[k]&&BANK.SK[k].n)||k}
+function skillTiers(k){var lo=9,hi=0;(BANK.items[k]||[]).forEach(function(x){lo=Math.min(lo,x.tier);hi=Math.max(hi,x.tier)});return {lo:lo,hi:hi}}
+function playlistOf(k){var p=BANK.PL.filter(function(pl){return pl.s.indexOf(k)>=0})[0];return p?p.n:""}
+function skillRank(k){var i=0,r=1e6;BANK.PL.forEach(function(pl){pl.s.forEach(function(s){if(s===k&&r===1e6)r=i;i++})});return r} // playlist order, as on the setup screen
+function skillStats(p){ // per skill: a = first tries, c = right on the first try, f = fixed on a second chance, h = hardest level reached, b = band
+  var out={};p=p||{};
+  function S(k){return out[k]||(out[k]={k:k,a:0,c:0,f:0,h:0})}
+  keys(p.qa).forEach(function(id){var x=itemById(id);if(!x)return;var s=S(x.k),n=p.qa[id]||0,m=Math.min(n,(p.qx&&p.qx[id])||0);s.a+=n;s.c+=n-m;s.h=Math.max(s.h,x.item.tier)});
+  keys(p.qf).forEach(function(id){var x=itemById(id);if(!x)return;S(x.k).f+=p.qf[id]||0});
+  keys(out).forEach(function(k){out[k].b=bandOf(out[k].a,out[k].c)});
+  return out;
+}
+function statTotals(st){var t={a:0,c:0,f:0};keys(st).forEach(function(k){t.a+=st[k].a;t.c+=st[k].c;t.f+=st[k].f});return t}
+function nextSkill(st){ // what to practice next: the lowest first-try rate among skills with enough questions that aren't STRONG yet
+  var best=null;keys(st).forEach(function(k){var s=st[k];if(s.b!=="ok"&&s.b!=="prac")return;if(!best||s.c/s.a<best.c/best.a||(s.c/s.a===best.c/best.a&&s.a>best.a))best=s});return best;
+}
+function levelEl(k,h){ // pips: how far up this skill's difficulty levels the student climbed (hidden when a skill has only one level)
+  var T=skillTiers(k);if(!h||T.hi<=T.lo)return null;
+  var w=el("span","lv");w.title="Hardest questions reached";w.append(document.createTextNode("LEVEL"));
+  for(var t=T.lo;t<=T.hi;t++)w.append(el("i",t<=h?"on":""));return w;
+}
+function bandChip(b){return el("span","bchip "+b,BANDS[b])}
+// o.who: "me" (the student's own iPad) or "teacher" (o.name, o.gen, o.team)
+function skillReportEl(p,o){
+  o=o||{};var me=o.who!=="teacher",st=skillStats(p),ks=keys(st),tot=statTotals(st),MIN=SETTINGS.REPORT_MIN_QUESTIONS,box=el("div","srep");
+  var hd=el("div","shd"),ht=el("div");if(!me&&o.gen)hd.append(spriteImg(o.gen,48));
+  ht.append(el("div","srh",me?"YOUR SKILL REPORT":(o.name||"STUDENT").toUpperCase()),el("div","ss",me?"How you did on each skill this game. Only you and your teacher can see this.":(o.team||"No team")));
+  hd.append(ht);box.append(hd);
+  if(!tot.a){box.append(el("div","sov",me?"You didn't answer any questions this game, so there's nothing to report yet.":"No answers yet."));return box}
+  box.append(el("div","sov",me?"You got "+tot.c+" of "+tot.a+" right on the first try"+(tot.f?" and fixed "+tot.f+" more on a second chance.":"."):
+    tot.c+" of "+tot.a+" right on the first try ("+pct(tot.a,tot.c)+"%)"+(tot.f?" · fixed "+tot.f+" on a second chance":"")));
+  ks.sort(function(a,b){var A=st[a],B=st[b];return BAND_ORDER[A.b]-BAND_ORDER[B.b]||(A.a&&B.a?B.c/B.a-A.c/A.a:0)||skillRank(a)-skillRank(b)});
+  ks.forEach(function(k){
+    var s=st[k],r=el("div","skr");
+    r.append(el("span","n",skillName(k).toUpperCase()),bandChip(s.b));
+    r.append(el("span","d",s.c+" of "+s.a+" right on the first try"+(s.a<MIN?(me?". Not enough questions to tell yet.":" (too few to tell)"):"")));
+    r.append(levelEl(k,s.h)||el("span"));
+    if(s.f)r.append(el("span","f","Fixed "+s.f+" on a second chance"));
+    box.append(r);
+  });
+  var nx=nextSkill(st),strong=ks.some(function(k){return st[k].b==="strong"}),n=el("div","snext");
+  if(nx){
+    var sk=BANK.SK[nx.k]||{},pn=playlistOf(nx.k);
+    n.append(el("b",null,"PRACTICE NEXT: "+skillName(nx.k).toUpperCase()));
+    if(me&&sk.rule)n.append(el("p",null,"Remember: "+sk.rule));
+    n.append(el("p",null,(me?"Practice it in Grammar Quest":"In Grammar Quest")+(pn?": "+pn+" playlist.":".")));box.append(n);
+  }else if(strong){n.append(el("b",null,"NICE WORK!"),el("p",null,me?"Every skill you had enough questions on is STRONG. Try a new playlist in Grammar Quest to keep leveling up.":"Every skill with enough questions is STRONG."));box.append(n)}
+  else if(me){n.append(el("b",null,"KEEP GOING!"),el("p",null,"Answer at least "+MIN+" questions on a skill to see how you're doing on it."));box.append(n)}
+  if(me&&ks.some(function(k){return levelEl(k,st[k].h)}))box.append(el("div","sfoot","LEVEL shows how far up the difficulty levels you climbed. Questions get harder after "+SETTINGS.TIER_UP_STREAK+" first-try correct answers in a row."));
+  return box;
+}
+// the student's own report: at FINAL RESULTS, and kept on the iPad after the teacher deletes the room
+function myReportOk(){return !!(P.prog&&srepOn(P.conf)&&keys(P.prog.qa).length)}
+function saveMyReport(){var s=store("s");if(!s||!P.prog)return;try{s.setItem("gc-my-report",JSON.stringify({ts:Date.now(),qa:P.prog.qa,qx:P.prog.qx,qf:P.prog.qf}))}catch(e){}}
+function myReportBits(tl){
+  if(!myReportOk())return;saveMyReport();
+  var rep=skillReportEl(P.prog,{who:"me"}),jb=el("button","btn sec srepjump","SEE YOUR SKILL REPORT \u25BC");
+  jb.onclick=function(){rep.scrollIntoView({behavior:"smooth",block:"start"})};
+  tl.insertBefore(jb,tl.firstChild);tl.append(rep);
+}
+function lastReport(){var s=store("s"),v=null;try{v=s&&JSON.parse(s.getItem("gc-my-report")||"null")}catch(e){}return v&&v.ts&&Date.now()-v.ts<MAXAGE?v:null}
+
 // #####################################################################
 //  HOST (teacher laptop + projector)
 // #####################################################################
@@ -2071,7 +2289,8 @@ var H={code:null,sel:{},timers:null,teamsN:0,botSpeed:SETTINGS.BOT_SECONDS_PER_Q
   meta:null,conf:null,phase:null,teams:{},roster:{},players:{},prog:{},cred:{},acc:{},offs:[],tick:null,
   botNext:{},botProg:{},assigning:{},advanced:null,flushT:null,lastRes:{},drawerOn:false,renderQ:false,metaSeen:false,online:{},ld:{},
   map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{},cardsOn:SETTINGS.UPGRADE_CARDS,
-  mode:lsGet("gc-host-mode")==="bs"?"bs":"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0};
+  mode:lsGet("gc-host-mode")==="bs"?"bs":"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0,
+  srep:lsGet("gc-host-srep")==null?SETTINGS.STUDENT_REPORTS:!!lsGet("gc-host-srep"),csum:lsGet("gc-host-csum")==null?SETTINGS.CLASS_SUMMARY:!!lsGet("gc-host-csum")};
 function roomH(){return "rooms/"+H.code}
 function teamIds(){return keys(H.teams).sort()}
 function maxAttacks(){var n=keys((H.code?H.teams:P.teams)||{}).length;return SETTINGS.MAX_ATTACKS_FEW_TEAMS[n]||SETTINGS.MAX_ATTACKS}
@@ -2088,7 +2307,7 @@ function hostSetup(){
   if(saved&&saved.length)saved.forEach(function(k){if(BANK.SK[k])H.sel[k]=1});else (BANK.PL[0]?BANK.PL[0].s:[]).forEach(function(k){H.sel[k]=1});
   if(!H.timers)H.timers={train:SETTINGS.TRAINING_SECONDS,orders:SETTINGS.ORDERS_SECONDS,battle:SETTINGS.BATTLE_SECONDS,score:SETTINGS.SCOREBOARD_SECONDS};
   if(!H.timersBS)H.timersBS={train:SETTINGS.BS_TRAINING_SECONDS,aim:SETTINGS.BS_AIM_SECONDS};
-  drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false);
+  drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false);drawRepPick();
   var res=$("hResume");res.innerHTML="";
   var tok=lsGet("gc-host");
   if(tok&&Date.now()-tok.ts<MAXAGE){
@@ -2152,6 +2371,13 @@ function drawModePick(){
     var b=el("button","mode"+(H.mode===m[0]?" on":""));b.append(el("b",null,m[1]),el("span",null,m[2]));
     b.onclick=function(){H.mode=m[0];lsSet("gc-host-mode",m[0]);drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false)};box.append(b)});
 }
+function drawRepPick(){ // setup screen: who sees the skill reports when the game ends
+  var box=$("repPick");box.innerHTML="";
+  [["srep","gc-host-srep","STUDENT REPORTS","Each student sees how they did on each skill, on their own iPad."],
+   ["csum","gc-host-csum","CLASS SUMMARY","The projector shows the class's results by skill, with no names."]].forEach(function(x){
+    var on=H[x[0]],b=el("button","mode"+(on?" on":""));b.append(el("b",null,x[2]+": "+(on?"ON":"OFF")),el("span",null,x[3]));
+    b.onclick=function(){H[x[0]]=!H[x[0]];lsSet(x[1],H[x[0]]);drawRepPick()};box.append(b)});
+}
 function mmssS(s){return mmss(s*1000)}
 $("setupBack").onclick=function(){document.body.classList.remove("host");landing()};
 $("createRoom").onclick=function(){
@@ -2162,6 +2388,7 @@ $("createRoom").onclick=function(){
     var skills={};ks.forEach(function(k){skills[k]=true});
     var conf=H.mode==="bs"?{mode:"bs",skills:skills,timers:Object.assign({},H.timersBS),catchup:0,tpc:SETTINGS.TROOPS_PER_CORRECT,cards:false}:
       {skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN,cards:H.cardsOn};
+    conf.srep=H.srep;conf.csum=H.csum;
     var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:conf,phase:{id:"lobby",round:0}};
     return DB.set("rooms/"+code,room).then(function(){return DB.set("roomIndex/"+code,{host:DB.uid,created:DB.TS})}).then(function(){
       lsSet("gc-host",{code:code,ts:Date.now()});b.disabled=false;
@@ -2192,7 +2419,7 @@ function attachHost(code){
   on("roster",function(v){H.roster=v||{};keys(H.assigning).forEach(function(u){if(H.roster[u])delete H.assigning[u]});autoAssign();credit();hostRender()});
   on("players",function(v){H.players={};var all=v||{};keys(all).forEach(function(u){if(all[u]&&all[u].name)H.players[u]=all[u]});autoAssign();hostRender()});
   on("online",function(v){H.online=v||{};hostRender()});
-  on("prog",function(v){H.prog=v||{};credit();checkMastery()});
+  on("prog",function(v){H.prog=v||{};credit();checkMastery();repLive()});
   on("log",function(v){H.log=v||{};renderTicker()});
   on("map",function(v){H.map=v||{};hostRender()});
   on("orders",function(v){H.orders=v||{};hostRender()});
@@ -2205,7 +2432,7 @@ function attachHost(code){
 }
 function hostGone(){
   H.offs.forEach(function(f){try{f()}catch(e){}});H.offs=[];clearInterval(H.tick);lsSet("gc-host",null);musicStop();
-  $("drawer").classList.remove("on");$("hPause").classList.remove("on");
+  $("drawer").classList.remove("on");$("hPause").classList.remove("on");closeReports();
   bye("GAME OVER","The game has ended and all of its data has been deleted.");
 }
 function endGame(){ // during a game: show final results first; from there (or the lobby): delete the room
@@ -2599,7 +2826,7 @@ function renderGame(){
   $("gPause").textContent=ph.paused?"RESUME":"PAUSE";$("gPause").disabled=!ph.ends;$("gPause").style.display=fin?"none":"";
   if(!$("gSkip").dataset.arm)$("gSkip").textContent=fin?"KEEP PLAYING":"SKIP ▶▶";
   if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
-  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";
+  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";$("gRep").style.display=fin?"":"none";
   var main=$("gMain");
   if(!H.g||H.g.bs||!main.contains(H.g.body)){
     main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),mb=el("div","gmap"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
@@ -2613,7 +2840,7 @@ function renderGame(){
   H.g.body.classList.toggle("batt",ph.id==="battle");
   if(ph.id==="battle"){renderBattleFrame(true);startFx()}
   else{H.g.view.render(mapState(H.map,{caps:capsOf(H.teams),regions:regionOwners(H.map)}));sidePanels(null);overlay();H.g.cap.innerHTML="";clearFx()}
-  renderTicker();
+  renderTicker();classSide();
 }
 function overlay(){
   var ov=H.g.over,ph=H.phase;ov.innerHTML="";ov.className="gover";
@@ -3070,7 +3297,7 @@ function openDrawer(){
   drawTimerSet($("dTimers"),true);
   $("dCq").style.display=$("dCq2").style.display=isBS(H.conf)?"none":"";
   var dc=$("dCatch");dc.innerHTML="";dc.append(stepper("TROOPS PER ANSWER",function(){return H.conf.catchup||0},function(v){H.conf.catchup=v;DB.set(roomH()+"/conf/catchup",v)},0.25,0,3));
-  drawCardToggle();drawSpeedSet();drawSoundSet();
+  drawCardToggle();drawSpeedSet();drawSoundSet();drawRepToggle();
   var db=$("dBots");db.innerHTML="";
   db.append(stepper("SECONDS PER QUESTION",function(){return H.botSpeed},function(v){H.botSpeed=v},5,5,120));
   db.append(stepper("ACCURACY",function(){return H.botAcc},function(v){H.botAcc=v},10,0,100,function(v){return v+"%"}));
@@ -3097,6 +3324,235 @@ $("drawerClose").onclick=function(){H.drawerOn=false;$("drawer").classList.remov
 $("bot1").onclick=function(){addBots(1)};
 $("bot5").onclick=function(){addBots(5)};
 $("botRm").onclick=function(){removeBots()};
+function drawRepToggle(){
+  var box=$("dRep");if(!box||!H.conf)return;box.innerHTML="";
+  [["srep",srepOn,"STUDENT REPORTS"],["csum",csumOn,"CLASS SUMMARY"]].forEach(function(x){
+    var on=x[1](H.conf),b=el("button","btn "+(on?"go":"sec"),x[2]+": "+(on?"ON":"OFF"));
+    b.onclick=function(){var nv=!x[1](H.conf);H.conf[x[0]]=nv;DB.set(roomH()+"/conf/"+x[0],nv);drawRepToggle();hostRender()};box.append(b)});
+  var ob=el("button","btn","OPEN REPORTS");ob.onclick=function(){H.drawerOn=false;$("drawer").classList.remove("on");openReports("class")};box.append(ob);
+}
+
+// =====================================================================
+//  SKILL REPORTS ON THE PROJECTOR
+//  Class summary (no names): results by skill and the most-missed questions,
+//  which the teacher can put on the screen with or without the answer.
+//  Students tab (names, behind a warning): each student's report and a CSV.
+//  Bots are never counted.
+// =====================================================================
+var REP={on:false,tab:"class",names:false,stu:null,show:[],qi:0,ans:false,ord:{},sig:"",liveT:null};
+function humanIds(){return keys(H.players).filter(function(u){return !H.players[u].bot})}
+function classData(){
+  var us=humanIds(),per={},sk={},qs={},tot={a:0,c:0,f:0,n:0};
+  us.forEach(function(u){
+    var p=H.prog[u]||{},st=per[u]=skillStats(p),t=statTotals(st);if(t.a)tot.n++;tot.a+=t.a;tot.c+=t.c;tot.f+=t.f;
+    keys(st).forEach(function(k){var s=st[k],g=sk[k]||(sk[k]={k:k,a:0,c:0,f:0,n:0,bands:{strong:0,ok:0,prac:0,few:0}});g.a+=s.a;g.c+=s.c;g.f+=s.f;if(s.a){g.n++;g.bands[s.b]++}});
+    keys(p.qa).forEach(function(id){if(!p.qa[id]||!itemById(id))return;var q=qs[id]||(qs[id]={id:id,tried:0,missed:0});q.tried++;if(p.qx&&p.qx[id])q.missed++});
+  });
+  var skills=keys(sk).map(function(k){return sk[k]}).sort(function(a,b){return a.c/a.a-b.c/b.a||b.a-a.a||skillRank(a.k)-skillRank(b.k)}); // weakest first
+  var missed=keys(qs).map(function(id){return qs[id]}).filter(function(q){return q.missed>0})
+    .sort(function(a,b){return b.missed-a.missed||b.missed/b.tried-a.missed/a.tried||(a.id<b.id?-1:1)}).slice(0,SETTINGS.REPORT_MOST_MISSED);
+  return {us:us,per:per,skills:skills,missed:missed,tot:tot};
+}
+function repSkillCols(D){var on={};keys(H.conf&&H.conf.skills).forEach(function(k){if(BANK.SK[k])on[k]=1});D.skills.forEach(function(s){on[s.k]=1});return keys(on).sort(function(a,b){return skillRank(a)-skillRank(b)})}
+function studentsSorted(D){return D.us.slice().sort(function(a,b){return (H.players[a].name||"").localeCompare(H.players[b].name||"")})}
+function stuTeam(u){var t=H.roster[u]&&H.roster[u].team;return t&&H.teams[t]?t:null}
+function bandLegend(){
+  var lg=el("div","blegend"),S=SETTINGS;
+  [["strong",S.REPORT_STRONG+"% or more right on the first try"],["ok",S.REPORT_OK+"–"+(S.REPORT_STRONG-1)+"%"],["prac","under "+S.REPORT_OK+"%"],["few","fewer than "+S.REPORT_MIN_QUESTIONS+" first tries"]].forEach(function(x){var i=el("span","bli");i.append(bandChip(x[0]),el("span",null,x[1]));lg.append(i)});
+  return lg;
+}
+function distBar(bands,n){ // how many students landed in each result
+  var w=el("div","dist");["strong","ok","prac","few"].forEach(function(b){var c=bands[b]||0;if(!c)return;var s=el("span","seg "+b,String(c));s.style.flexGrow=c;s.title=c+" "+BANDS[b];w.append(s)});
+  if(!n)w.append(el("span","seg none","–"));return w;
+}
+function openReports(tab){REP.on=true;if(tab)REP.tab=tab;REP.stu=null;REP.sig="";$("rep").classList.add("on");$("rep").scrollTop=0;repRender()}
+function closeReports(){REP.on=false;$("rep").classList.remove("on");closeQ()}
+function repLive(){ // keep the reports and the class summary up to date while answers come in
+  if(H.phase&&H.phase.id==="final")hostRender();
+  if(!REP.on||REP.liveT)return;
+  REP.liveT=setTimeout(function(){REP.liveT=null;var sig=JSON.stringify(humanIds().map(function(u){var p=H.prog[u]||{};return [p.qa,p.qx,p.qf]}));if(sig!==REP.sig)repRender()},1500);
+}
+function repRender(){
+  if(!REP.on)return;
+  var D=classData(),box=$("repBody");
+  REP.sig=JSON.stringify(humanIds().map(function(u){var p=H.prog[u]||{};return [p.qa,p.qx,p.qf]}));
+  Array.prototype.forEach.call(document.querySelectorAll("#rep .rtab"),function(b){b.classList.toggle("on",b.dataset.tab===REP.tab)});
+  $("repSub").textContent="ROOM "+H.code+" · "+pl(D.tot.n,"STUDENT","STUDENTS")+" · "+pl(D.tot.a,"FIRST TRY","FIRST TRIES")+" · BOTS AREN'T COUNTED";
+  box.innerHTML="";
+  if(REP.tab==="class")repClass(box,D);else repStudents(box,D);
+}
+function repClass(box,D){
+  if(!D.tot.a){box.append(el("div","hnote","No student answers yet. This fills in as students answer questions. Bots aren't counted."));return}
+  var tiles=el("div","rtiles");
+  [[D.tot.n,"STUDENTS ANSWERED"],[pct(D.tot.a,D.tot.c)+"%","RIGHT ON THE FIRST TRY"],[D.tot.a,"FIRST TRIES"],[D.tot.f,"FIXED ON A SECOND CHANCE"]].forEach(function(x){var t=el("div","rtile");t.append(el("b",null,String(x[0])),el("span",null,x[1]));tiles.append(t)});
+  box.append(tiles);
+  box.append(el("h2","rh","RESULTS BY SKILL, WEAKEST FIRST"));
+  var tb=el("table","rtbl"),hr=el("tr");["SKILL","STANDARD","FIRST TRIES","RIGHT ON THE FIRST TRY","STUDENTS BY RESULT"].forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
+  D.skills.forEach(function(s){
+    var r=el("tr"),sk=BANK.SK[s.k]||{},p=pct(s.a,s.c),b=bandOf(s.a,s.c),bar=el("div","pbar"),fill=el("i");fill.style.width=p+"%";fill.style.background=BAND_COLOR[b];bar.append(fill);
+    var pc=el("td","pc");pc.append(el("span","pv",p+"%"),bar);
+    var std=el("td","std",sk.cc||"–");if(sk.ct)std.append(el("small",null,sk.ct));
+    var nm=el("td","sn",skillName(s.k));if(s.f)nm.append(el("small",null,"fixed "+s.f+" on a second chance"));
+    r.append(nm,std,el("td","num",String(s.a)),pc);var dt=el("td");dt.append(distBar(s.bands,s.n));r.append(dt);tb.append(r);
+  });
+  box.append(tb,bandLegend());
+  box.append(el("h2","rh","MOST-MISSED QUESTIONS"));
+  if(!D.missed.length){box.append(el("p","rnote","No questions have been missed on the first try yet."));return}
+  var top=el("div","rrow");top.append(el("p","rnote","Missed on the first try, by the most students. SHOW puts a question on the projector without the answer; press SHOW ANSWER when you're ready."));
+  var all=el("button","btn go","SHOW THEM ONE BY ONE \u25B6");all.onclick=function(){showQ(D.missed,0)};top.append(all);box.append(top);
+  var list=el("div","mlist");
+  D.missed.forEach(function(q,i){
+    var x=itemById(q.id),r=el("div","mrow");
+    r.append(el("span","mrk","#"+(i+1)));
+    var tx=el("div","mt");tx.append(el("div","ms",skillName(x.k).toUpperCase()+" · "+(QTYPE[x.item.q.t]||"")),el("div","mp",qPreview(q.id)));r.append(tx);
+    r.append(el("span","mm","Missed by "+q.missed+" of "+q.tried));
+    var b=el("button","btn sec","SHOW");b.onclick=function(){showQ(D.missed,i)};r.append(b);
+    list.append(r);
+  });
+  box.append(list);
+}
+var BAND_COLOR={strong:"#38b764",ok:"#ffcd75",prac:"#ef7d57",few:"#566c86"};
+var QTYPE={pl:"ADD PUNCTUATION",tp:"FIND THE ERROR",mc:"MULTIPLE CHOICE",or:"PUT IN ORDER",sn:"ODD SENTENCE OUT",ev:"TWO-PART"};
+function qPreview(id){
+  var x=itemById(id);if(!x)return id;var it=x.item.q,t;
+  if(it.t==="pl")t=it.s.replace(/\[.\]/g,"");
+  else if(it.t==="tp")t=it.s.replace(/\*/g,"");
+  else if(it.t==="sn")t=it.s.replace(/\*/g,"").split(" | ").join(" ");
+  else if(it.t==="or")t=it.o.join(" ");
+  else t=(it.q||"")+(it.s?" \u201C"+it.s+"\u201D":"");
+  return t.length>150?t.slice(0,147).replace(/\s+\S*$/,"")+"\u2026":t;
+}
+function repStudents(box,D){
+  if(!REP.names){
+    var c=el("div","card rwarn");c.append(el("h2",null,"STUDENT REPORTS SHOW NAMES"),el("p",null,"This tab lists every student's results next to their name. If your laptop is showing on the projector, freeze or mute the projector before you open it."));
+    var b=el("button","btn go","SHOW STUDENT REPORTS");b.onclick=function(){REP.names=true;repRender()};c.append(b);box.append(c);return;
+  }
+  var bar=el("div","rrow"),ex=el("button","btn go","DOWNLOAD CSV"),hide=el("button","btn sec","HIDE NAMES");
+  ex.onclick=function(){exportCSV(D)};hide.onclick=function(){REP.names=false;REP.stu=null;repRender()};
+  if(REP.stu&&H.players[REP.stu]){
+    var back=el("button","btn sec","\u25C0 ALL STUDENTS");back.onclick=function(){REP.stu=null;repRender()};bar.append(back,el("span","sp"),hide);box.append(bar);
+    var u=REP.stu,t=stuTeam(u),w=el("div","rdetail");w.append(skillReportEl(H.prog[u]||{},{who:"teacher",name:H.players[u].name,gen:H.players[u].gen,team:t?teamName(H.teams,t):""}));box.append(w);return;
+  }
+  bar.append(el("p","rnote","Tap a student to see their full report. Names are the nicknames students picked when they joined. Reports are deleted with the room, so download the CSV before you press DELETE ROOM & EXIT."),el("span","sp"),ex,hide);box.append(bar);
+  var us=studentsSorted(D);if(!us.length){box.append(el("div","hnote","No students have joined."));return}
+  var cols=repSkillCols(D),wrap=el("div","rscroll"),tb=el("table","rtbl stu"),hr=el("tr");
+  ["STUDENT","TEAM","RIGHT ON THE FIRST TRY","FIXED ON A SECOND CHANCE"].forEach(function(h){hr.append(el("th",null,h))});
+  cols.forEach(function(k){hr.append(el("th","sk",skillName(k)))});tb.append(hr);
+  us.forEach(function(u){
+    var st=D.per[u],tt=statTotals(st),r=el("tr","click"),t=stuTeam(u),nm=el("td","snm");nm.append(spriteImg(H.players[u].gen,28),el("span",null,H.players[u].name));
+    var tm=el("td","tcr");if(t){tm.innerHTML=crestSVG(t,22);tm.title=teamName(H.teams,t)}
+    r.append(nm,tm,el("td","num",tt.a?tt.c+" of "+tt.a+" ("+pct(tt.a,tt.c)+"%)":"–"),el("td","num",tt.f?String(tt.f):"–"));
+    cols.forEach(function(k){var s=st[k],td=el("td","bc"+(s&&s.a?" "+s.b:""),s&&s.a?s.c+"/"+s.a:"–");if(s&&s.a)td.title=skillName(k)+": "+s.c+" of "+s.a+" right on the first try ("+BANDS[s.b]+")";r.append(td)});
+    r.onclick=function(){REP.stu=u;repRender();$("rep").scrollTop=0};tb.append(r);
+  });
+  wrap.append(tb);box.append(wrap,bandLegend());
+}
+function csvCell(v){v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(D){
+  var cols=repSkillCols(D),head=["Student","Team","First tries","Right on the first try","First-try %","Fixed on a second chance"];
+  cols.forEach(function(k){head.push(skillName(k)+": right on the first try",skillName(k)+": result")});
+  var rows=[head];
+  studentsSorted(D).forEach(function(u){
+    var st=D.per[u],tt=statTotals(st),t=stuTeam(u),r=[H.players[u].name,t?teamName(H.teams,t):"",tt.a,tt.c,tt.a?pct(tt.a,tt.c)+"%":"",tt.f];
+    cols.forEach(function(k){var s=st[k];r.push(s&&s.a?s.c+" of "+s.a:"",s&&s.a?BANDS[s.b]:"")});rows.push(r);
+  });
+  var csv="\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n"),d=new Date(),day=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+  a.href=url;a.download="Grammar Conquest skill reports "+H.code+" "+day+".csv";document.body.append(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},2000);
+  toast("CSV DOWNLOADED");
+}
+$("repClose").onclick=closeReports;
+Array.prototype.forEach.call(document.querySelectorAll("#rep .rtab"),function(b){b.onclick=function(){REP.tab=b.dataset.tab;REP.stu=null;repRender();$("rep").scrollTop=0}});
+$("gRep").onclick=function(){openReports("class")};
+
+// ---------- showing a most-missed question on the projector ----------
+var DEFQV={pl:"Add punctuation where it belongs. Some sentences need none.",tp:"Which word contains an error?",sn:"Which sentence does not belong in this paragraph?",or:"Put the sentences in the best order.",ev:"Read the passage. Answer Part A, then Part B."};
+function stableOrder(id,n){ // answer choices keep one shuffled order while a question is on screen
+  var o=REP.ord[id];if(o&&o.length===n)return o;o=[];for(var i=0;i<n;i++)o.push(i);shuffle(o);if(n>1&&o.every(function(x,j){return x===j}))o.push(o.shift());REP.ord[id]=o;return o;
+}
+function qViewEl(id,ans){
+  var x=itemById(id),box=el("div","qv"+(ans?" ans":""));if(!x){box.append(el("p",null,"This question isn't in the question bank anymore."));return box}
+  var it=x.item.q,LET="ABCDEFGHIJ",sp=function(){return document.createTextNode(" ")},s;
+  box.append(el("div","qvp",it.t!=="ev"&&it.q?it.q:DEFQV[it.t]||""));
+  if(it.t==="pl"){
+    s=el("div","qvs");var any=false,ws=it.s.split(" ");
+    ws.forEach(function(w,i){var m=w.match(/^(.*)\[(.)\]$/);s.append(document.createTextNode(m?m[1]:w));if(m){any=true;if(ans)s.append(el("span","qmk",m[2]))}if(i<ws.length-1)s.append(sp())});
+    box.append(s);if(ans&&!any)box.append(el("div","qvok","NO PUNCTUATION NEEDED: THE SENTENCE IS ALREADY CORRECT."));
+  }
+  if(it.t==="tp"){
+    s=el("div","qvs");var ts=it.s.split(" ");
+    ts.forEach(function(w,i){var m=w.match(/^\*(.+?)\*(.*)$/);if(m){s.append(el("span",ans?"qbad":null,m[1]),document.createTextNode(m[2]))}else s.append(document.createTextNode(w));if(i<ts.length-1)s.append(sp())});
+    box.append(s);
+  }
+  if(it.t==="sn"){
+    s=el("div","qvs qvpara");
+    it.s.split(" | ").forEach(function(w,i){var m=w.match(/^\*(.+)\*$/),e=el("span","qsn"+(m&&ans?" qbad":""));e.append(el("sup",null,String(i+1)),document.createTextNode(m?m[1]:w));s.append(e,sp())});
+    box.append(s);if(ans)box.append(el("div","qvok","SENTENCE "+(it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1)+" DOESN'T BELONG."));
+  }
+  if(it.t==="mc"||it.t==="ev"){
+    if(it.t==="ev"){
+      s=el("div","qvs qvpara qvlong");it.p.forEach(function(w,i){var e=el("span","qsn"+(ans&&i===it.k?" qgood":""));e.append(el("sup",null,String(i+1)),document.createTextNode(w));s.append(e,sp())});
+      box.append(s,el("div","qvp2","Part A: "+it.q));
+    }else if(it.s)box.append(el("div","qvq"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s));
+    var right=it.t==="ev"?1:(it.c||1),ord=stableOrder(id,it.o.length),ol=el("div","qvo");
+    ord.forEach(function(oi,j){var ok=ans&&oi<right,r=el("div","qopt"+(ok?" qgood":""));r.append(el("span","ql",LET[j]),el("span","qt",it.o[oi]));if(ok)r.append(el("span","qck","\u2714"));ol.append(r)});
+    box.append(ol);
+    if(it.t==="ev")box.append(el("div","qvp2","Part B: Which sentence in the passage best supports your answer?"),ans?el("div","qvok","PART B: SENTENCE "+(it.k+1)+"."):el("span"));
+  }
+  if(it.t==="or"){
+    var od=stableOrder(id,it.o.length),ol2=el("div","qvo");
+    if(!ans)od.forEach(function(oi,j){var r=el("div","qopt");r.append(el("span","ql",LET[j]),el("span","qt",it.o[oi]));ol2.append(r)});
+    else it.o.forEach(function(txt,oi){var r=el("div","qopt qgood");r.append(el("span","ql",LET[od.indexOf(oi)]),el("span","qt",txt));ol2.append(r)});
+    box.append(ol2);if(ans)box.append(el("div","qvok","CORRECT ORDER: "+it.o.map(function(_,oi){return LET[od.indexOf(oi)]}).join(", ")));
+  }
+  if(ans){var sk=BANK.SK[x.k]||{},ex=el("div","qvex");if(it.w)ex.append(el("p",null,it.w));if(sk.rule)ex.append(el("p","qvr","Rule: "+sk.rule));if(ex.childNodes.length)box.append(ex)}
+  return box;
+}
+function showQ(list,i){REP.show=list.slice();REP.qi=i;REP.ans=false;$("qshow").classList.add("on");drawQShow()}
+function closeQ(){$("qshow").classList.remove("on")}
+function drawQShow(){
+  var q=REP.show[REP.qi];if(!q){closeQ();return}
+  var x=itemById(q.id);
+  $("qsInfo").textContent="MOST-MISSED "+(REP.qi+1)+" OF "+REP.show.length+(x?" · "+skillName(x.k).toUpperCase():"");
+  $("qsStat").textContent="Missed by "+q.missed+" of "+q.tried+" students on the first try";
+  var b=$("qsBody");b.innerHTML="";b.append(qViewEl(q.id,REP.ans));b.scrollTop=0;
+  $("qsAns").textContent=REP.ans?"HIDE ANSWER":"SHOW ANSWER";$("qsAns").className="btn "+(REP.ans?"sec":"go");
+  $("qsPrev").disabled=REP.qi<=0;$("qsNext").disabled=REP.qi>=REP.show.length-1;
+}
+function qsMove(d){var n=REP.qi+d;if(n<0||n>=REP.show.length)return;REP.qi=n;REP.ans=false;drawQShow()}
+$("qsPrev").onclick=function(){qsMove(-1)};
+$("qsNext").onclick=function(){qsMove(1)};
+$("qsAns").onclick=function(){REP.ans=!REP.ans;drawQShow()};
+$("qsClose").onclick=closeQ;
+document.addEventListener("keydown",function(e){
+  if($("qshow").classList.contains("on")){
+    if(e.key==="ArrowRight"){qsMove(1);e.preventDefault()}
+    else if(e.key==="ArrowLeft"){qsMove(-1);e.preventDefault()}
+    else if(e.key===" "||e.key==="Enter"){REP.ans=!REP.ans;drawQShow();e.preventDefault()}
+    else if(e.key==="Escape")closeQ();
+  }else if(REP.on&&e.key==="Escape")closeReports();
+});
+
+// ---------- class summary beside the final results (when CLASS SUMMARY is on) ----------
+function classSide(){
+  if(!H.g||!H.g.side)return;
+  var side=H.g.side,ph=H.phase,D=ph&&ph.id==="final"&&csumOn(H.conf)?classData():null,on=!!(D&&D.tot.a);
+  side.classList.toggle("fin",on);
+  if(!on){if(H.g.cs)H.g.cs.innerHTML="";return}
+  var sig=JSON.stringify([D.tot,D.skills,D.missed.length]);
+  if(H.g.cs&&side.contains(H.g.cs)&&H.g.cs.dataset.sig===sig)return;
+  if(!H.g.cs||!side.contains(H.g.cs)){H.g.cs=el("div","csbox");side.append(H.g.cs)}
+  var b=H.g.cs;b.dataset.sig=sig;b.innerHTML="";
+  b.append(el("div","csh","CLASS SUMMARY"));
+  var big=el("div","csbig");big.append(el("b",null,pct(D.tot.a,D.tot.c)+"%"),el("span",null,"RIGHT ON THE FIRST TRY ("+pl(D.tot.n,"STUDENT","STUDENTS")+")"));b.append(big);
+  b.append(el("div","css","BY SKILL, WEAKEST FIRST"));
+  var MAXR=10;
+  D.skills.slice(0,MAXR).forEach(function(s){var p=pct(s.a,s.c),r=el("div","csrow"),bar=el("div","bar"),f=el("i");f.style.width=p+"%";f.style.background=BAND_COLOR[bandOf(s.a,s.c)];bar.append(f);r.append(el("span","n",skillName(s.k)),el("span","v",p+"%"),bar);b.append(r)});
+  if(D.skills.length>MAXR)b.append(el("div","css","+"+(D.skills.length-MAXR)+" MORE IN REPORTS"));
+  var row=el("div","csbtns");
+  if(D.missed.length){var m=el("button","btn go","MOST-MISSED QUESTIONS \u25B6");m.onclick=function(){showQ(classData().missed,0)};row.append(m)}
+  var fr=el("button","btn sec","FULL REPORT");fr.onclick=function(){openReports("class")};row.append(fr);b.append(row);
+}
 
 // =====================================================================
 //  BATTLESHIP MODE
@@ -3475,7 +3931,7 @@ function renderGameBS(){
   if(!$("gSkip").dataset.arm)$("gSkip").textContent=fin?"KEEP PLAYING":"SKIP ▶▶";
   $("gSkip").style.display=fin&&bsAlive().length<2?"none":"";
   if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
-  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";
+  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";$("gRep").style.display=fin?"":"none";
   var main=$("gMain"),ar=(W+1)+"/"+(Hh+1);
   if(!H.g||!H.g.bs||!main.contains(H.g.body)||H.g.ar!==ar){
     main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw"),box=el("div","seab"),cv=el("canvas"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
@@ -3486,7 +3942,7 @@ function renderGameBS(){
   H.g.body.classList.toggle("batt",ph.id==="volley");
   if(ph.id==="volley"&&H.battle&&H.battle.bs&&H.battle.round===ph.round){renderVolleyFrame(true);startSeaFx()}
   else{seaStatic();bsPanels(null);bsOverlay();H.g.cap.innerHTML="";H.g.cap.className="gcap"}
-  renderTicker();
+  renderTicker();classSide();
 }
 function seaStatic(){var M=H.map||{};if(!M.W||!H.g||!H.g.bs)return;var S=seaFit(H.g.cv,M.W,M.H);if(S)seaDraw(S,seaShown(M,H.battle,H.phase),{})}
 function bsPanels(fr){
@@ -3694,6 +4150,7 @@ function bsMsg(t){
     var g=el("div","tiles");g.append(tile(String(me.score||0),"your team's score"),tile((me.afloat||0)+"/"+(me.ships||0),"ships still afloat"));tl.append(g);
     var box=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);
       r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.score+(s.score===1?" point":" points")));box.append(r)});tl.append(box);
+    myReportBits(tl);
   }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent=""}
   show("pMsg");
 }
@@ -3732,7 +4189,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
   if(room.length===4){join(room);return}
   landing();
 })();
-window.__gc={SEA:SEA,bsFrame:bsFrame,H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD};
+window.__gc={SEA:SEA,bsFrame:bsFrame,H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD,REP:REP,showQ:showQ,classData:classData,skillStats:skillStats};
 })();
 </script>
 </body>
