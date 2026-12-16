@@ -450,6 +450,20 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .srcb.on{background:var(--paper);color:#000;font-weight:700}
 .obtns.cnt .btn{flex:0 0 auto;min-width:56px;font-size:18px}
 .oval.big{flex:1;font-size:15px;min-width:110px}
+.osendl{margin:12px 0 0}
+.osend b{font-size:24px;font-weight:400;color:var(--gold)}
+.osend span{font-size:13px;color:var(--paper)}
+.ometer{position:relative;display:flex;height:18px;background:#000;border:2px solid #000;margin:6px 0 8px}
+.ometer i{display:block;height:100%}
+.ometer .ms{background:var(--gold)}.ometer .mr{background:var(--cyan)}
+.ometer.tick::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,#000 2px,transparent 2px);background-size:var(--seg) 100%}
+.osplit{display:grid;gap:6px;margin:0 0 8px}
+.osr{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3}
+.osr i{flex:none;width:12px;height:12px;border:2px solid #000}
+.osr i.none{background:transparent;border:2px dashed var(--mute)}
+.osr b{margin-left:auto;font-family:"PX",monospace;font-size:12px;font-weight:400;color:var(--paper);white-space:nowrap}
+.srcb b{margin-left:8px;font-family:"PX",monospace;font-size:11px;font-weight:400;color:var(--gold)}
+.srcb.on b{color:#000}
 .ohelp.ctr{text-align:center}
 .ohelp.sm{font-size:13px;color:var(--mute)}
 .ohelp.warn{color:#ffb3a8}
@@ -1770,7 +1784,7 @@ function planBox(plan,ed,held){ // the plan so far, as a list (the commander can
   var s=el("div","osum"),rf=dReinf(plan),at=dAttacks(plan),pc=plan.c||{},any=false;
   s.append(el("div","lbl",ed?"YOUR PLAN":"YOUR TEAM'S PLAN"));
   at.forEach(function(a,i){any=true;
-    var r=el("div","oline atk"+(ed&&ORD.tgt===a.t?" on":""));r.append(el("span",null,"Attack "+tName(a.t)+" from "+tName(a.f)+": "+a.n+(a.n===1?" troop":" troops")+(a.br?" (Bridge)":"")));
+    var r=el("div","oline atk"+(ed&&ORD.tgt===a.t?" on":""));r.append(el("span",null,"Attack "+tName(a.t)+" from "+tName(a.f)+": "+a.n+(a.n===1?" troop":" troops")+(a.rs?" ("+a.rs+" from reserve)":"")+(a.br?" (Bridge)":"")));
     if(ed){r.classList.add("tap");r.onclick=function(){if(openAttack(a.t))ordersRender()};
       var x=el("button","x","×");x.setAttribute("aria-label","remove attack");x.onclick=function(e){e.stopPropagation();ORD.draft=dWithout(ORD.draft,i);closePanel();ordSave();ordersRender()};r.append(x)}
     s.append(r)});
@@ -1803,19 +1817,28 @@ function attackPane(){
   var srcs=atkSources(to);
   if(srcs.list.length>1&&!ORD.br){
     var sr=el("div","osrc");sr.append(el("span","lbl","ATTACK FROM"));
-    srcs.list.slice(0,4).forEach(function(id){var b=el("button","srcb"+(id===ORD.src?" on":""),tName(id));b.onclick=function(){ORD.src=id;ORD.n=clamp(ORD.n,1,Math.max(1,atkSplit().max));ordersRender()};sr.append(b)});
+    var sb=atkBase();
+    srcs.list.slice(0,4).forEach(function(id){var b=el("button","srcb"+(id===ORD.src?" on":""));b.append(el("span",null,tName(id)),el("b",null,String(Math.max(0,dSpare(sb,id)))));b.setAttribute("aria-label",tName(id)+", "+Math.max(0,dSpare(sb,id))+" troops can leave");b.onclick=function(){ORD.src=id;ORD.n=clamp(ORD.n,1,Math.max(1,atkSplit().max));ordersRender()};sr.append(b)});
     w.append(sr);
   }else w.append(el("p","ohelp","From "+tName(ORD.src)+(ORD.br?", using your BRIDGE card":"")+"."));
   var b2=el("div","obtns"),cx=el("button","btn sec",ORD.edit>=0?"REMOVE":"CANCEL");
   cx.onclick=function(){if(ORD.edit>=0){ORD.draft=dWithout(ORD.draft,ORD.edit);ordSave()}closePanel();ordersRender()};
   if(sp.max<1){w.append(el("p","ohelp warn","No troops to send. Every territory keeps 1 troop, and your reserve is empty.")); b2.append(cx);w.append(b2);return w}
-  var r=el("div","obtns cnt"),mn=el("button","btn sec","−"),v=el("span","oval big",ORD.n+(ORD.n===1?" TROOP":" TROOPS")),p1=el("button","btn sec","+"),mx=el("button","btn sec","MAX");
+  w.append(el("div","lbl osendl","TROOPS TO SEND"));
+  var r=el("div","obtns cnt"),mn=el("button","btn sec","−"),v=el("span","oval big osend"),p1=el("button","btn sec","+"),mx=el("button","btn sec","MAX");
+  v.append(el("b",null,String(ORD.n)),el("span",null," OF "+sp.max));v.setAttribute("aria-label","sending "+ORD.n+" of "+sp.max+" available troops");
   mn.setAttribute("aria-label","fewer troops");p1.setAttribute("aria-label","more troops");
   mn.disabled=ORD.n<=1;p1.disabled=ORD.n>=sp.max;mx.disabled=ORD.n>=sp.max;
   mn.onclick=function(){ORD.n=Math.max(1,ORD.n-1);ordersRender()};p1.onclick=function(){ORD.n=Math.min(sp.max,ORD.n+1);ordersRender()};mx.onclick=function(){ORD.n=sp.max;ordersRender()};
   r.append(mn,v,p1,mx);w.append(r);
-  var fs=Math.min(ORD.n,sp.spare),fr=ORD.n-fs;
-  w.append(el("p","ohelp ctr",fr?(fs?fs+" from "+tName(ORD.src)+" + "+fr+" from your reserve":"All "+ORD.n+" from your reserve"):"All from "+tName(ORD.src)));
+  var fs=Math.min(ORD.n,sp.spare),fr=ORD.n-fs,stay=sp.spare+1-fs;
+  var mt=el("div","ometer"+(sp.max<=40?" tick":"")),ms=el("i","ms"),mr=el("i","mr");ms.style.width=(fs/sp.max*100)+"%";mr.style.width=(fr/sp.max*100)+"%";
+  if(sp.max<=40)mt.style.setProperty("--seg",(100/sp.max)+"%");mt.append(ms,mr);w.append(mt);
+  var sl=el("div","osplit"),srow=function(c,txt,val){var d=el("div","osr");var sw=el("i");if(c)sw.style.background=c;else sw.className="none";d.append(sw,el("span",null,txt),el("b",null,val));return d};
+  sl.append(srow("var(--gold)","From "+tName(ORD.src),fs+" of "+sp.spare));
+  if(sp.res>0||fr>0)sl.append(srow("var(--cyan)","From your reserve",fr+" of "+sp.res));
+  sl.append(srow(null,"Staying in "+tName(ORD.src)+" to defend",String(stay)));
+  w.append(sl);
   w.append(oddsEl(ORD.n,def));
   if(m.o)w.append(el("p","ohelp sm","Team "+teamDef(m.o).name+" might add troops before the battle."));
   var go=el("button","btn warn big",ORD.edit>=0?"SAVE ATTACK":"ATTACK!");go.onclick=commitAttack;
