@@ -464,6 +464,8 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .odds.bad b,.odds.bad .oddsw{color:#ff8a80}.odds.bad .oddsb i{background:#e43b44}
 .oline.tap{cursor:pointer}
 .oline.on{border-color:var(--gold)}
+.oauto{margin:0 0 4px}
+.oautoh{margin:0 0 10px}
 .owarn{display:none;font-family:"PX",monospace;font-size:12px;line-height:1.6;background:var(--orange);color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 12px;margin:0 0 12px}
 .owarn.on{display:block;animation:pop 1s infinite}
 .regroup{text-align:center;padding:26px 10px}
@@ -1666,7 +1668,7 @@ function ordersRender(){
   var tm=P.teams[t],o=curOrd()||{},cmd=tm.cmd===DB.uid,locked=!!o.lk,ph=P.phase;
   $("oTeam").innerHTML=crestSVG(t,30);$("oTeam").append(el("span",null,teamName(P.teams,t)));
   var dkey=t+":"+ph.round+":"+(cmd?"c":"v");
-  if(ORD.key!==dkey){ORD.key=dkey;clearTimeout(ORD.saveT);ORD.draft=cloneDraft(o);ORD.mode="plan";closePanel();ORD.dirty=false}
+  if(ORD.key!==dkey){ORD.key=dkey;clearTimeout(ORD.saveT);ORD.draft=cloneDraft(o);ORD.mode="plan";closePanel();ORD.dirty=false;ORD.undoP=null}
   if(!ORD.view||ORD.viewN!==curMapN()||!$("oMap").firstChild){ORD.view=newMapView($("oMap"),{onTap:ordTap,scale:1.25});ORD.viewN=curMapN()}
   var cn=tm.cmd&&P.players[tm.cmd];
   $("oRole").textContent=cmd?(locked?"ORDERS LOCKED":"YOU ARE THE COMMANDER"):(cn?"COMMANDER: "+cn.name.toUpperCase():"A BOT IS COMMANDING YOUR TEAM THIS ROUND");
@@ -1735,10 +1737,21 @@ function ordTap(id){
   ordersRender();
 }
 function ordSave(lock){
-  var t=myTeam();if(!t||!P.phase)return;clearTimeout(ORD.saveT);if(!lock)ORD.dirty=true;
+  var t=myTeam();if(!t||!P.phase)return;clearTimeout(ORD.saveT);if(!lock){ORD.dirty=true;ORD.undoP=null}
   var rd=P.phase.round,go=function(){var d={p:ORD.draft.p,a:ORD.draft.a,c:ORD.draft.c,by:DB.uid,r:rd};if(lock)d.lk=true;DB.set(roomP()+"/orders/"+t,d).catch(function(e){console.error(e);if(lock)toast("COULDN'T LOCK. TRY AGAIN.")})};
   if(lock)go();else ORD.saveT=setTimeout(go,350);
 }
+function spreadTroops(){ // AUTO-ASSIGN: the reserve split evenly across territories that border other land; leftovers go where enemies are strongest
+  var left=ordLeft();if(left<1)return;
+  var M=gameMap(curMapN()),t=myTeam(),mine=mineIds();
+  var front=mine.filter(function(id){return M.ids[id].adj.some(function(i){var x=M.terr[i].id;return P.map[x]&&P.map[x].o!==t})}),tg=front.length?front:mine;if(!tg.length)return;
+  var threat=function(id){var s=0;M.ids[id].adj.forEach(function(i){var m=P.map[M.terr[i].id];if(m&&m.o&&m.o!==t)s+=m.n});return s-((P.map[id]||{}).n||0)};
+  tg.sort(function(a,b){return threat(b)-threat(a)||(a<b?-1:1)});
+  var before=JSON.parse(JSON.stringify(ORD.draft.p)),per=Math.floor(left/tg.length),rem=left-per*tg.length;
+  tg.forEach(function(id,i){var add=per+(i<rem?1:0);if(add)ORD.draft.p[id]=(ORD.draft.p[id]||0)+add});
+  closePanel();ordSave();ORD.undoP=before;ordersRender();
+}
+function undoSpread(){if(!ORD.undoP)return;ORD.draft.p=ORD.undoP;closePanel();ordSave();ordersRender()}
 function suggestPlan(){
   var t=myTeam();if(!t)return;
   var pl=planFor(t,P.map,P.teams,P.teams[t].reserve||0,curMapN());
@@ -1854,6 +1867,13 @@ function drawOrdControls(t,plan,cmd,locked,cn){
   if(locked){box.append(el("div","onote","Orders locked! Watch the projector when the battle starts."),planBox(plan,false,held));return}
   var left=ordLeft(),at=attackList(),top=el("div","ostat"),stc=function(v,k){var d=el("div","ostatc");d.append(el("b",null,String(v)),el("span",null,k));return d};
   top.append(stc(left,"TROOPS IN\nRESERVE"),stc(at.length+"/"+maxA,"ATTACKS\nPLANNED"));box.append(top);
+  if(ORD.mode==="plan"&&(left>0||ORD.undoP)){
+    var ar=el("div","obtns oauto");
+    if(left>0){var ab=el("button","btn","AUTO-ASSIGN "+pl(left,"TROOP","TROOPS"));ab.onclick=spreadTroops;ar.append(ab)}
+    if(ORD.undoP){var ub=el("button","btn sec","UNDO AUTO-ASSIGN");ub.onclick=undoSpread;ar.append(ub)}
+    box.append(ar);
+    if(left>0)box.append(el("p","ohelp sm oautoh","Spreads your reserve evenly across your territories that border other land."));
+  }
   if(held.length){
     var tabs=el("div","otabs");
     [["plan","MAP"],["cards","CARDS ("+held.length+")"]].forEach(function(x){
