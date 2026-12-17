@@ -91,6 +91,15 @@ var SETTINGS = {
   BS_SINK_POINTS: 2,        // bonus for each team whose shells finished off a ship
   BS_AFLOAT_POINTS: 3,      // added for each of your ships still afloat (counted in the score all game long)
 
+  // Tower Defense mode (choose it on the host setup screen). Correct answers earn
+  // ink; students spend it on towers that stop waves of writing errors. With 6
+  // waves a game usually lasts 20 to 25 minutes. Enemy toughness is tuned in TDC
+  // (search for "var TDC") and follows how much the class actually earns.
+  TD_TRAINING_SECONDS: 120,
+  TD_BUILD_SECONDS: 45,
+  TD_WAVES: 6,              // the last wave brings the boss (the host can change this on the setup screen or in Settings)
+  TD_CASTLE_HP: 100,        // WHOLE CLASS: the castle's health (it never falls; at zero it just looks damaged)
+
   // Skill reports. Every answer is counted either way; the switches only decide
   // what is shown when the game ends. The host can change both on the setup
   // screen (remembered on that computer) or in Settings during a game.
@@ -620,7 +629,7 @@ table.stand{border-collapse:collapse;width:100%}
 .side.many .pnum{line-height:1.1}
 .side.many .tpanel .council img{width:1.2em;height:1.2em}
 /* ---------- battleship mode ---------- */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .mode{text-align:left;background:var(--panel2);color:var(--paper);border:3px solid #000;box-shadow:0 5px 0 #000;padding:14px 16px;font-size:15px;line-height:1.45}
 .mode b{display:block;font-family:"PX",monospace;font-size:14px;font-weight:400;color:var(--gold);margin-bottom:8px;line-height:1.4}
 .mode.on{background:var(--gold);color:#000}.mode.on b{color:#000}
@@ -743,6 +752,44 @@ table.stand{border-collapse:collapse;width:100%}
 .csrow .bar{grid-column:1/-1;height:.4em;background:var(--panel2)}.csrow .bar i{display:block;height:100%}
 .csbtns{display:flex;flex-direction:column;gap:.5em;margin-top:.8em}
 .csbtns .btn{font-size:.6em;padding:.8em .6em;min-height:0;box-shadow:0 .25em 0 #000}
+
+/* =================== TOWER DEFENSE =================== */
+.modes.sub{margin-top:14px}
+.modes.sub .mode{padding:10px 14px}
+.tdbox canvas{image-rendering:auto}
+.gmapw.tdmap{display:flex;flex-direction:column;justify-content:flex-start;min-height:calc(100vh - 16em)}
+.gmapw.tdmap>.seab{flex:none}
+.tdg{flex:none;display:block;image-rendering:auto}
+.cpbox .tdg{margin:0 auto}
+.tdlegend{display:grid;gap:8px;margin-top:8px}
+.tdleg{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35;color:#d7dfe6}
+.tdbuy{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--paper);border:3px solid #000;box-shadow:0 4px 0 #000;padding:8px 10px;margin:0 0 10px;font-size:14px;line-height:1.35}
+.tdbuy:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.tdbuy:disabled{opacity:.5}
+.tdbt{flex:1;min-width:0}.tdbt b{display:block;font-family:"PX",monospace;font-size:11px;font-weight:400;color:var(--gold);margin-bottom:3px;line-height:1.4}
+.tdc{font-family:"PX",monospace;font-size:10px;color:var(--lime);white-space:nowrap;text-align:right}
+.tdbuy:disabled .tdc{color:var(--mute)}
+.tdhd{display:flex;align-items:center;gap:12px}.tdhd .obig{margin:0 0 4px}
+.tdjar{position:relative;height:28px;background:#000;border:2px solid var(--panel2);margin:6px 0 10px}
+.tdjar i{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.tdjar span{position:relative;display:block;font-family:"PX",monospace;font-size:9px;line-height:24px;padding:0 8px;color:#fff;text-shadow:1px 1px 0 #000}
+.tdbrs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tdbr{text-align:left;background:#1a1c2c;color:var(--paper);border:3px solid #000;box-shadow:0 3px 0 #000;padding:8px;font-size:13px;line-height:1.35}
+.tdbr b{display:block;font-family:"PX",monospace;font-size:10px;font-weight:400;color:var(--cyan);margin-bottom:4px}
+.tdbr.on{background:var(--gold);color:#000}.tdbr.on b{color:#000}
+.tdbr:disabled{opacity:.75}
+.tddone{width:100%;margin-top:6px}
+.tdcb .tdhp{position:relative;height:1.8em;margin:.5em .6em .2em;background:#000;border:.12em solid #000;outline:.1em solid var(--panel2)}
+.tdcb .tdhp i{position:absolute;left:0;top:0;bottom:0}
+.tdcb .tdhp span{position:relative;display:block;font-family:"PX",monospace;font-size:.6em;line-height:3em;text-align:center;color:#fff;text-shadow:.1em .1em 0 #000}
+.tdcb .psub{padding-bottom:.6em}
+.side.many.tdcls>.tpanel .council{display:none}
+.tdmvp{display:flex;align-items:center;gap:1.2em;background:#1a1c2c;border:.15em solid var(--gold);padding:.7em 1.1em;margin:.2em 0 .8em}
+.tdmvp:empty{display:none}
+.tdmt{display:flex;flex-direction:column;gap:.45em;font-family:"PX",monospace;line-height:1.5}.tdmt b{font-weight:400;color:var(--gold);font-size:.8em}.tdmt span{font-size:.62em;color:var(--paper)}
+.tdmw{display:flex;align-items:center;gap:.5em;margin-left:auto;font-family:"PX",monospace;font-size:.62em;line-height:1.5;color:var(--cyan);white-space:nowrap}.tdmw img{width:3em;height:3em}
+.wn.tdwn{font-size:1.1em;color:var(--paper)}
+.wv.tdwv{font-size:2.2em}
 </style>
 </head>
 <body>
@@ -860,6 +907,13 @@ table.stand{border-collapse:collapse;width:100%}
   <div class="olay sl"><div class="sea" id="sMap"></div><div class="octl" id="sCtl"></div></div>
 </div></div>
 
+<div class="screen" id="pTD"><div class="wrap wide">
+  <div class="phud"><div class="team" id="tdTeam"></div><div class="stat clock"><b id="tdClock">0:45</b></div></div>
+  <div class="orole" id="tdRole"></div>
+  <div class="owarn" id="tdWarn"></div>
+  <div class="olay sl"><div class="sea" id="tdMap"></div><div class="octl" id="tdCtl"></div></div>
+</div></div>
+
 <div class="cardpop" id="cardPop"><div class="cpbox"><div class="cph">CARD UNLOCKED!</div><div id="cpCard"></div><p id="cpMsg"></p><button class="btn go big" id="cpOk">AWESOME!</button></div></div>
 <div class="paused" id="pPause"><div class="h">PAUSED</div><p>The teacher paused the game.</p></div>
 
@@ -929,6 +983,8 @@ table.stand{border-collapse:collapse;width:100%}
   <h2>BATTLE SPEED</h2><p>How long the projector spends on each battle. Applies from the next battle.</p><div class="row" style="justify-content:flex-start" id="dSpeed"></div>
   </div>
   <h2>SOUND</h2><p>Music plays during training and sound effects play during battles. Sound comes only from this computer, never from student iPads.</p><div class="row" style="justify-content:flex-start" id="dSound"></div>
+  <div id="dTd" style="display:none"><h2>WAVES</h2><p>How many waves this game has. The last one brings the boss.</p><div class="steppers" id="dTdW"></div>
+  <h2>FREE UPGRADES</h2><p>Every time a student gets 5 first-try correct answers in a row on one skill, they earn a free tower upgrade.</p><div id="dTdF"></div></div>
   <div id="dCq2"><h2>UPGRADE CARDS</h2><p>Turn cards off to play without them. Cards a team already holds stay put and work again if you turn cards back on.</p><div id="dCards"></div></div>
   <h2>SKILL REPORTS</h2><p>Every answer is counted either way. STUDENT REPORTS shows each student their own results on their iPad at the end; CLASS SUMMARY shows the class's results (no names) on the projector at the end. OPEN REPORTS works any time.</p><div class="row" style="justify-content:flex-start" id="dRep"></div>
   <h2>TEST BOTS</h2><p>Bots join like students and answer questions on their own, so you can try the game alone. Bots aren't counted in skill reports.</p>
@@ -1586,7 +1642,7 @@ function startPlayer(){
     on("roster",function(v){P.roster=v||{};cardWatch();playerRender()});
     on("players",function(v){P.players=v||{};if(P.players[DB.uid])P.me=P.players[DB.uid];playerRender()});
     on("online",function(v){P.online=v||{};playerRender()});
-    on("map",function(v){P.map=v||{};if(P.phase&&P.phase.id!=="training")playerRender()});
+    on("map",function(v){P.map=v||{};tdFuWatch();if(P.phase&&P.phase.id!=="training")playerRender();else if(isTD(P.conf))hudNumbers()});
     on("battle",function(v){P.battle=v;P.feedSig=null});
   });
   clearInterval(P.timer);P.timer=setInterval(playerTick,250);
@@ -1624,16 +1680,17 @@ function playerRender(){
     }
     show("pWait");return;
   }
-  var bs=isBS(P.conf);
+  var bs=isBS(P.conf),td=isTD(P.conf);
   if(ph.id==="training"){
     show("pTrain");
-    $("tTeam").innerHTML=crestSVG(t,30);$("tTeam").append(el("span",null,teamName(P.teams,t)+(bs&&ph.fin?" · FINAL ROUND!":"")));
-    $("tMineBox").firstChild.nodeValue=bs?"MY SHELLS ":"MY TROOPS ";$("tTeamBox").firstChild.nodeValue=bs?"TEAM SHELLS ":"TEAM RESERVE ";
+    $("tTeam").innerHTML=crestSVG(t,30);$("tTeam").append(el("span",null,teamName(P.teams,t)+(bs&&ph.fin?" · FINAL ROUND!":"")+(td?" · WAVE "+ph.round+" OF "+tdN(P.conf):"")));
+    $("tMineBox").firstChild.nodeValue=td?"MY INK ":bs?"MY SHELLS ":"MY TROOPS ";$("tTeamBox").firstChild.nodeValue=td?"TEAM INK ":bs?"TEAM SHELLS ":"TEAM RESERVE ";
     if(bs&&ph.fin&&P.finSeen!==ph.round){P.finSeen=ph.round;toast("FINAL ROUND! EVERY SHELL COUNTS!")}
     if(!P.q&&!P.regroup)nextQ();
     hudNumbers();return;
   }
   if(bs){if(ph.id==="fleet"||ph.id==="aim")seaRender();else bsMsg(t);return}
+  if(td){if(ph.id==="build")tdRender();else tdMsg(t);return}
   if(ph.id==="orders"){show("pOrders");ordersRender();return}
   msgScreen(t);
 }
@@ -1646,9 +1703,10 @@ function cardWatch(){
   keys(P.cardSeen).forEach(function(id){if(now.indexOf(id)<0)delete P.cardSeen[id]});
 }
 var cardPopT=null;
-function cardPopup(id){var cd=cardById(id);$("cpCard").innerHTML="";$("cpCard").append(cardEl(id));$("cpMsg").textContent=cd.msg;$("cardPop").classList.add("on");clearTimeout(cardPopT);cardPopT=setTimeout(function(){$("cardPop").classList.remove("on")},8000)}
+function cardPopup(id){var cd=cardById(id);$("cardPop").querySelector(".cph").textContent="CARD UNLOCKED!";$("cpCard").innerHTML="";$("cpCard").append(cardEl(id));$("cpMsg").textContent=cd.msg;$("cardPop").classList.add("on");clearTimeout(cardPopT);cardPopT=setTimeout(function(){$("cardPop").classList.remove("on")},8000)}
 $("cpOk").onclick=function(){$("cardPop").classList.remove("on")};
 function masteryEl(k){ // progress toward the card this skill unlocks
+  if(isTD(P.conf)){if(!fuOn(P.conf))return null;var tm=el("span","mast"),TM=SETTINGS.MASTERY_STREAK,tv=(P.prog.st[k]||0)%TM;tm.append(document.createTextNode("\u00B7 FREE UPGRADE"));for(var ti=0;ti<TM;ti++)tm.append(el("i",ti<tv?"on":""));return tm}
   var cd=CARDS.filter(function(x){return x.skills.indexOf(k)>=0})[0];if(!cd||!cardsOn(P.conf))return null;
   var m=el("span","mast");if(teamHolds(cd.id)){m.textContent="\u00B7 YOUR TEAM HOLDS "+cd.n;return m}
   m.append(document.createTextNode("\u00B7 "+cd.n+" CARD"));var M=SETTINGS.MASTERY_STREAK,v=(P.prog.st[k]||0)%M;for(var i=0;i<M;i++)m.append(el("i",i<v?"on":""));return m;
@@ -1656,7 +1714,7 @@ function masteryEl(k){ // progress toward the card this skill unlocks
 function hudNumbers(){
   var t=myTeam();if(!t)return;
   var bn=P.teams[t].bonus||0;$("tCatch").style.display=bn?"":"none";$("tCatchV").textContent="+"+fmtTroops(bn);
-  var mine=fmtTroops(myRoundTroops()),res=P.teams[t].reserve||0;
+  var mine=fmtTroops(isTD(P.conf)?Math.max(0,tdMyBal()):myRoundTroops()),res=P.teams[t].reserve||0;
   $("tMine").textContent=mine;
   if(P.lastRes!==null&&res>P.lastRes){var bx=$("tTeamBox");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop")}
   P.lastRes=res;$("tRes").textContent=res;
@@ -1681,6 +1739,11 @@ function playerTick(){
     if(late)sw.textContent=Math.ceil(sl/1000)+" SECONDS LEFT! SHELLS YOU DON'T AIM WILL BE AIMED FOR YOU.";
   }
   if(ph.id==="volley"&&$("pMsg").classList.contains("on"))bsFeed();
+  if(ph.id==="build"&&$("pTD").classList.contains("on")){
+    var bl=phaseLeft(ph),bw=$("tdWarn"),hur=!ph.paused&&bl>0&&bl<=10000&&!(TDP.plan&&TDP.plan.dn)&&tdMyInk()>=3;
+    $("tdClock").textContent=mmss(bl);bw.classList.toggle("on",hur);if(hur)bw.textContent=Math.ceil(bl/1000)+" SECONDS LEFT! YOU STILL HAVE INK TO SPEND.";
+  }
+  if(ph.id==="wave"&&$("pMsg").classList.contains("on"))tdFeed();
 }
 
 // ---------- between phases: battle feed, scoreboard, final ----------
@@ -1742,12 +1805,14 @@ function watchOrders(t){
   if(t){
     P.ordOff=DB.on(roomP()+"/orders/"+t,function(v){
       if(isBS(P.conf)){P.orders=v;if(P.phase&&(P.phase.id==="fleet"||P.phase.id==="aim")&&!P.editing)seaRender();return} // Battleship: the team's fleet and shell deal
+      if(isTD(P.conf))return;
       var prevLk=!!(P.orders&&P.orders.lk);P.orders=v;
       if(isCommander()&&ORD.dirty&&v&&v.by===DB.uid&&!!v.lk===prevLk)return; // just our own save coming back: redrawing would swallow taps
       if(!ORD.dirty)ORD.key=""; // nothing changed on this iPad yet: start from what's saved
       if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
     P.suggOff=DB.on(roomP()+"/sugg/"+t,function(v){P.sugg=v||{};
       if(isBS(P.conf)){if(P.phase&&(P.phase.id==="fleet"||P.phase.id==="aim")&&!P.editing)seaRender();return} // Battleship: teammates' crosshairs
+      if(isTD(P.conf)){if(P.phase&&P.phase.id==="build"&&!P.editing)tdRender();return} // Tower Defense: teammates' plans
       if(P.phase&&P.phase.id==="orders"&&!P.editing)ordersRender()});
   }
 }
@@ -2289,7 +2354,8 @@ var H={code:null,sel:{},timers:null,teamsN:0,botSpeed:SETTINGS.BOT_SECONDS_PER_Q
   meta:null,conf:null,phase:null,teams:{},roster:{},players:{},prog:{},cred:{},acc:{},offs:[],tick:null,
   botNext:{},botProg:{},assigning:{},advanced:null,flushT:null,lastRes:{},drawerOn:false,renderQ:false,metaSeen:false,online:{},ld:{},
   map:{},orders:{},battle:null,credf:{},botOrd:{},cmdOff:{},botOrdAt:0,g:null,mapN:SETTINGS.MAP_TERRITORIES,stSeen:{},stInit:false,log:{},cardsOn:SETTINGS.UPGRADE_CARDS,
-  mode:lsGet("gc-host-mode")==="bs"?"bs":"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0,
+  mode:({bs:1,td:1})[lsGet("gc-host-mode")]?lsGet("gc-host-mode"):"cq",timersBS:null,fleet:{},sugg:{},deal:{},aimBot:{},shufBusy:{},allAimed:0,
+  timersTD:null,tdv:lsGet("gc-host-tdv")==="class"?"class":"lanes",tdWaves:lsGet("gc-host-tdw")||SETTINGS.TD_WAVES,fuOn:lsGet("gc-host-fu")!==false,tdInk:null,tdBot:{},
   srep:lsGet("gc-host-srep")==null?SETTINGS.STUDENT_REPORTS:!!lsGet("gc-host-srep"),csum:lsGet("gc-host-csum")==null?SETTINGS.CLASS_SUMMARY:!!lsGet("gc-host-csum")};
 function roomH(){return "rooms/"+H.code}
 function teamIds(){return keys(H.teams).sort()}
@@ -2307,6 +2373,7 @@ function hostSetup(){
   if(saved&&saved.length)saved.forEach(function(k){if(BANK.SK[k])H.sel[k]=1});else (BANK.PL[0]?BANK.PL[0].s:[]).forEach(function(k){H.sel[k]=1});
   if(!H.timers)H.timers={train:SETTINGS.TRAINING_SECONDS,orders:SETTINGS.ORDERS_SECONDS,battle:SETTINGS.BATTLE_SECONDS,score:SETTINGS.SCOREBOARD_SECONDS};
   if(!H.timersBS)H.timersBS={train:SETTINGS.BS_TRAINING_SECONDS,aim:SETTINGS.BS_AIM_SECONDS};
+  if(!H.timersTD)H.timersTD={train:SETTINGS.TD_TRAINING_SECONDS,build:SETTINGS.TD_BUILD_SECONDS};
   drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false);drawRepPick();
   var res=$("hResume");res.innerHTML="";
   var tok=lsGet("gc-host");
@@ -2336,6 +2403,9 @@ function drawSkillPick(){
   var ks=keys(H.sel),n=ks.reduce(function(s,k){return s+BANK.items[k].length},0),sum=$("skillSum");
   sum.innerHTML="";var p=el("div");
   if(H.mode==="bs"){p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. Battleship doesn't use upgrade cards.";sum.append(p);if(ks.length)lsSet("gc-host-skills",ks);return}
+  if(H.mode==="td"){p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. "+(H.fuOn?"Free upgrades are on: "+SETTINGS.MASTERY_STREAK+" first-try correct answers in a row on one skill earns a free tower upgrade.":"Free upgrades are <b>OFF</b> for this game.");sum.append(p);
+    var fl=el("div","cardlist"),ft=el("button","btn "+(H.fuOn?"go":"sec")+" cardtog",H.fuOn?"FREE UPGRADES: ON":"FREE UPGRADES: OFF");ft.onclick=function(){H.fuOn=!H.fuOn;lsSet("gc-host-fu",H.fuOn);drawSkillPick()};fl.append(ft);sum.append(fl);
+    if(ks.length)lsSet("gc-host-skills",ks);return}
   p.innerHTML="<b>"+ks.length+"</b> skills, <b>"+n+"</b> questions in play. "+(H.cardsOn?"Upgrade cards your class can unlock:":"Upgrade cards are <b>OFF</b> for this game.");sum.append(p);
   var cl=el("div","cardlist"),tg=el("button","btn "+(H.cardsOn?"go":"sec")+" cardtog",H.cardsOn?"CARDS: ON":"CARDS: OFF");
   tg.onclick=function(){H.cardsOn=!H.cardsOn;drawSkillPick()};cl.append(tg);
@@ -2354,22 +2424,30 @@ function stepper(label,get,set,step,min,max,fmt){
 }
 function drawTimerSet(box,live){
   box.innerHTML="";
-  var bs=live?isBS(H.conf):H.mode==="bs",T=live?H.conf.timers:(bs?H.timersBS:H.timers);
+  var bs=live?isBS(H.conf):H.mode==="bs",td=live?isTD(H.conf):H.mode==="td",T=live?H.conf.timers:(bs?H.timersBS:td?H.timersTD:H.timers);
   var save=function(){if(live)DB.update(roomH()+"/conf/timers",T)};
-  var list=bs?[["TRAINING","train",30,30,SETTINGS.BS_TRAINING_SECONDS],["AIM","aim",15,15,SETTINGS.BS_AIM_SECONDS]]:
+  var list=td?[["TRAINING","train",30,30,SETTINGS.TD_TRAINING_SECONDS],["BUILD","build",15,15,SETTINGS.TD_BUILD_SECONDS]]:bs?[["TRAINING","train",30,30,SETTINGS.BS_TRAINING_SECONDS],["AIM","aim",15,15,SETTINGS.BS_AIM_SECONDS]]:
     [["TRAINING","train",30,30],["ORDERS","orders",30,30],["BATTLE (LONGEST)","battle",30,30],["SCOREBOARD","score",30,30]];
   list.forEach(function(x){
     box.append(stepper(x[0],function(){return T[x[1]]||x[4]||0},function(v){T[x[1]]=v;save()},x[2],x[3],1200,mmssS));
   });
-  if(!live&&!bs)box.append(stepper("MAP SIZE",function(){return H.mapN},function(v){H.mapN=v},1,30-MAP_DATA.dropOrder.length,MAP_DATA.seeds.length,function(v){return v+" LANDS"}));
-  if(!live)$("timerH").textContent=bs?"2. TIMERS":"2. TIMERS AND MAP";
+  if(!live&&!bs&&!td)box.append(stepper("MAP SIZE",function(){return H.mapN},function(v){H.mapN=v},1,30-MAP_DATA.dropOrder.length,MAP_DATA.seeds.length,function(v){return v+" LANDS"}));
+  if(!live&&td)box.append(stepper("WAVES",function(){return H.tdWaves},function(v){H.tdWaves=v;lsSet("gc-host-tdw",v)},1,3,12,function(v){return v+" WAVES"}));
+  if(!live)$("timerH").textContent=bs?"2. TIMERS":td?"2. TIMERS AND WAVES":"2. TIMERS AND MAP";
 }
 function drawModePick(){
   var box=$("modePick");box.innerHTML="";
   [["cq","CONQUEST","Risk-style map. Commanders send troops to capture territory. Plan on a full class period."],
-   ["bs","BATTLESHIP","Every team's fleet hides in one big ocean, and every student aims shells. Usually 15 to 25 minutes."]].forEach(function(m){
+   ["bs","BATTLESHIP","Every team's fleet hides in one big ocean, and every student aims shells. Usually 15 to 25 minutes."],
+   ["td","TOWER DEFENSE","Correct answers earn ink. Students build punctuation towers to stop waves of writing errors. Usually 20 to 25 minutes."]].forEach(function(m){
     var b=el("button","mode"+(H.mode===m[0]?" on":""));b.append(el("b",null,m[1]),el("span",null,m[2]));
     b.onclick=function(){H.mode=m[0];lsSet("gc-host-mode",m[0]);drawModePick();drawSkillPick();drawTimerSet($("timerSet"),false)};box.append(b)});
+  var sub=$("tdvPick");if(!sub){sub=el("div","modes sub");sub.id="tdvPick";box.parentNode.append(sub)}
+  sub.innerHTML="";sub.style.display=H.mode==="td"?"":"none";
+  [["lanes","TEAM LANES","Every team defends its own copy of the same lane. The highest score wins."],
+   ["class","WHOLE CLASS","One big map with the castle in the middle. Each team builds along its own path, and everyone defends the castle together."]].forEach(function(m){
+    var b=el("button","mode"+(H.tdv===m[0]?" on":""));b.append(el("b",null,m[1]),el("span",null,m[2]));
+    b.onclick=function(){H.tdv=m[0];lsSet("gc-host-tdv",m[0]);drawModePick()};sub.append(b)});
 }
 function drawRepPick(){ // setup screen: who sees the skill reports when the game ends
   var box=$("repPick");box.innerHTML="";
@@ -2386,13 +2464,14 @@ $("createRoom").onclick=function(){
   var b=$("createRoom");b.disabled=true;$("setupErr").textContent="";
   freeCode(0).then(function(code){
     var skills={};ks.forEach(function(k){skills[k]=true});
-    var conf=H.mode==="bs"?{mode:"bs",skills:skills,timers:Object.assign({},H.timersBS),catchup:0,tpc:SETTINGS.TROOPS_PER_CORRECT,cards:false}:
+    var conf=H.mode==="td"?{mode:"td",tdv:H.tdv,waves:H.tdWaves,fu:H.fuOn,skills:skills,timers:Object.assign({},H.timersTD),catchup:0,tpc:SETTINGS.TROOPS_PER_CORRECT,cards:false}:
+      H.mode==="bs"?{mode:"bs",skills:skills,timers:Object.assign({},H.timersBS),catchup:0,tpc:SETTINGS.TROOPS_PER_CORRECT,cards:false}:
       {skills:skills,timers:H.timers,catchup:SETTINGS.CATCHUP_BONUS,tpc:SETTINGS.TROOPS_PER_CORRECT,mapN:H.mapN,cards:H.cardsOn};
     conf.srep=H.srep;conf.csum=H.csum;
     var room={meta:{host:DB.uid,created:DB.TS,v:1},conf:conf,phase:{id:"lobby",round:0}};
     return DB.set("rooms/"+code,room).then(function(){return DB.set("roomIndex/"+code,{host:DB.uid,created:DB.TS})}).then(function(){
       lsSet("gc-host",{code:code,ts:Date.now()});b.disabled=false;
-      cleanupOldRooms(code);H.cred={};H.credf={};H.acc={};H.fleet={};attachHost(code);
+      cleanupOldRooms(code);H.cred={};H.credf={};H.acc={};H.fleet={};H.tdInk=null;attachHost(code);
     });
   }).catch(function(e){b.disabled=false;$("setupErr").textContent="Couldn't create the room: "+e.message;console.error(e)});
 };
@@ -2405,7 +2484,7 @@ function cleanupOldRooms(except){
 }
 function resumeRoom(code){
   loading("RESUMING "+code+"...");
-  DB.get("rooms/"+code+"/host").then(function(hp){hp=hp||{};H.cred=hp.cred||{};H.credf=hp.credf||{};H.acc=hp.acc||{};H.fleet=hp.fleet||{};attachHost(code)}).catch(function(e){bye("COULDN'T RESUME",e.message)});
+  DB.get("rooms/"+code+"/host").then(function(hp){hp=hp||{};H.cred=hp.cred||{};H.credf=hp.credf||{};H.acc=hp.acc||{};H.fleet=hp.fleet||{};H.tdInk=hp.tdInk!=null?hp.tdInk:null;attachHost(code)}).catch(function(e){bye("COULDN'T RESUME",e.message)});
 }
 
 // ---------- live room ----------
@@ -2424,7 +2503,7 @@ function attachHost(code){
   on("map",function(v){H.map=v||{};hostRender()});
   on("orders",function(v){H.orders=v||{};hostRender()});
   on("battle",function(v){H.battle=v;if(H.g){H.g.frameSig="";H.g.sig=""}hostRender()});
-  on("sugg",function(v){H.sugg=v||{};if(isBS(H.conf))hostRender()});
+  on("sugg",function(v){H.sugg=v||{};if(isBS(H.conf)||isTD(H.conf))hostRender()});
   var url=location.origin+location.pathname+"?room="+code;
   $("roomCode").textContent=code;$("joinUrl").textContent=url.replace(/^https?:\/\//,"");
   drawQR(url);
@@ -2499,6 +2578,7 @@ function botsStep(){
 // ---------- troops: credit correct answers to teams ----------
 function credit(){
   if(!H.ld.teams||!H.ld.roster||!H.ld.prog||!H.conf)return;
+  if(isTD(H.conf)){tdCreditSoon();return} // Tower Defense: each student keeps their own ink
   var changed=false,tpc=H.conf.tpc!=null?H.conf.tpc:SETTINGS.TROOPS_PER_CORRECT;
   keys(H.prog).forEach(function(u){
     var p=H.prog[u]||{},n=p.n||0,f=p.f||0,c=H.cred[u]||0,cf=H.credf[u]||0;if(n<=c&&f<=cf)return;
@@ -2522,6 +2602,7 @@ function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function startGame(){
   if(!teamIds().length){toast("MAKE TEAMS FIRST");return}
   if(isBS(H.conf))return startGameBS();
+  if(isTD(H.conf))return startGameTD();
   var tids=teamIds(),M=gameMap(H.conf.mapN),slots=shuffle(startPositions(M,tids.length)),map={},up={};
   M.terr.forEach(function(t){map[t.id]={n:randInt(SETTINGS.NEUTRAL_TROOPS_MIN,SETTINGS.NEUTRAL_TROOPS_MAX)}});
   tids.forEach(function(t,k){var s=slots[k];s.forEach(function(i,j){map[M.terr[i].id]={o:t,n:j?SETTINGS.START_TERRITORY_TROOPS:SETTINGS.CAPITAL_START_TROOPS}});
@@ -2551,12 +2632,13 @@ function pickCommander(t,exclude){
 function holds(t,id){return !!(H.teams[t]&&H.teams[t].cards&&H.teams[t].cards[id])}
 function checkMastery(){
   if(!H.ld.prog||!H.ld.teams||!H.ld.roster)return;
-  var M=SETTINGS.MASTERY_STREAK,ups={},first=!H.stInit||!cardsOn(H.conf);H.stInit=true; // while cards are off, streaks are tracked but nothing unlocks
+  var td=isTD(H.conf),M=SETTINGS.MASTERY_STREAK,ups={},first=!H.stInit||(td?!fuOn(H.conf):!cardsOn(H.conf));H.stInit=true; // while cards (or free upgrades) are off, streaks are tracked but nothing unlocks
   keys(H.prog).forEach(function(u){
     var st=(H.prog[u]&&H.prog[u].st)||{},seen=H.stSeen[u]||(H.stSeen[u]={}),t=H.roster[u]&&H.roster[u].team;
     keys(st).forEach(function(k){
       var v=st[k]||0,old=seen[k]||0;seen[k]=v;
       if(first||!t||!H.teams[t]||v<M||Math.floor(v/M)<=Math.floor(old/M))return;
+      if(td){if(H.map&&H.map.np)tdGrant(u,ups);return} // Tower Defense: a free upgrade instead of a card
       CARDS.forEach(function(cd){
         if(cd.skills.indexOf(k)<0||holds(t,cd.id)||ups["teams/"+t+"/cards/"+cd.id])return;
         ups["teams/"+t+"/cards/"+cd.id]={by:u,r:(H.phase&&H.phase.round)||0};
@@ -2709,6 +2791,7 @@ function resolveOrders(round){
 function advance(){ // next phase; guarded so it only fires once per phase
   var ph=H.phase,key=ph.id+":"+ph.round;if(H.advanced===key)return;H.advanced=key;
   if(isBS(H.conf))return advanceBS(ph);
+  if(isTD(H.conf))return advanceTD(ph);
   if(ph.id==="lobby")return startGame();
   if(ph.id==="training")return startOrders(ph.round);
   if(ph.id==="orders")return resolveOrders(ph.round);
@@ -2736,10 +2819,11 @@ function hostTick(){
     if(!bs&&ph.id==="orders"&&H.ld.orders&&H.ld.online&&H.ld.teams)ordersTick();
     if(bs&&ph.id==="fleet"&&H.ld.sugg&&H.ld.online&&H.ld.teams)fleetTick();
     if(bs&&ph.id==="aim"&&H.ld.sugg&&H.ld.orders&&H.ld.online)aimTick();
+    if(isTD(H.conf)&&ph.id==="build"&&H.ld.sugg&&H.ld.online&&H.ld.map)tdBuildTick();
     if(ph.ends&&DB.now()>=ph.ends)advance();
   }
   var ck=$("gClock");
-  if(ph.ends){var left=phaseLeft(ph);ck.textContent=mmss(left);ck.style.display="";ck.classList.toggle("low",!ph.paused&&left<=10000&&ph.id!=="battle"&&ph.id!=="volley")}
+  if(ph.ends){var left=phaseLeft(ph);ck.textContent=mmss(left);ck.style.display="";ck.classList.toggle("low",!ph.paused&&left<=10000&&ph.id!=="battle"&&ph.id!=="volley"&&ph.id!=="wave")}
   else ck.style.display="none";
   if(ph.id==="battle"&&$("hGame").classList.contains("on"))renderBattleFrame(false);
   if(ph.id==="volley"&&$("hGame").classList.contains("on"))renderVolleyFrame(false);
@@ -2820,6 +2904,7 @@ var PH_SUB={
 };
 function renderGame(){
   if(isBS(H.conf))return renderGameBS();
+  if(isTD(H.conf))return renderGameTD();
   var ph=H.phase,tids=teamIds(),fin=ph.id==="final";
   $("gPhase").innerHTML="";$("gPhase").append(document.createTextNode(fin?"FINAL RESULTS":"ROUND "+ph.round+" · "+(PH_NAMES[ph.id]||ph.id.toUpperCase())));
   $("gPhase").append(el("small",null,ph.id==="orders"?"COMMANDERS: TAP THE MAP TO ATTACK (UP TO "+maxAttacks()+") OR ADD TROOPS. ORDERS STAY SECRET.":PH_SUB[ph.id]||""));
@@ -3268,9 +3353,21 @@ function sfx(name,arg){
   else if(name==="sink"){drum(b,t,.6);hiss(b,t,.9,.2,"lowpass",500);[67,63,60,55].forEach(function(m,i){note(b,SND.p25,midiF(m),t+.15+i*.13,.16,.09)});note(b,"triangle",midiF(43),t+.7,.7,.22,{decay:1})}
   else if(name==="fleet"){[55,51,48,43].forEach(function(m,i){note(b,"square",midiF(m),t+i*.2,.24,.05)});note(b,"triangle",midiF(31),t+.8,1,.25,{decay:1})}
   else if(name==="victory"){[60,64,67,72,67,72,76,79].forEach(function(m,i){note(b,SND.p25,midiF(m+12),t+i*.11,.14,.1)});[72,76,79,84].forEach(function(m){note(b,SND.p25,midiF(m),t+.9,1.3,.07,{decay:1})});note(b,"triangle",midiF(48),t+.9,1.3,.25,{decay:1})}
+  // tower defense: each tower's shot, hits, leaks and the boss
+  else if(name==="td_c"){note(b,SND.p25,1500,t,.05,.025,{slide:900,decay:1})}
+  else if(name==="td_s"){note(b,"triangle",340,t,.14,.09,{slide:170,decay:1})}
+  else if(name==="td_slam"){drum(b,t,.3);hiss(b,t,.12,.07,"lowpass",900)}
+  else if(name==="td_o"){note(b,SND.p50,700,t,.06,.03,{slide:1100,decay:1})}
+  else if(name==="td_burst"){[0,.04,.08].forEach(function(d,i){note(b,SND.p12,1200+i*260,t+d,.05,.025,{decay:1})})}
+  else if(name==="td_m"){note(b,SND.p25,1000,t,.07,.03,{slide:1600,decay:1})}
+  else if(name==="td_e"){[0,.07,.14].forEach(function(d){note(b,"sine",1320,t+d,.12,.035,{decay:1})})}
+  else if(name==="td_pop"){hiss(b,t,.06,.07,"bandpass",2600,1);note(b,SND.p25,880,t,.06,.035,{slide:1400,decay:1})}
+  else if(name==="td_leak"){note(b,"square",200,t,.25,.06,{slide:90,decay:1});hiss(b,t,.2,.07,"lowpass",600)}
+  else if(name==="td_split"){note(b,SND.p25,600,t,.08,.045,{slide:300});note(b,SND.p25,600,t+.06,.08,.045,{slide:1000})}
+  else if(name==="td_boss"){[48,47,46,45].forEach(function(m,i){note(b,"square",midiF(m),t+i*.25,.3,.06)});drum(b,t,.5)}
 }
 function sndPhase(ph){ // called every host tick: music during training, a few phase jingles
-  var pk=ph.id+":"+ph.round;if(H.sndPh!==pk){var was=H.sndPh;H.sndPh=pk;if(was){if(ph.id==="orders"||ph.id==="aim")sfx("horn");else if(ph.id==="final")sfx("victory")}}
+  var pk=ph.id+":"+ph.round;if(H.sndPh!==pk){var was=H.sndPh;H.sndPh=pk;if(was){if(ph.id==="orders"||ph.id==="aim"||ph.id==="build")sfx("horn");else if(ph.id==="wave")sfx("reveal");else if(ph.id==="final")sfx("victory")}}
   if(ph.id==="training"&&!ph.paused&&phaseLeft(ph)>0)musicStart();else musicStop();
   SND.hurry=ph.id==="training"&&phaseLeft(ph)<=30000;
 }
@@ -3282,7 +3379,8 @@ function drawSoundSet(){
 }
 function soundLabel(){var b=$("gSound");if(b)b.textContent=SND.on?"SOUND: ON":"SOUND: OFF"}
 $("gPause").onclick=togglePause;
-$("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final"&&isBS(H.conf)){if(bsAlive().length>1)startTrainingBS(H.phase.round+1);return}if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
+$("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final"&&isBS(H.conf)){if(bsAlive().length>1)startTrainingBS(H.phase.round+1);return}
+  if(H.phase&&H.phase.id==="final"&&isTD(H.conf)){startTrainingTD(H.phase.round+1);return}if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
 $("gEnd").onclick=function(){var fin=H.phase&&H.phase.id==="final";armButton(this,fin?"TAP AGAIN TO DELETE":"TAP AGAIN TO END",endGame)};
 $("gGear").onclick=openDrawer;
 
@@ -3295,7 +3393,8 @@ function drawCardToggle(){
 function openDrawer(){
   H.drawerOn=true;$("drawer").classList.add("on");
   drawTimerSet($("dTimers"),true);
-  $("dCq").style.display=$("dCq2").style.display=isBS(H.conf)?"none":"";
+  $("dCq").style.display=$("dCq2").style.display=isBS(H.conf)||isTD(H.conf)?"none":"";
+  $("dTd").style.display=isTD(H.conf)?"":"none";if(isTD(H.conf))drawTdDrawer();
   var dc=$("dCatch");dc.innerHTML="";dc.append(stepper("TROOPS PER ANSWER",function(){return H.conf.catchup||0},function(v){H.conf.catchup=v;DB.set(roomH()+"/conf/catchup",v)},0.25,0,3));
   drawCardToggle();drawSpeedSet();drawSoundSet();drawRepToggle();
   var db=$("dBots");db.innerHTML="";
@@ -3313,6 +3412,11 @@ function renderDrawerPlayers(){
     var x=el("button","x","KICK");x.onclick=function(){armButton(x,"SURE?",function(){kick(u)})};r.append(x);
     box.append(r);
   });
+}
+function drawTdDrawer(){ // Tower Defense: waves and free upgrades, during a game
+  var w=$("dTdW");w.innerHTML="";w.append(stepper("WAVES",function(){return tdN(H.conf)},function(v){var lo=Math.max(3,(H.phase&&H.phase.round)||1);v=Math.max(lo,v);H.conf.waves=v;DB.set(roomH()+"/conf/waves",v);hostRender()},1,3,12,function(v){return v+" WAVES"}));
+  var f=$("dTdF"),on=fuOn(H.conf),b=el("button","btn "+(on?"go":"sec"),on?"FREE UPGRADES ARE ON: TAP TO TURN OFF":"FREE UPGRADES ARE OFF: TAP TO TURN ON");
+  b.onclick=function(){var nv=!fuOn(H.conf);H.conf.fu=nv;DB.set(roomH()+"/conf/fu",nv);drawTdDrawer()};f.innerHTML="";f.append(b);
 }
 function drawSpeedSet(){
   var box=$("dSpeed");box.innerHTML="";var cur=(H.conf&&H.conf.bspeed)||SETTINGS.SECONDS_PER_BATTLE;
@@ -3571,7 +3675,7 @@ function classSide(){
 //    battle       the volley, replayed on the projector and the iPads
 // =====================================================================
 function isBS(c){return !!c&&c.mode==="bs"}
-function unitW(n){var bs=isBS(H.code?H.conf:P.conf);return n<=1?(bs?"SHELL":"TROOP"):(bs?"SHELLS":"TROOPS")}
+function unitW(n){var c=H.code?H.conf:P.conf,bs=isBS(c);if(isTD(c))return "INK";return n<=1?(bs?"SHELL":"TROOP"):(bs?"SHELLS":"TROOPS")}
 var COLS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function ck(x,y){return x+"_"+y}
 function cxy(c){c=String(c);var i=c.indexOf("_");return [+c.slice(0,i),+c.slice(i+1)]}
@@ -4181,6 +4285,988 @@ window.addEventListener("resize",function(){
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(H.code&&isBS(H.conf))seaStatic();else if(P.phase&&isBS(P.conf)&&$("pSea").classList.contains("on"))seaDrawP()});
 
 // =====================================================================
+//  TOWER DEFENSE MODE
+//  Training earns ink (1 per first-try correct answer, plus 3 to start).
+//  Every student spends their own ink on punctuation towers along their
+//  team's path. When BUILD ends the host works out the whole wave in
+//  advance (it's the same every time from the same towers), saves the
+//  results, and the projector replays it from the battle clock.
+//  Two setups: TEAM LANES (every team has its own copy of one lane) and
+//  WHOLE CLASS (one map, the castle in the middle, one path per team).
+//
+//  Where the data lives (so the security rules don't need to change):
+//    map          spots per team (np), towers (tw/{team}/{spot}), ink each
+//                 student has spent (sp/{uid}), free upgrades (fu/{uid}),
+//                 and on the whole-class map the castle (hp) and class score (cs)
+//    sugg/{t}/{u} each student's plan for this BUILD phase
+//    battle       the wave: towers, enemy toughness, results, MVP
+//    host/tdInk   ink a student is expected to have by now (waves follow it)
+// =====================================================================
+function isTD(c){return !!c&&c.mode==="td"}
+// TD-SIM-BEGIN
+// The parts below are pure functions (no page, no database), so the host can
+// work out a whole wave in advance and the projector can replay it exactly.
+var TD_DT=1/30;           // simulation step, seconds
+var TDC={               // balance numbers (tuned by simulating whole classes)
+  expect:1.2,             // ink a typical student earns per minute of training
+  pull:.5,                // how far waves follow the class's real earnings (0 = not at all, 1 = fully)
+  K:4.5,                  // enemy health per ink the class is expected to have
+  curve:[.8,.95,1.5,1.75,2], // extra toughness from the first wave to the last regular wave
+  boss:.72,               // extra toughness on the boss wave
+  cls:1.45,               // extra toughness on the whole-class map
+  refLen:45,              // path length the numbers above were tuned on
+  startInk:3,             // every student starts with enough ink for a Comma Cannon
+  maxT:120                // a wave never runs longer than this (seconds)
+};
+// ---------- towers: what each one does at each level ----------
+// dmg damage per hit, rate shots (or pulses) a second, rng range in tiles, n targets,
+// stun/slow seconds, kb knockback in tiles, buf/pow the Ampersand's boost
+var TDT={
+  c:{n:"COMMA CANNON",g:",",col:"#3b5dc9",cost:3,d:"Cheap. Hits one enemy at a time.",
+    L:[{dmg:1,rate:1.2,rng:2.4},{dmg:1.6,rate:1.4,rng:2.6}],
+    B:{a:{n:"SERIAL",d:"A rapid stream of small commas.",dmg:1.25,rate:3.6,rng:2.7},
+       b:{n:"BOLD",d:"One huge comma that knocks enemies back.",dmg:5,rate:.85,rng:2.9,kb:.7}}},
+  s:{n:"FULL STOP",g:".",col:"#b13e53",cost:4,d:"Stops enemies in place for a moment. Can't hit flying enemies.",
+    L:[{dmg:1.5,rate:.5,rng:2.2,stun:.6},{dmg:2.2,rate:.55,rng:2.4,stun:.9}],
+    B:{a:{n:"SHOCKWAVE",d:"The impact ring stops everything nearby.",dmg:2.4,rate:.55,rng:2.5,stun:.8,aoe:1.1},
+       b:{n:"HARD STOP",d:"A much longer stop on one enemy.",dmg:4.5,rate:.5,rng:2.6,stun:2.2}}},
+  e:{n:"ELLIPSIS",g:"\u2026",col:"#257179",cost:4,d:"Slows everything in range...",
+    L:[{dmg:.25,rate:1,rng:1.9,slow:.35,st:1},{dmg:.35,rate:1,rng:2.2,slow:.45,st:1}],
+    B:{a:{n:"WIDE",d:"A much bigger slow zone.",dmg:.4,rate:1,rng:3,slow:.45,st:1},
+       b:{n:"TRAILING OFF",d:"Enemies stay slow after they leave the zone.",dmg:.4,rate:1,rng:2.3,slow:.55,st:3}}},
+  o:{n:"COLON",g:":",col:"#ef7d57",cost:5,d:"Bursts into a list of three shots.",
+    L:[{dmg:.9,rate:.6,rng:2.6,n:3},{dmg:1.3,rate:.7,rng:2.7,n:3}],
+    B:{a:{n:"LONG LIST",d:"Five shots instead of three.",dmg:1.3,rate:.75,rng:2.8,n:5},
+       b:{n:"BULLETED LIST",d:"The shots become bullet points that each chase a different enemy.",dmg:1.6,rate:.75,rng:2.8,n:3,home:1}}},
+  m:{n:"SEMICOLON",g:";",col:"#5d275d",cost:5,d:"Hits two linked enemies.",
+    L:[{dmg:1.4,rate:.8,rng:2.6,n:2},{dmg:2,rate:.9,rng:2.7,n:2}],
+    B:{a:{n:"CHAIN",d:"Links three enemies.",dmg:2,rate:.95,rng:2.8,n:3},
+       b:{n:"BIND",d:"Linked enemies are slowed.",dmg:2.1,rate:.9,rng:2.8,n:2,slow:.4,st:1.5}}},
+  a:{n:"AMPERSAND",g:"&",col:"#ffcd75",cost:4,d:"No attack. Makes the towers next to it fire faster.",
+    L:[{buf:.25,rng:2.9},{buf:.35,rng:2.9}],
+    B:{a:{n:"REACH",d:"Also boosts towers two spots away.",buf:.35,rng:4.3},
+       b:{n:"POWER",d:"Also boosts their damage.",buf:.35,rng:2.9,pow:.25}}}
+};
+var TDT_ORDER=["c","s","e","o","m","a"];
+var TD_UP={1:4,2:7};      // ink to go from level 1 to 2, and from level 2 to 3
+function tdStat(tw){var d=TDT[tw.k];return (tw.l||1)>=3?d.B[tw.br==="b"?"b":"a"]:d.L[(tw.l||1)-1]}
+function tdNext(tw){return (tw.l||1)>=3?0:TD_UP[tw.l||1]}
+// ---------- enemies: writing errors ----------
+// hp health, sp speed (tiles a second), v points for stopping it, lv points lost if it gets through
+var TDE={
+  F:{n:"FRAGMENT",pl:"FRAGMENTS",hp:2,sp:2.6,v:1,lv:1,r:.22},
+  R:{n:"RUN-ON",pl:"RUN-ONS",hp:7,sp:1.5,v:0,lv:2,r:.3},
+  h:{n:"RUN-ON",pl:"RUN-ONS",hp:2,sp:1.8,v:1,lv:1,r:.25},
+  S:{n:"COMMA SPLICE",pl:"COMMA SPLICES",hp:8,sp:1.3,v:2,lv:2,r:.32},
+  D:{n:"DANGLING MODIFIER",pl:"DANGLING MODIFIERS",hp:3,sp:2,v:1,lv:1,r:.26,fly:1},
+  W:{n:"WALL OF TEXT",pl:"WALLS OF TEXT",hp:60,sp:1,v:10,lv:10,r:.6,boss:1}
+};
+// each error takes double damage from the marks that fix it; a comma can't fix a comma splice
+function tdMult(tk,ek){if((tk==="s"||tk==="m")&&(ek==="R"||ek==="h"||ek==="S"))return 2;if(tk==="c"&&ek==="S")return .5;return 1}
+// ---------- waves: groups of enemies, e.g. "F4" = four fragments ----------
+var TD_WAVES=["F4 R1 F4 R1 F4 R1","F4 R1 D2 F4 R1 D2 F4 R1","F4 R1 D2 S1 F4 R1 D2 S1 F4 R2",
+  "F5 R1 D2 S1 F5 R2 D3 S1 F5 R2 S1","F5 R2 D3 S1 F5 R2 D3 S2 F5 R2 D2 S1"],TD_BOSS="F4 R1 D2 S1 F4 R1 D2 W1 F3";
+function tdTemplate(w,N){if(w===N)return TD_BOSS;if(w>N)return TD_WAVES[4];var i=N<=2?0:Math.round((w-1)*4/(N-2));return TD_WAVES[Math.max(0,Math.min(4,i))]}
+function tdSpawns(tpl){var out=[],t=0;tpl.split(" ").forEach(function(g){var k=g[0],n=+g.slice(1);for(var i=0;i<n;i++){out.push({k:k,t:Math.round(t*100)/100});t+=k==="F"?.3:k==="W"?1.5:.9}t+=1.4});return out}
+function tdBaseHP(list){return list.reduce(function(s,x){return s+(x.k==="R"?TDE.R.hp*1.1:TDE[x.k].hp)},0)}
+function tdKinds(w,N){var seen={},out=[];tdTemplate(w,N).split(" ").forEach(function(g){var k=g[0];if(!seen[k]){seen[k]=1;out.push(k)}});return out}
+// how tough each lane's enemies are: they follow the ink the class is expected to have built with,
+// scaled to the team's size and the length of its path
+function tdCurve(w,N){if(w>=N)return w===N?TDC.boss:TDC.curve[TDC.curve.length-1];var q=N<=2?0:(w-1)/(N-2)*(TDC.curve.length-1),i=Math.floor(q),f=q-i;return TDC.curve[i]*(1-f)+(TDC.curve[Math.min(i+1,TDC.curve.length-1)])*f}
+function tdHpMult(inkPer,size,w,N,len,cls){var B=TDC.K*tdCurve(w,N)*(cls?TDC.cls:1)*inkPer*Math.max(1,size)*(len/TDC.refLen);return Math.max(.3,B/tdBaseHP(tdSpawns(tdTemplate(w,N))))}
+// ---------- maps ----------
+// TEAM LANES: every team gets this same lane. WHOLE CLASS: one field, the castle in the middle and one path per team.
+var TD_LANE={W:16,H:10,castle:[14,8,2,2],pads:14,arms:{A:[[-1,1],[13,1],[13,5],[2,5],[2,9],[14,9]]}};
+var TD_FIELD={W:32,H:18,castle:[14,7,4,4],pads:11,arms:{
+  TL:[[-1,4],[3,4],[3,1],[7,1],[7,4],[11,4],[11,1],[14,1],[14,7]],
+  L:[[-1,7],[2,7],[2,10],[5,10],[5,6],[8,6],[8,10],[11,10],[11,8],[14,8]]}};
+(function(){var A=TD_FIELD.arms;function mx(w){return w.map(function(p){return [31-p[0],p[1]]})}function my(w){return w.map(function(p){return [p[0],17-p[1]]})}
+  A.TR=mx(A.TL);A.R=mx(A.L);A.BL=my(A.TL);A.BR=mx(A.BL)})();
+var TD_ARMSETS={1:["L"],2:["L","R"],3:["L","TR","BR"],4:["TL","TR","BR","BL"],5:["L","TL","TR","BR","BL"],6:["TL","TR","R","BR","BL","L"]};
+function tdPathOf(wp,W,H){ // waypoints (tiles) -> a line through tile centers, its length, and the tiles it covers
+  var pts=wp.map(function(p){return [p[0]+.5,p[1]+.5]}),seg=[],L=0,tiles={};
+  for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a:a,b:b,s0:L,d:d});L+=d;
+    var n=Math.max(1,Math.ceil(d*2));for(var j=0;j<=n;j++){var x=Math.floor(a[0]+(b[0]-a[0])*j/n),y=Math.floor(a[1]+(b[1]-a[1])*j/n);if(x>=0&&y>=0&&x<W&&y<H)tiles[x+"_"+y]=1}}
+  return {pts:pts,seg:seg,len:L,tiles:tiles};
+}
+function tdPos(P,s){
+  if(s<=0)return P.pts[0].slice();
+  for(var i=0;i<P.seg.length;i++){var g=P.seg[i];if(s<=g.s0+g.d||i===P.seg.length-1){var q=g.d?Math.min(1,(s-g.s0)/g.d):0;return [g.a[0]+(g.b[0]-g.a[0])*q,g.a[1]+(g.b[1]-g.a[1])*q]}}
+  return P.pts[P.pts.length-1].slice();
+}
+function tdInCastle(c,x,y){return x>=c[0]&&y>=c[1]&&x<c[0]+c[2]&&y<c[1]+c[3]}
+// build spots: within two tiles of the path, never next to each other. Each pick covers as much
+// path as possible that earlier spots don't already cover, so spots spread out along the path and
+// favor the tiles between two stretches of it. With several paths the teams pick in turns.
+function tdPickPads(W,H,castle,paths,nPer){
+  var onPath={};paths.forEach(function(p){Object.keys(p.P.tiles).forEach(function(c){onPath[c]=1})});
+  var ptiles=paths.map(function(p){return Object.keys(p.P.tiles).map(function(c){var i=c.indexOf("_");return [+c.slice(0,i),+c.slice(i+1)]})});
+  var cnt=ptiles.map(function(L){return L.map(function(){return 0})});
+  var cand=paths.map(function(p){
+    var list=[];
+    for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+      if(onPath[x+"_"+y]||tdInCastle(castle,x,y))continue;
+      var near=false;for(var dy=-2;dy<=2&&!near;dy++)for(var dx=-2;dx<=2;dx++)if(p.P.tiles[(x+dx)+"_"+(y+dy)]){near=true;break}
+      if(near)list.push({x:x,y:y});
+    }
+    return list;
+  });
+  var used=[],got=paths.map(function(){return []});
+  function score(i,c){var s=0;ptiles.forEach(function(L,j){L.forEach(function(q,k){if(Math.hypot(q[0]-c.x,q[1]-c.y)<=2.6)s+=(j===i?1:.3)/(1+cnt[j][k])})});
+    var adj=false;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if(onPath[(c.x+dx)+"_"+(c.y+dy)])adj=true;return s+(adj?.05:0)}
+  for(var r=0;r<nPer;r++)paths.forEach(function(p,i){
+    var best=null,bs=-1;
+    cand[i].forEach(function(c){if(used.some(function(u){return Math.max(Math.abs(u[0]-c.x),Math.abs(u[1]-c.y))<2}))return;var s=score(i,c);if(s>bs+1e-9){bs=s;best=c}});
+    if(!best)return;used.push([best.x,best.y]);got[i].push([best.x,best.y]);
+    ptiles.forEach(function(L,j){L.forEach(function(q,k){if(Math.hypot(q[0]-best.x,q[1]-best.y)<=2.6)cnt[j][k]++})});
+  });
+  var out={};
+  paths.forEach(function(p,i){ // number the spots along the path, from the entrance to the castle
+    var pr=got[i].map(function(c){var best=1e9,bs=0;for(var s=0;s<=p.P.len;s+=.25){var q=tdPos(p.P,s),d=Math.hypot(q[0]-c[0]-.5,q[1]-c[1]-.5);if(d<best-1e-9){best=d;bs=s}}return {c:c,s:bs}});
+    pr.sort(function(a,b){return a.s-b.s||a.c[1]-b.c[1]||a.c[0]-b.c[0]});
+    out[p.t]={};pr.forEach(function(x,k){out[p.t]["p"+k]=x.c});
+  });
+  return out;
+}
+// more spots for bigger teams, so every student has somewhere to build
+function tdPadCount(cls,size){size=Math.max(1,size||1);return cls?Math.max(TD_FIELD.pads,Math.min(18,Math.ceil(size*1.6))):Math.max(TD_LANE.pads,Math.min(24,Math.ceil(size*1.8)))}
+var TD_LAY={};
+function tdLayout(cls,tids,np){ // cls: whole-class map? tids: team ids in order; np: build spots per team
+  np=np||(cls?TD_FIELD.pads:TD_LANE.pads);
+  var key=(cls?"c":"l")+np+":"+tids.join(",");if(TD_LAY[key])return TD_LAY[key];
+  var fields=[],by={};
+  function field(D,paths){var F={W:D.W,H:D.H,castle:D.castle,paths:paths,pads:tdPickPads(D.W,D.H,D.castle,paths,np)};
+    F.cov={};paths.forEach(function(p){F.cov[p.t]={};Object.keys(F.pads[p.t]).forEach(function(pk){var c=F.pads[p.t][pk],n=0;
+      paths.forEach(function(q){Object.keys(q.P.tiles).forEach(function(k){var i=k.indexOf("_");if(Math.hypot(+k.slice(0,i)-c[0],+k.slice(i+1)-c[1])<=2.6)n+=q===p?1:.5})});F.cov[p.t][pk]=n})});
+    return F}
+  if(cls){var arms=TD_ARMSETS[Math.max(1,Math.min(6,tids.length))];
+    fields.push(field(TD_FIELD,tids.map(function(t,i){return {t:t,arm:arms[i],P:tdPathOf(TD_FIELD.arms[arms[i]],TD_FIELD.W,TD_FIELD.H)}})));tids.forEach(function(t){by[t]=0})}
+  else tids.forEach(function(t,i){fields.push(field(TD_LANE,[{t:t,arm:"A",P:tdPathOf(TD_LANE.arms.A,TD_LANE.W,TD_LANE.H)}]));by[t]=i});
+  return TD_LAY[key]={cls:!!cls,fields:fields,by:by,tids:tids.slice(),np:np};
+}
+function tdPathFor(lay,t){var F=lay.fields[lay.by[t]];if(!F)return null;for(var i=0;i<F.paths.length;i++)if(F.paths[i].t===t)return F.paths[i];return null}
+// ---------- one wave, step by step ----------
+// lay: the layout; tw: {team: {spot: {k, l, br, by}}}; w: wave number; N: waves in the game;
+// m: {team: enemy health multiplier}; quiet: skip the effects that are only for drawing
+function tdSimNew(lay,tw,w,N,m,quiet){
+  var S={t:0,E:[],T:[],X:[],fx:[],ev:[],id:0,done:false,end:0,res:{},kt:{},sp:[],lay:lay,quiet:!!quiet,w:w};
+  var list=tdSpawns(tdTemplate(w,N));
+  lay.fields.forEach(function(F,fi){F.paths.forEach(function(p){S.sp.push({fi:fi,p:p,i:0,list:list,m:(m&&m[p.t])||1});S.res[p.t]={sv:0,lv:0,sk:0,lk:0}})});
+  lay.fields.forEach(function(F,fi){Object.keys(F.pads).sort().forEach(function(t){var mine=(tw&&tw[t])||{};Object.keys(mine).sort(function(a,b){return a.slice(1)-b.slice(1)}).forEach(function(pk){
+    var x=mine[pk],pos=F.pads[t][pk];if(!x||!pos||!TDT[x.k])return;
+    S.T.push({t:t,pk:pk,k:x.k,l:Math.max(1,Math.min(3,x.l||1)),br:x.br==="b"?"b":"a",by:x.by||"",fi:fi,x:pos[0]+.5,y:pos[1]+.5,cd:0,kills:0,dmg:0,rm:1,dm:1})})})});
+  S.T.forEach(function(T,i){T.st=tdStat(T);T.cd=.25+.07*(i%10)});
+  // the Ampersand boosts the towers near it (the strongest boost counts; boosts don't stack)
+  S.T.forEach(function(A){if(A.k!=="a")return;A.bf=[];S.T.forEach(function(T){if(T===A||T.k==="a"||T.fi!==A.fi)return;
+    if(Math.hypot(A.x-T.x,A.y-T.y)<=A.st.rng+1e-9){T.rm=Math.max(T.rm,1+A.st.buf);if(A.st.pow)T.dm=Math.max(T.dm,1+A.st.pow);A.bf.push(T)}})});
+  return S;
+}
+function tdAdd(S,o){var d=TDE[o.k],e={id:++S.id,k:o.k,fi:o.fi,p:o.p,s:o.s||0,hp:o.hp,max:o.max,sp:d.sp,fly:!!d.fly,boss:!!d.boss,alive:true,stun:0,imm:0,slow:o.slow||0,slowT:o.slowT||0,born:S.t};e.ps=e.s;
+  var q=tdPos(e.p.P,e.s);e.x=e.px=q[0];e.y=e.py=q[1];S.E.push(e);return e}
+function tdFx(S,k,x,y,o){if(S.quiet)return;var f=o||{};f.k=k;f.x=x;f.y=y;f.t0=S.t;S.fx.push(f)}
+function tdSlow(e,f,dur){if(e.boss)f*=.5;e.slow=Math.max(e.slowT>0?e.slow:0,f);e.slowT=Math.max(e.slowT,dur)}
+function tdStun(e,dur){if(e.fly||e.imm>0||!e.alive)return;if(e.boss)dur*=.25;e.stun=Math.max(e.stun,dur)}
+function tdHit(S,e,dmg,T){
+  if(!e||!e.alive)return;var d=dmg*T.dm*tdMult(T.k,e.k),before=e.hp;e.hp-=d;T.dmg+=Math.min(d,Math.max(0,before));
+  if(e.k==="R"&&e.hp<=e.max*.5){ // a run-on splits into two shorter ones
+    e.alive=false;S.ev.push({k:"split"});tdFx(S,"split",e.x,e.y,{fi:e.fi});
+    [0,.4].forEach(function(b){tdAdd(S,{k:"h",fi:e.fi,p:e.p,s:Math.max(0,e.s-b),hp:e.max*.3,max:e.max*.3,slow:e.slow,slowT:e.slowT})});return}
+  if(e.hp<=0){
+    e.alive=false;var v=TDE[e.k].v,r=S.res[T.t];if(r){r.sv+=v;r.sk++}T.kills++;
+    (S.kt[T.t]=S.kt[T.t]||{})[T.pk]=(S.kt[T.t][T.pk]||0)+1;
+    S.ev.push({k:"kill",boss:e.boss});tdFx(S,"pop",e.x,e.y,{fi:e.fi,v:v,c:TDT[T.k].col,boss:e.boss});
+  }
+}
+function tdNear(S,fi,x,y,r,skip,ground){ // living enemies within r of a point, closest first
+  var out=[];S.E.forEach(function(e){if(!e.alive||e.fi!==fi||(skip&&skip[e.id])||(ground&&e.fly))return;var d=Math.hypot(e.x-x,e.y-y);if(d<=r)out.push({e:e,d:d})});
+  out.sort(function(a,b){return a.d-b.d||a.e.id-b.e.id});return out.map(function(o){return o.e});
+}
+function tdTarget(S,T,rng){ // the enemy in range that's furthest along its path
+  var best=null,bp=-1;S.E.forEach(function(e){if(!e.alive||e.fi!==T.fi||(T.k==="s"&&e.fly))return;if(Math.hypot(e.x-T.x,e.y-T.y)>rng)return;var p=e.s/e.p.P.len;if(p>bp+1e-9){bp=p;best=e}});return best;
+}
+function tdTower(S,T){
+  var st=T.st;
+  if(T.k==="a"){T.cd-=TD_DT;if(T.cd<=0){T.cd+=2.2;if(T.bf.length)tdFx(S,"amp",T.x,T.y,{fi:T.fi,to:T.bf.map(function(o){return [o.x,o.y]}),l:T.l})}return}
+  T.cd-=TD_DT*T.rm;if(T.cd>0)return;
+  if(T.k==="e"){ // a pulse of three dots: everything in range slows down (and takes a little damage)
+    var hit=tdNear(S,T.fi,T.x,T.y,st.rng);if(!hit.length){T.cd=0;return}
+    T.cd+=1/st.rate;tdFx(S,"pulse",T.x,T.y,{fi:T.fi,r:st.rng,l:T.l});S.ev.push({k:"pulse"});
+    hit.forEach(function(e){tdSlow(e,st.slow,st.st);tdHit(S,e,st.dmg,T)});return}
+  var tg=tdTarget(S,T,st.rng);if(!tg){T.cd=0;return}
+  T.cd+=1/st.rate;
+  var X={k:T.k,T:T,e:tg,x:T.x,y:T.y,px:T.x,py:T.y,tx:tg.x,ty:tg.y,fi:T.fi,big:T.l>=3,id:++S.id,rot:0,born:S.t};
+  if(T.k==="s"){X.fl=.55;X.age=0;X.sx=T.x;X.sy=T.y;X.h=0}
+  if(T.k==="m")X.left=(st.n||2)-1;
+  S.X.push(X);S.ev.push({k:"fire",tk:T.k});
+}
+var TD_PSPEED={c:9,o:7,m:10,t:12,b:11};
+function tdShot(S,X,k,from,e,extra){var o={k:k,T:X.T,e:e,x:from[0],y:from[1],px:from[0],py:from[1],tx:e.x,ty:e.y,fi:X.fi,big:X.big,id:++S.id,rot:0,born:S.t};if(extra)for(var q in extra)o[q]=extra[q];S.X.push(o);return o}
+function tdArrive(S,X){
+  var T=X.T,st=T.st,e=X.e&&X.e.alive?X.e:null,at=[X.x,X.y];
+  if(X.k==="c"){if(e){tdHit(S,e,st.dmg,T);if(st.kb&&e.alive&&!e.boss&&!(e.kbT>0)){e.s=Math.max(0,e.s-st.kb);e.kbT=1.5;var q=tdPos(e.p.P,e.s);e.x=q[0];e.y=q[1]}}tdFx(S,"hit",at[0],at[1],{fi:X.fi,c:TDT.c.col});return}
+  if(X.k==="b"){if(e)tdHit(S,e,st.dmg,T);return}
+  if(X.k==="o"){ // the colon bursts into a list of shots, each at a different enemy if it can
+    var n=st.n||3,tg=st.home?tdNear(S,X.fi,T.x,T.y,st.rng):tdNear(S,X.fi,at[0],at[1],1.3);
+    if(e){tg=tg.filter(function(o){return o!==e});tg.unshift(e)}
+    tdFx(S,"burst",at[0],at[1],{fi:X.fi,n:n});S.ev.push({k:"burst"});
+    if(!tg.length)return;for(var i=0;i<n;i++)tdShot(S,X,"b",at,tg[i%Math.min(tg.length,n)],{home:st.home?1:0,j:i});return}
+  if(X.k==="m"||X.k==="t"){ // the semicolon's dot hits one enemy and its tail jumps to the next
+    var hitIds=X.hit||{};if(e){tdHit(S,e,st.dmg,T);hitIds[e.id]=1;if(st.slow)tdSlow(e,st.slow,st.st)}
+    tdFx(S,"hit",at[0],at[1],{fi:X.fi,c:TDT.m.col});
+    if(X.left>0){var nx=tdNear(S,X.fi,at[0],at[1],1.8,hitIds)[0];if(nx){tdShot(S,X,"t",at,nx,{left:X.left-1,hit:hitIds});S.ev.push({k:"link"})}}
+    return}
+}
+function tdProj(S,X){
+  X.px=X.x;X.py=X.y;if(X.e&&X.e.alive){X.tx=X.e.x;X.ty=X.e.y}
+  if(X.k==="s"){ // the full stop is lobbed and slams down
+    X.age+=TD_DT;var q=Math.min(1,X.age/X.fl);X.x=X.sx+(X.tx-X.sx)*q;X.y=X.sy+(X.ty-X.sy)*q;X.h=Math.sin(q*Math.PI);
+    if(q>=1){X.dead=1;var st=X.T.st;
+      if(st.aoe){tdNear(S,X.fi,X.x,X.y,st.aoe,null,true).forEach(function(e){tdHit(S,e,st.dmg,X.T);tdStun(e,st.stun)})}
+      else if(X.e&&X.e.alive&&!X.e.fly){tdHit(S,X.e,st.dmg,X.T);tdStun(X.e,st.stun)}
+      tdFx(S,"boom",X.x,X.y,{fi:X.fi,r:st.aoe||.5});S.ev.push({k:"slam"})}
+    return}
+  var sp=(TD_PSPEED[X.k]||9)*TD_DT,dx=X.tx-X.x,dy=X.ty-X.y,d=Math.hypot(dx,dy);X.rot+=TD_DT*(X.k==="c"?14:6);
+  if(d<=sp+.05){X.x=X.tx;X.y=X.ty;X.dead=1;tdArrive(S,X)}else{X.x+=dx/d*sp;X.y+=dy/d*sp}
+}
+function tdStep(S){
+  if(S.done)return;S.t+=TD_DT;var t=S.t;
+  S.sp.forEach(function(Q){while(Q.i<Q.list.length&&Q.list[Q.i].t<=t){var s=Q.list[Q.i++],d=TDE[s.k];tdAdd(S,{k:s.k,fi:Q.fi,p:Q.p,s:0,hp:d.hp*Q.m,max:d.hp*Q.m});if(s.k==="W")S.ev.push({k:"boss"})}});
+  S.E.forEach(function(e){
+    if(!e.alive)return;e.px=e.x;e.py=e.y;e.ps=e.s;
+    if(e.kbT>0)e.kbT-=TD_DT; // knocked back: can't be knocked back again for a moment
+    if(e.stun>0){e.stun-=TD_DT;if(e.stun<=0)e.imm=.8}
+    else{if(e.imm>0)e.imm-=TD_DT;var sl=e.slowT>0?e.slow:0;if(e.slowT>0)e.slowT-=TD_DT;e.s+=e.sp*(1-sl)*TD_DT}
+    if(e.s>=e.p.P.len){e.alive=false;e.out=1;var r=S.res[e.p.t];if(r){r.lv+=TDE[e.k].lv;r.lk++}S.ev.push({k:"leak",t:e.p.t});tdFx(S,"leak",e.x,e.y,{fi:e.fi,v:TDE[e.k].lv,t:e.p.t});return}
+    var q=tdPos(e.p.P,e.s);e.x=q[0];e.y=q[1];
+  });
+  S.T.forEach(function(T){tdTower(S,T)});
+  var X=S.X.slice();X.forEach(function(x){if(!x.dead)tdProj(S,x)});
+  S.E=S.E.filter(function(e){return e.alive});S.X=S.X.filter(function(x){return !x.dead});
+  if(!S.quiet&&S.fx.length&&S.fx[0].t0<t-3)S.fx=S.fx.filter(function(f){return f.t0>=t-3});
+  var spawning=S.sp.some(function(Q){return Q.i<Q.list.length});
+  if(t>TDC.maxT){ // safety net: anything still on the field reaches the castle
+    S.E.forEach(function(e){var r=S.res[e.p.t];if(r){r.lv+=TDE[e.k].lv;r.lk++}});S.E=[];spawning=false}
+  if(!spawning&&!S.E.length){S.done=true;S.end=t}
+}
+function tdRun(S){while(!S.done)tdStep(S);return S}
+function tdSummary(S){ // per team: points from enemies stopped (sv) and lost to enemies that got through (lv); the wave's MVP tower
+  var best=null;S.T.forEach(function(T){if(!T.kills)return;if(!best||T.kills>best.kills||(T.kills===best.kills&&T.dmg>best.dmg+1e-9))best=T});
+  return {res:S.res,kt:S.kt,end:Math.round(S.end*100)/100,mvp:best?{t:best.t,pk:best.pk,k:best.k,l:best.l,br:best.br,by:best.by,kills:best.kills}:null};
+}
+// ---------- building: apply everyone's plans in the order they were made ----------
+// acts: [{u, t, a: {k: "b" build | "u" upgrade | "c" chip in, p: spot, ty: tower, n: ink, br: level-3 choice, fr: free upgrade}}]
+// bal: {u: ink available}; fu: {u: free upgrades}; picks: {t: {spot: level-3 choice of the tower's builder}}
+function tdApply(lay,tw,acts,bal,fu,picks){
+  var out=JSON.parse(JSON.stringify(tw||{})),spent={},used={},done=[];bal=Object.assign({},bal);fu=Object.assign({},fu||{});
+  function up(T,t,pk,br){var nl=(T.l||1)+1;T.l=nl;if(nl===3){var pp=picks&&picks[t]&&picks[t][pk];T.br=pp||T.pf||br||"a";delete T.pf}}
+  acts.forEach(function(x){
+    var a=x.a||{},u=x.u,t=x.t,F=lay.fields[lay.by[t]],mine=out[t]=out[t]||{},T=mine[a.p],b=bal[u]||0;
+    if(!F||!F.pads[t]||!F.pads[t][a.p])return;
+    if(a.k==="b"){var d=TDT[a.ty];if(!d||T||b+1e-9<d.cost)return;mine[a.p]={k:a.ty,l:1,by:u,cp:0,ki:0};bal[u]=b-d.cost;spent[u]=(spent[u]||0)+d.cost;done.push({u:u,t:t,k:"b",p:a.p,ty:a.ty});return}
+    if(!T||(T.l||1)>=3)return;
+    var need=tdNext(T)-(T.cp||0);
+    if(a.k==="u"){
+      if(a.fr){if(!(fu[u]>0))return;fu[u]--;used[u]=(used[u]||0)+1;up(T,t,a.p,a.br);done.push({u:u,t:t,k:"u",p:a.p,fr:1,l:T.l});return}
+      if(b+1e-9<need)return;bal[u]=b-Math.max(0,need);spent[u]=(spent[u]||0)+Math.max(0,need);T.cp=0;up(T,t,a.p,a.br);done.push({u:u,t:t,k:"u",p:a.p,l:T.l});return}
+    if(a.k==="c"){
+      var n=Math.min(Math.floor(a.n||0),Math.floor(b+1e-9),need);if(n<1)return;
+      bal[u]=b-n;spent[u]=(spent[u]||0)+n;T.cp=(T.cp||0)+n;done.push({u:u,t:t,k:"c",p:a.p,n:n});
+      if(T.cp>=tdNext(T)){T.cp-=tdNext(T);up(T,t,a.p,a.br);done.push({u:u,t:t,k:"u",p:a.p,l:T.l,jar:1})}
+    }
+  });
+  // builders' level-3 choices are kept for later
+  keys(picks).forEach(function(t){keys(picks[t]).forEach(function(pk){var T=out[t]&&out[t][pk];if(T&&(T.l||1)<3)T.pf=picks[t][pk]})});
+  return {tw:out,spent:spent,fu:used,done:done};
+}
+// ---------- bots (and nobody else) plan with this ----------
+// F: the team's field, t: team, tw: the team's towers, taken: spots a teammate is already building on,
+// busy: towers a teammate is already upgrading, bal: ink, rnd: random numbers 0..1
+function tdBotPlan(F,t,tw,taken,busy,bal,rnd,free){
+  var acts=[],cov=F.cov[t],pads=F.pads[t],mine=tw||{},tk=Object.assign({},taken),bz=Object.assign({},busy);bal=Math.floor(bal+1e-9);
+  keys(mine).filter(function(pk){return (mine[pk].l||1)<3&&!bz[pk]}).sort(function(a,b){return cov[b]-cov[a]}).slice(0,free||0).forEach(function(pk){acts.push({k:"u",p:pk,fr:1,br:rnd()<.5?"a":"b"});bz[pk]=1});
+  function near(pk){var c=pads[pk],n=0;keys(pads).forEach(function(o){if(o===pk)return;var d=pads[o];if((mine[o]||tk[o])&&Math.hypot(d[0]-c[0],d[1]-c[1])<=2.95)n++});return n}
+  for(var g=0;g<8&&bal>0;g++){
+    var free=keys(pads).filter(function(pk){return !mine[pk]&&!tk[pk]}).sort(function(a,b){return cov[b]-cov[a]||a.slice(1)-b.slice(1)});
+    var ups=keys(mine).filter(function(pk){return (mine[pk].l||1)<3&&!bz[pk]}).sort(function(a,b){return (mine[a].l||1)-(mine[b].l||1)||cov[b]-cov[a]});
+    var canUp=ups.filter(function(pk){return tdNext(mine[pk])-(mine[pk].cp||0)<=bal});
+    if(free.length&&bal>=3&&(!canUp.length||rnd()<.65)){
+      var W={c:35,m:20,o:15,s:12,e:10,a:8},tot=0,ok=TDT_ORDER.filter(function(k){return TDT[k].cost<=bal});
+      var pk=free[0];if(ok.indexOf("a")>=0){var bestA=free.slice().sort(function(a,b){return near(b)-near(a)})[0];if(near(bestA)<2)ok=ok.filter(function(k){return k!=="a"})}
+      ok.forEach(function(k){tot+=W[k]});var r=rnd()*tot,ty=ok[0];for(var i=0;i<ok.length;i++){r-=W[ok[i]];if(r<=0){ty=ok[i];break}}
+      if(ty==="a")pk=free.slice().sort(function(a,b){return near(b)-near(a)})[0];
+      acts.push({k:"b",p:pk,ty:ty});tk[pk]=1;bal-=TDT[ty].cost;continue;
+    }
+    if(canUp.length){var u=canUp[0];acts.push({k:"u",p:u,br:rnd()<.5?"a":"b"});bal-=tdNext(mine[u])-(mine[u].cp||0);bz[u]=1;continue}
+    if(ups.length&&!free.length){var c=ups[0];acts.push({k:"c",p:c,n:bal,br:rnd()<.5?"a":"b"});bal=0;continue}
+    break;
+  }
+  return acts;
+}
+// TD-SIM-END
+
+// ---------- drawing (projector and iPads) ----------
+// A "view" is one field drawn on a canvas: V = {c: context, cs: tile size in pixels, ox/oy: where tile 0,0 is, F: field, fi: its index}
+function tdR(V,x,y,w,h,col){V.c.fillStyle=col;V.c.fillRect(Math.round(V.ox+x*V.cs),Math.round(V.oy+y*V.cs),Math.max(1,Math.round(w*V.cs)),Math.max(1,Math.round(h*V.cs)))}
+function tdBmp(V,rows,pal,cx,cy,size){ // a little pixel picture, centered, size in tiles
+  var n=rows.length,u=size*V.cs/n,X=V.ox+cx*V.cs-size*V.cs/2,Y=V.oy+cy*V.cs-size*V.cs/2,c=V.c;
+  for(var y=0;y<n;y++){var r=rows[y];for(var x=0;x<r.length;x++){var ch=r[x];if(ch==="."||!pal[ch])continue;c.fillStyle=pal[ch];c.fillRect(Math.floor(X+x*u),Math.floor(Y+y*u),Math.ceil(u),Math.ceil(u))}}
+}
+var TD_GM={};
+function tdGlyph(V,ch,x,y,size,col,rot,alpha,edge){ // a punctuation mark with a dark outline, its ink centered on x,y; size in tiles
+  var c=V.c,px=Math.max(8,Math.round(size*V.cs));c.save();c.globalAlpha=alpha==null?1:alpha;c.translate(V.ox+x*V.cs,V.oy+y*V.cs);if(rot)c.rotate(rot);
+  c.font="bold "+px+"px Georgia,'Times New Roman',serif";c.textAlign="left";c.textBaseline="alphabetic";
+  var k=ch+px,m=TD_GM[k];if(!m){var mm=c.measureText(ch);m=TD_GM[k]={l:mm.actualBoundingBoxLeft||0,r:mm.actualBoundingBoxRight||mm.width,a:mm.actualBoundingBoxAscent||px*.7,d:mm.actualBoundingBoxDescent||0}}
+  var dx=-(m.r-m.l)/2,dy=(m.a-m.d)/2;
+  c.lineJoin="round";c.lineWidth=Math.max(2,px*.16);c.strokeStyle=edge||"#1a1c2c";c.strokeText(ch,dx,dy);c.fillStyle=col;c.fillText(ch,dx,dy);c.restore();
+}
+function tdText(V,txt,x,y,size,col,alpha,font){ // pixel-font words with an outline
+  var c=V.c,px=Math.max(8,size*V.cs);c.save();c.globalAlpha=alpha==null?1:alpha;c.font=Math.round(px)+'px '+(font||'"PX",monospace');c.textAlign="center";c.textBaseline="middle";
+  c.lineJoin="round";c.lineWidth=Math.max(2,px*.3);c.strokeStyle="#1a1c2c";c.strokeText(txt,V.ox+x*V.cs,V.oy+y*V.cs);c.fillStyle=col;c.fillText(txt,V.ox+x*V.cs,V.oy+y*V.cs);c.restore();
+}
+var TD_SPR={};
+function tdSprCv(gen){var k=[gen.s,gen.a,gen.b,gen.k].join(",");if(!TD_SPR[k]){var cv=document.createElement("canvas");cv.width=16;cv.height=16;drawSprite(cv.getContext("2d"),gen,0,0,1);TD_SPR[k]=cv}return TD_SPR[k]}
+// the ground: grass, the sandy path, stone build spots, trees, the castle and the enemy cave. Drawn once and kept.
+var TD_STATIC={};
+function tdStatic(F,cs){
+  var key=F.W+"x"+F.H+":"+cs+":"+F.paths.map(function(p){return p.arm}).join("")+":"+keys(F.pads).map(function(t){return keys(F.pads[t]).length}).join(",");
+  if(TD_STATIC[key])return TD_STATIC[key];
+  var cv=document.createElement("canvas");cv.width=F.W*cs;cv.height=F.H*cs;
+  var V={c:cv.getContext("2d"),cs:cs,ox:0,oy:0},path={},pad={},x,y;V.c.imageSmoothingEnabled=false;
+  F.paths.forEach(function(p){keys(p.P.tiles).forEach(function(k){path[k]=1})});
+  keys(F.pads).forEach(function(t){keys(F.pads[t]).forEach(function(pk){var q=F.pads[t][pk];pad[q[0]+"_"+q[1]]=1})});
+  function isP(x,y){return !!path[x+"_"+y]&&!tdInCastle(F.castle,x,y)}
+  for(y=0;y<F.H;y++)for(x=0;x<F.W;x++){
+    if(isP(x,y)){tdR(V,x,y,1,1,(x+y)%2?"#e7b46e":"#ebba76");
+      if(tileHash(x,y,41)<.5)tdR(V,x+.2+tileHash(x,y,42)*.5,y+.2+tileHash(x,y,43)*.5,.1,.08,"#f6d49c");
+      if(tileHash(x,y,44)<.35)tdR(V,x+.15+tileHash(x,y,45)*.6,y+.15+tileHash(x,y,46)*.6,.08,.08,"#c98d52");
+      continue}
+    tdR(V,x,y,1,1,(x+y)%2?"#38b764":"#34ad5f");
+    for(var k=0;k<3;k++)if(tileHash(x,y,50+k)<.45){var bx=x+.1+tileHash(x,y,60+k)*.75,by=y+.15+tileHash(x,y,70+k)*.7;tdR(V,bx,by,.06,.12,"#a7f070");tdR(V,bx+.08,by+.04,.06,.08,"#a7f070")}
+    if(tileHash(x,y,80)<.15)tdR(V,x+tileHash(x,y,81)*.8,y+tileHash(x,y,82)*.8,.1,.1,"#2c9455");
+  }
+  // shady edges where grass meets the path
+  for(y=0;y<F.H;y++)for(x=0;x<F.W;x++){if(!isP(x,y))continue;
+    if(y>0&&!isP(x,y-1)&&!tdInCastle(F.castle,x,y-1))tdR(V,x,y,1,.08,"#c98d52");
+    if(y<F.H-1&&!isP(x,y+1)&&!tdInCastle(F.castle,x,y+1))tdR(V,x,y+.92,1,.08,"#b9794a");
+    if(x>0&&!isP(x-1,y)&&!tdInCastle(F.castle,x-1,y))tdR(V,x,y,.08,1,"#c98d52");
+    if(x<F.W-1&&!isP(x+1,y)&&!tdInCastle(F.castle,x+1,y))tdR(V,x+.92,y,.08,1,"#b9794a")}
+  // trees and rocks, away from the path and the build spots
+  for(y=0;y<F.H;y++)for(x=0;x<F.W;x++){
+    if(isP(x,y)||pad[x+"_"+y]||tdInCastle(F.castle,x,y))continue;var clear=true;
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if(path[(x+dx)+"_"+(y+dy)]||pad[(x+dx)+"_"+(y+dy)])clear=false;
+    if(!clear)continue;var h=tileHash(x,y,90);
+    if(h<.16){tdR(V,x+.42,y+.6,.16,.3,"#6b3e2e");tdR(V,x+.15,y+.12,.7,.55,"#1a1c2c");tdR(V,x+.2,y+.1,.6,.5,"#257179");tdR(V,x+.27,y+.15,.3,.2,"#38b764");tdR(V,x+.6,y+.4,.12,.12,"#1e5f66")}
+    else if(h<.22){tdR(V,x+.25,y+.45,.5,.32,"#1a1c2c");tdR(V,x+.28,y+.45,.44,.27,"#94b0c2");tdR(V,x+.32,y+.48,.18,.08,"#c0cbdc")}
+  }
+  // build spots: stone slabs
+  keys(pad).forEach(function(k){var q=k.split("_"),x=+q[0],y=+q[1];
+    tdR(V,x+.06,y+.06,.88,.88,"#1a1c2c");tdR(V,x+.1,y+.1,.8,.8,"#7a8fa3");tdR(V,x+.1,y+.1,.8,.12,"#a9bccb");tdR(V,x+.1,y+.1,.12,.8,"#a9bccb");
+    tdR(V,x+.48,y+.22,.04,.56,"#5f7388");tdR(V,x+.22,y+.48,.56,.04,"#5f7388")});
+  // the enemy caves where each path enters the map
+  F.paths.forEach(function(p){var a=p.P.pts[0],b=p.P.pts[1],ex=Math.floor(Math.max(0,Math.min(F.W-1,b[0]-(b[0]>a[0]?b[0]-a[0]-.5:0)))),ey=Math.floor(a[1]),left=a[0]<0;
+    var cx=left?0:F.W-1;tdR(V,cx,ey-.15,1,1.3,"#1a1c2c");tdR(V,cx+(left?0:.1),ey-.05,.9,1.1,"#5d275d");tdR(V,cx+(left?0:.25),ey+.12,.75,.76,"#1a1c2c");
+    tdR(V,cx+(left?.6:.25),ey+.3,.1,.1,"#a66cff");tdR(V,cx+(left?.6:.25),ey+.55,.1,.1,"#a66cff")});
+  // the castle
+  var C=F.castle,cx0=C[0],cy0=C[1],cw=C[2],ch=C[3];
+  tdR(V,cx0+.05,cy0+.25,cw-.1,ch-.3,"#1a1c2c");tdR(V,cx0+.12,cy0+.3,cw-.24,ch-.42,"#94b0c2");
+  for(var i=0;i<cw*2;i++){tdR(V,cx0+.12+i*(cw-.24)/(cw*2),cy0+.18,(cw-.24)/(cw*2)*.6,.14,"#1a1c2c");tdR(V,cx0+.15+i*(cw-.24)/(cw*2),cy0+.2,(cw-.24)/(cw*2)*.45,.1,"#c0cbdc")}
+  for(var yy=0;yy<ch*3;yy++)for(var xx=0;xx<cw*3;xx++)if((xx+yy)%2===0)tdR(V,cx0+.15+xx*(cw-.3)/(cw*3),cy0+.38+yy*(ch-.55)/(ch*3),(cw-.3)/(cw*3)*.9,.04,"#7a8fa3");
+  [[cx0,cy0],[cx0+cw-.6,cy0]].forEach(function(q){tdR(V,q[0],q[1],.6,ch*.75,"#1a1c2c");tdR(V,q[0]+.06,q[1]+.06,.48,ch*.75-.12,"#c0cbdc");tdR(V,q[0]+.2,q[1]+.3,.2,.25,"#333c57")});
+  var gw=Math.min(.9,cw*.36);tdR(V,cx0+cw/2-gw/2-.05,cy0+ch-.85,gw+.1,.85,"#1a1c2c");tdR(V,cx0+cw/2-gw/2,cy0+ch-.8,gw,.8,"#5d275d");tdR(V,cx0+cw/2-.03,cy0+ch-.8,.06,.8,"#333c57");
+  return TD_STATIC[key]=cv;
+}
+function tdFlag(V,col,t){var C=V.F.castle,x=C[0]+C[2]/2,y=C[1]-.55,w=Math.sin(t*4)>0?1:0;tdR(V,x-.03,y,.06,.75,"#1a1c2c");tdR(V,x+.03,y,.5,.3,"#1a1c2c");tdR(V,x+.06,y+.03,.44,.24,col);tdR(V,x+.3,y+.03+(w?.04:0),.2,.1,mixHex(col,"#ffffff",.3))}
+// enemies, as little pixel pictures
+var TD_ART={
+  F:["...K....","..KOK...",".KOOOKK.","KOWKOWOK","KOOOOOOK",".KOYOOK.","..KOKOK.","...K.K.."],
+  H:["..KKKK..",".KPPPPK.","KPWKPWKK","KPPPPPPK","KPPKKPPK","KPPPPPPK",".KPPPPK.","..KKKK.."],
+  B:[".KKKK.","KPPPPK","KPQPPK","KPPPPK","KPPPPK",".KKKK."],
+  S:["..KKK...",".KTTTK..","KTWKTWK.","KTTTTTK.","KTTKTTK.",".KTTTK..","..KKK...","........"],
+  D:["K......K","KK.KK.KK","KGKGGKGK",".KGWWGK.","..KGGK..","...KK...","........","........"],
+  W:["KKKKKKKKKK","KPPPPPPPPK","KPLLLPLLPK","KPPPPPPPPK","KPRKPPRKPK","KPPPPPPPPK","KPLLPLLLPK","KPPPKKPPPK","KPLLLPLLPK","KKKKKKKKKK"]};
+var TD_PAL={K:"#1a1c2c",O:"#ef7d57",Y:"#ffcd75",W:"#f4f4f4",P:"#a66cff",Q:"#c9a3ff",T:"#38b7a6",G:"#566c86",L:"#333c57",R:"#e43b44"};
+var TD_WALLPAL={K:"#1a1c2c",P:"#f4f4f4",L:"#566c86",R:"#e43b44"};
+function tdEnemy(V,e,sI,t){
+  var P=e.p.P,q=tdPos(P,sI),x=q[0],y=q[1],r=TDE[e.k].r*1.3,bob=Math.sin(t*10+e.id)*.03;
+  if(e.k==="R"||e.k==="h"){ // a run-on: a long worm that keeps going and going
+    var n=e.k==="R"?5:2;for(var i=n;i>=1;i--){var b=tdPos(P,Math.max(0,sI-i*.24));tdBmp(V,TD_ART.B,TD_PAL,b[0],b[1]+Math.sin(t*12-i)*.03,r*1.35)}
+    tdBmp(V,TD_ART.H,TD_PAL,x,y+bob,r*2)}
+  else if(e.k==="S"){ // a comma splice: two blobs chained by a comma
+    tdBmp(V,TD_ART.S,TD_PAL,x-.2,y+bob,r*1.5);tdBmp(V,TD_ART.S,TD_PAL,x+.2,y-bob,r*1.5);tdGlyph(V,",",x+.01,y,.5,"#f4f4f4")}
+  else if(e.k==="D"){ // a dangling modifier: flies, with something dangling below it
+    var fy=y-.42+Math.sin(t*6+e.id)*.06;V.c.globalAlpha=.3;tdR(V,x-.2,y+.1,.4,.1,"#1a1c2c");V.c.globalAlpha=1;
+    tdR(V,x-.01,fy+.1,.03,.28,"#1a1c2c");tdR(V,x-.01,fy+.36,.12,.03,"#1a1c2c");tdR(V,x+.08,fy+.28,.03,.1,"#1a1c2c");
+    var fl=Math.floor(t*8+e.id)%2;tdBmp(V,fl?TD_ART.D:TD_ART.D.slice(1).concat(["........"]),TD_PAL,x,fy,r*2.2)}
+  else if(e.k==="W")tdBmp(V,TD_ART.W,TD_WALLPAL,x,y-.2+bob,r*2);
+  else tdBmp(V,TD_ART.F,TD_PAL,x,y+bob,r*2);
+  var top=e.k==="D"?y-.85:e.k==="W"?y-.9:y-r-.12;
+  if(e.hp<e.max||e.boss){var w=Math.max(.5,r*1.8),f=clamp(e.hp/e.max,0,1);tdR(V,x-w/2-.03,top-.03,w+.06,.13,"#1a1c2c");tdR(V,x-w/2,top,w,.07,"#333c57");tdR(V,x-w/2,top,w*f,.07,f>.5?"#a7f070":f>.25?"#ffcd75":"#e43b44")}
+  if(e.stun>0)for(var s=0;s<3;s++){var a=t*6+s*2.1;tdR(V,x+Math.cos(a)*.22-.04,top-.12+Math.sin(a)*.06,.08,.08,"#ffcd75")}
+  if(e.slowT>0&&e.slow>0)for(var d=0;d<3;d++)tdR(V,x-.18+d*.16,y+r*.7,.07,.07,"#73eff7");
+}
+// a tower on its spot: body in its color, its punctuation mark on the front, level pips, the builder's face
+var TD_GS={c:.84,s:1.05,e:.62,o:.8,m:.8,a:.66}; // how big each tower's mark is drawn (tiles)
+function tdTowerArt(V,x,y,tw,o){ // a tower: body in its color, its punctuation mark on the front; the top's three blocks light up with its level
+  o=o||{};var d=TDT[tw.k];if(!d)return;var c=V.c,l=tw.l||1,al=o.ghost?.55:1,gold="#ffcd75";c.globalAlpha=al;
+  tdR(V,x+.08,y+.22,.84,.74,"#1a1c2c");tdR(V,x+.12,y+.26,.76,.66,d.col);tdR(V,x+.12,y+.26,.76,.08,mixHex(d.col,"#ffffff",.35));tdR(V,x+.12,y+.84,.76,.08,mixHex(d.col,"#000000",.3));
+  for(var i=0;i<3;i++){tdR(V,x+.08+i*.3,y+.04,.24,.22,"#1a1c2c");tdR(V,x+.12+i*.3,y+.08,.16,.15,i<l?(l>=3?gold:"#f4f4f4"):mixHex(d.col,"#000000",.15))}
+  if(l>=3){tdR(V,x+.12,y+.26,.76,.04,gold);tdR(V,x+.12,y+.88,.76,.04,gold);tdR(V,x+.12,y+.26,.04,.66,gold);tdR(V,x+.84,y+.26,.04,.66,gold)}
+  c.globalAlpha=1;
+  tdGlyph(V,d.g,x+.5,y+.58,TD_GS[tw.k]||.8,tw.k==="a"?"#5d275d":l>=3?gold:"#f4f4f4",0,al,tw.k==="a"?"#fff1c9":null); // the ampersand is dark on gold
+  if(o.gen&&V.cs>=22)c.drawImage(tdSprCv(o.gen),Math.round(V.ox+(x+.66)*V.cs),Math.round(V.oy+(y+.66)*V.cs),Math.round(V.cs*.36),Math.round(V.cs*.36));
+  if(o.ghost){c.save();c.strokeStyle=o.mine?gold:"#f4f4f4";c.lineWidth=Math.max(2,V.cs*.06);c.setLineDash([V.cs*.12,V.cs*.08]);c.strokeRect(V.ox+(x+.04)*V.cs,V.oy+(y+.04)*V.cs,V.cs*.92,V.cs*.92);c.restore()}
+  if(o.up){tdR(V,x+.66,y-.06,.36,.36,"#1a1c2c");tdR(V,x+.69,y-.03,.3,.3,"#a7f070");tdR(V,x+.8,y+.01,.08,.22,"#1a1c2c");tdR(V,x+.73,y+.08,.22,.08,"#1a1c2c")}
+}
+function tdIconCv(k,l,px){ // the same tower, as a small picture for menus and the MVP box
+  var dpr=Math.min(2,window.devicePixelRatio||1),n=Math.round((px||48)*dpr),cv=document.createElement("canvas");cv.width=n;cv.height=n;cv.className="tdg";cv.style.width=(px||48)+"px";cv.style.height=(px||48)+"px";
+  var V={c:cv.getContext("2d"),cs:n,ox:0,oy:0};tdTowerArt(V,0,-.04,{k:k,l:l||1},{});return cv;
+}
+function tdBracket(V,x,y,col){var c=V.c,cs=V.cs,X=V.ox+x*cs,Y=V.oy+y*cs,L=cs*.3,t=Math.max(2,Math.round(cs*.09));c.fillStyle="#1a1c2c";
+  [[0,0],[1,0],[0,1],[1,1]].forEach(function(k){var px=X+k[0]*cs,py=Y+k[1]*cs,sx=k[0]?-1:1,sy=k[1]?-1:1;c.fillRect(px-(sx<0?L:0)-1,py-(sy<0?t:0)-1,L+2,t+2);c.fillRect(px-(sx<0?t:0)-1,py-(sy<0?L:0)-1,t+2,L+2)});
+  c.fillStyle=col;[[0,0],[1,0],[0,1],[1,1]].forEach(function(k){var px=X+k[0]*cs,py=Y+k[1]*cs,sx=k[0]?-1:1,sy=k[1]?-1:1;c.fillRect(px-(sx<0?L:0),py-(sy<0?t:0),L,t);c.fillRect(px-(sx<0?t:0),py-(sy<0?L:0),t,L)})}
+// projectiles: each tower shoots its own punctuation mark
+function tdShotArt(V,X,f,trail){
+  var x=X.px+(X.x-X.px)*f,y=X.py+(X.y-X.py)*f,big=X.big,st=X.T.st,gc=big?"#ffcd75":"#f4f4f4";
+  if(!trail&&X.k!=="s"&&(X.px!==X.x||X.py!==X.y)){var tx=X.x-(X.x-X.px)*2.2,ty=X.y-(X.y-X.py)*2.2;V.c.globalAlpha=.3;tdShotArt(V,{k:X.k,T:X.T,big:big,home:X.home,rot:X.rot-.4,x:tx,y:ty,px:tx,py:ty},1,true);V.c.globalAlpha=1}
+  if(X.k==="c"){var sz=st.kb?1.2:st.rate>3?.6:.82;tdGlyph(V,",",x,y,sz,gc,X.rot,trail?.3:1)}
+  else if(X.k==="s"){var h=(X.h||0)*1.1,sh=.2+.2*(1-(X.h||0));V.c.globalAlpha=.35;tdR(V,x-sh/2,y+.08,sh,sh*.5,"#1a1c2c");V.c.globalAlpha=1;
+    var r=st.aoe?.25:st.stun>2?.24:.2;V.c.fillStyle="#1a1c2c";V.c.beginPath();V.c.arc(V.ox+x*V.cs,V.oy+(y-h)*V.cs,(r+.04)*V.cs,0,6.283);V.c.fill();V.c.fillStyle=big?"#ffcd75":"#f4f4f4";V.c.beginPath();V.c.arc(V.ox+x*V.cs,V.oy+(y-h)*V.cs,r*V.cs,0,6.283);V.c.fill()}
+  else if(X.k==="o")tdGlyph(V,":",x,y,.9,gc,Math.sin(X.rot)*.3,trail?.3:1);
+  else if(X.k==="b"){if(X.home)tdGlyph(V,"\u2022",x,y,.78,"#ffcd75",0,trail?.3:1);else tdGlyph(V,"\u2022",x,y,.6,"#ef7d57",0,trail?.3:1)}
+  else if(X.k==="m")tdGlyph(V,";",x,y,.9,gc,Math.sin(X.rot)*.3,trail?.3:1);
+  else if(X.k==="t")tdGlyph(V,",",x,y,.78,big?"#ffcd75":"#c9a3ff",X.rot,trail?.3:1);
+}
+function tdFxArt(V,f,t){
+  var q=(t-f.t0),c=V.c;
+  if(f.k==="pop"){var a=clamp(q/.5,0,1);if(a<1)for(var i=0;i<8;i++){var an=i/8*6.283,r=.15+.45*a;c.globalAlpha=1-a;tdR(V,f.x+Math.cos(an)*r-.05,f.y+Math.sin(an)*r-.05,.1,.1,i%2?"#ffcd75":"#f4f4f4")}c.globalAlpha=1;
+    if(f.v&&q<1.1)tdText(V,"+"+f.v,f.x,f.y-.3-q*.6,f.boss?.7:.42,"#a7f070",clamp(1.4-q*1.3,0,1));return q<1.2}
+  if(f.k==="leak"){if(q<1.3)tdText(V,"-"+f.v,f.x,f.y-.5-q*.5,.5,"#ff8a80",clamp(1.5-q*1.2,0,1));return q<1.4}
+  if(f.k==="boom"){var b=clamp(q/.35,0,1);if(b<1){c.save();c.globalAlpha=1-b;c.strokeStyle="#f4f4f4";c.lineWidth=Math.max(2,V.cs*.08);c.beginPath();c.arc(V.ox+f.x*V.cs,V.oy+f.y*V.cs,(.15+f.r*b)*V.cs,0,6.283);c.stroke();c.restore()}return b<1}
+  if(f.k==="pulse"){var p=clamp(q/.6,0,1);if(p<1){for(var j=0;j<6;j++){var ang=j/6*6.283+f.l;for(var d=-1;d<=1;d++){var a2=ang+d*.13,rr=f.r*p;c.globalAlpha=1-p*p;tdR(V,f.x+Math.cos(a2)*rr-.05,f.y+Math.sin(a2)*rr-.05,.1,.1,"#73eff7")}}c.globalAlpha=1}return p<1}
+  if(f.k==="burst"){var u=clamp(q/.25,0,1);if(u<1)tdGlyph(V,":",f.x,f.y,.6+u*.5,"#ffcd75",0,1-u);return u<1}
+  if(f.k==="hit"){var h=clamp(q/.18,0,1);if(h<1){c.globalAlpha=1-h;tdR(V,f.x-.08,f.y-.08,.16,.16,"#f4f4f4");c.globalAlpha=1}return h<1}
+  if(f.k==="split"){if(q<.9)tdText(V,"SPLIT!",f.x,f.y-.5-q*.3,.34,"#c9a3ff",clamp(1.3-q*1.3,0,1));return q<1}
+  if(f.k==="amp"){var g=clamp(q/.9,0,1);if(g<1)f.to.forEach(function(to){tdGlyph(V,"&",f.x+(to[0]-f.x)*g,f.y-.2+(to[1]-f.y)*g-Math.sin(g*3.14)*.3,.4,"#ffcd75",0,1-g*.6)});return g<1}
+  return false;
+}
+
+// ---------- shared helpers ----------
+function tdIsClass(c){return isTD(c)&&c.tdv==="class"}
+function tdN(c){return (c&&c.waves)||SETTINGS.TD_WAVES}
+function fuOn(c){return !c||c.fu!==false} // free upgrades from streaks can be switched off
+function tdLayFor(teams,c,M){return tdLayout(tdIsClass(c),keys(teams).sort(),(M&&M.np)||0)}
+function tdEarned(p,c){p=p||{};var tpc=c&&c.tpc!=null?c.tpc:SETTINGS.TROOPS_PER_CORRECT;return TDC.startInk+((p.n||0)+(p.f||0)*SETTINGS.RETRY_CREDIT)*tpc}
+function tdActs(plan){var a=(plan&&plan.a)||{};return keys(a).sort(function(x,y){return x.slice(1)-y.slice(1)}).map(function(k){return a[k]}).filter(Boolean)}
+function tdPlanCost(plan,tw){ // ink a plan needs: new towers, upgrades (less what's already in the tower's jar) and chip-ins
+  var c=0;tdActs(plan).forEach(function(a){if(a.k==="b")c+=TDT[a.ty]?TDT[a.ty].cost:0;else if(a.k==="u"&&!a.fr){var T=tw&&tw[a.p];if(T)c+=Math.max(0,tdNext(T)-(T.cp||0))}else if(a.k==="c")c+=a.n||0});return c}
+function tdSpot(pk){return "SPOT "+(+String(pk).slice(1)+1)}
+function tdNice(n){return String(n).toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase()})} // "COMMA CANNON" -> "Comma Cannon" inside sentences
+function tdTowerName(tw){var d=TDT[tw.k];if(!d)return "TOWER";return d.n+((tw.l||1)>=3?" ("+d.B[tw.br==="b"?"b":"a"].n+")":"")}
+function tdTeamPlans(sg,rd,except){ // what teammates have planned this round
+  var o={build:{},up:{},chip:{},by:{}};keys(sg).forEach(function(u){if(u===except)return;var s=sg[u];if(!s||s.r!==rd)return;
+    tdActs(s).forEach(function(a){if(a.k==="b"){o.build[a.p]={u:u,ty:a.ty}}else if(a.k==="u"){o.up[a.p]=u}else if(a.k==="c"){o.chip[a.p]=(o.chip[a.p]||0)+(a.n||0)}(o.by[u]=o.by[u]||[]).push(a)})});
+  return o;
+}
+var TD_T={intro:3,post:1.5,recap:9};
+
+// #####################################################################
+//  TOWER DEFENSE: HOST
+// #####################################################################
+function tdLayH(){return tdLayFor(H.teams,H.conf,H.map)}
+function tdTimer(k){var T=(H.conf&&H.conf.timers)||{};return T[k]||(k==="train"?SETTINGS.TD_TRAINING_SECONDS:SETTINGS.TD_BUILD_SECONDS)}
+function tdBalH(u){return tdEarned(H.prog[u],H.conf)-((H.map&&H.map.sp&&H.map.sp[u])||0)}
+function tdPendH(u){var t=H.roster[u]&&H.roster[u].team,s=t&&H.sugg[t]&&H.sugg[t][u];return s&&H.phase&&s.r===H.phase.round?tdPlanCost(s,(H.map.tw||{})[t]):0}
+function tdTeamInk(up){ // each team's unspent ink, for the projector and the iPads' TEAM INK
+  teamIds().forEach(function(t){var s=0;members(t).forEach(function(u){s+=Math.max(0,tdBalH(u))});var v=Math.floor(s+1e-9);if(H.teams[t].reserve!==v)up["teams/"+t+"/reserve"]=v});
+}
+function tdCreditSoon(){if(H.tdInkT)return;H.tdInkT=setTimeout(function(){H.tdInkT=null;if(!H.code||!isTD(H.conf))return;var up={};tdTeamInk(up);if(keys(up).length)DB.update(roomH(),up)},300)}
+function startGameTD(){
+  var tids=teamIds();if(!tids.length){toast("MAKE TEAMS FIRST");return}
+  var size=0;tids.forEach(function(t){size=Math.max(size,members(t).length)});
+  var cls=tdIsClass(H.conf),np=tdPadCount(cls,size),up={};
+  tids.forEach(function(t){["pts","stop","leak","sv","lv"].forEach(function(k){up["teams/"+t+"/"+k]=0});up["teams/"+t+"/cmd"]=null;up["teams/"+t+"/cmdHist"]=null});
+  up.map={np:np,t0:DB.now()};if(cls){up.map.hp=SETTINGS.TD_CASTLE_HP;up.map.cs=0}
+  up.battle=null;up.sugg=null;up.orders=null;up["host/tdInk"]=TDC.startInk;H.tdInk=TDC.startInk;H.map=up.map;
+  DB.update(roomH(),up).then(function(){var u2={};tdTeamInk(u2);if(keys(u2).length)DB.update(roomH(),u2);startTrainingTD(1)});
+}
+function startTrainingTD(round){
+  var up={sugg:null},tt=tdTimer("train");teamIds().forEach(function(t){up["teams/"+t+"/bonus"]=0});
+  up.phase={id:"training",round:round,ends:DB.now()+tt*1000,tt:tt,paused:false};
+  H.botNext={};DB.update(roomH(),up);
+}
+function startBuildTD(round){
+  // how much the class really earned this round, compared with a typical class (waves follow it partway)
+  var ph=H.phase,tt=ph.tt||tdTimer("train"),el=Math.max(10,tt-Math.max(0,phaseLeft(ph))/1000),rk="R"+round,earn=0,n=0;
+  keys(H.roster).forEach(function(u){var t=H.roster[u].team;if(!H.teams[t]||!H.players[u])return;var p=H.prog[u]||{};earn+=((p.r&&p.r[rk])||0)+((p.fr&&p.fr[rk])||0)*SETTINGS.RETRY_CREDIT;n++});
+  var exp=TDC.expect*el/60,act=n?earn/n:exp;
+  H.tdInk=(H.tdInk==null?TDC.startInk:H.tdInk)+exp+TDC.pull*(act-exp);
+  var up={sugg:null,"host/tdInk":H.tdInk};tdTeamInk(up);
+  H.tdBotR=null;H.tdAll=0;
+  up.phase={id:"build",round:round,ends:DB.now()+tdTimer("build")*1000,paused:false};
+  DB.update(roomH(),up);
+}
+function tdBuildTick(){
+  var rd=H.phase.round,now=Date.now(),lay=tdLayH();
+  if(H.tdBotR!==rd){H.tdBotR=rd;H.tdBot={}; // bots plan a few seconds in, so students see their towers appear
+    keys(H.players).forEach(function(u){var t=H.roster[u]&&H.roster[u].team;if(!H.players[u].bot||!t||!H.teams[t])return;var s=H.sugg[t]&&H.sugg[t][u];if(!(s&&s.r===rd))H.tdBot[u]=now+2500+Math.random()*6000})}
+  keys(H.tdBot).forEach(function(u){
+    if(now<H.tdBot[u])return;delete H.tdBot[u];var t=H.roster[u]&&H.roster[u].team;if(!t||!H.teams[t]||!H.players[u])return;
+    var F=lay.fields[lay.by[t]],pend=tdTeamPlans(H.sugg[t],rd,u),plan=tdBotPlan(F,t,(H.map.tw&&H.map.tw[t])||{},pend.build,pend.up,tdBalH(u),Math.random,fuOn(H.conf)?((H.map.fu&&H.map.fu[u])||0):0),a={},ts=DB.now();
+    plan.forEach(function(x,i){x.ts=ts+i;a["a"+i]=x});
+    DB.set(roomH()+"/sugg/"+t+"/"+u,{r:rd,a:keys(a).length?a:null,dn:true});
+  });
+  // everyone who's here pressed DONE: start the wave early
+  var all=keys(H.tdBot).length===0&&keys(H.roster).every(function(u){var t=H.roster[u].team,p=H.players[u];if(!p||!H.teams[t]||p.bot||!H.online[u])return true;var s=H.sugg[t]&&H.sugg[t][u];return !!(s&&s.r===rd&&s.dn)});
+  if(!all){H.tdAll=0;return}
+  if(!H.tdAll)H.tdAll=now;else if(now-H.tdAll>1500)advance();
+}
+function resolveBuildTD(round){
+  var lay=tdLayH(),tids=teamIds(),M=H.map||{},acts=[],bal={},picks={},N=tdN(H.conf),cls=tdIsClass(H.conf);
+  tids.forEach(function(t){var sg=H.sugg[t]||{};picks[t]={};keys(sg).forEach(function(u){var s=sg[u];if(!s||s.r!==round)return;
+    tdActs(s).forEach(function(a,i){acts.push({u:u,t:t,a:a,ts:a.ts||0,i:i})});
+    keys(s.pk).forEach(function(pk){var T=M.tw&&M.tw[t]&&M.tw[t][pk];if(T&&T.by===u)picks[t][pk]=s.pk[pk]==="b"?"b":"a"})})}); // only a tower's builder picks its level-3 choice
+  acts.sort(function(x,y){return x.ts-y.ts||(x.u<y.u?-1:x.u>y.u?1:0)||x.i-y.i}); // first come, first served
+  keys(H.players).forEach(function(u){bal[u]=tdBalH(u)});
+  var R=tdApply(lay,M.tw||{},acts,bal,M.fu||{},picks),m={};
+  tids.forEach(function(t){var p=tdPathFor(lay,t);m[t]=+tdHpMult(H.tdInk==null?TDC.startInk:H.tdInk,members(t).length,round,N,p?p.P.len:TDC.refLen,cls).toFixed(4)});
+  var snap=JSON.parse(JSON.stringify(R.tw)),S=tdRun(tdSimNew(lay,snap,round,N,m,true)),sm=tdSummary(S),up={},pts0={},lvTot=0,gainTot=0;
+  tids.forEach(function(t){var r=sm.res[t]||{sv:0,lv:0,sk:0,lk:0},tm=H.teams[t]||{};pts0[t]=tm.pts||0;
+    up["teams/"+t+"/pts"]=Math.max(0,(tm.pts||0)+r.sv-r.lv);up["teams/"+t+"/stop"]=(tm.stop||0)+r.sk;up["teams/"+t+"/leak"]=(tm.leak||0)+r.lk;
+    up["teams/"+t+"/sv"]=(tm.sv||0)+r.sv;up["teams/"+t+"/lv"]=(tm.lv||0)+r.lv;lvTot+=r.lv;gainTot+=r.sv-r.lv});
+  var tw=JSON.parse(JSON.stringify(R.tw)); // each tower keeps a count of the enemies it has stopped
+  keys(sm.kt).forEach(function(t){keys(sm.kt[t]).forEach(function(pk){if(tw[t]&&tw[t][pk])tw[t][pk].ki=(tw[t][pk].ki||0)+sm.kt[t][pk]})});
+  up["map/tw"]=keys(tw).length?tw:null;
+  keys(R.spent).forEach(function(u){up["map/sp/"+u]=((M.sp&&M.sp[u])||0)+R.spent[u]});
+  keys(R.fu).forEach(function(u){up["map/fu/"+u]=Math.max(0,((M.fu&&M.fu[u])||0)-R.fu[u])||null});
+  if(cls){up["map/hp"]=Math.max(0,(M.hp||0)-lvTot);up["map/cs"]=Math.max(0,(M.cs||0)+gainTot)}
+  var done={};R.done.forEach(function(d,i){if(i<120)(done[d.t]=done[d.t]||{})["d"+keys(done[d.t]).length]=d});
+  var dur=Math.ceil(TD_T.intro+sm.end+TD_T.post+TD_T.recap);
+  up.battle={td:1,round:round,w:round,N:N,m:m,tw:keys(snap).length?snap:null,np:M.np||0,res:sm.res,kt:keys(sm.kt).length?sm.kt:null,mvp:sm.mvp,end:sm.end,done:keys(done).length?done:null,pts0:pts0,hp0:cls?(M.hp||0):null,cs0:cls?(M.cs||0):null};
+  up.phase={id:"wave",round:round,ends:DB.now()+dur*1000,dur:dur,paused:false};
+  var u2={};tids.forEach(function(t){var s=0;members(t).forEach(function(u){s+=Math.max(0,bal[u]-(R.spent[u]||0))});up["teams/"+t+"/reserve"]=Math.floor(s+1e-9)});
+  H.map=Object.assign({},M,{tw:tw});
+  DB.update(roomH(),up);
+}
+function advanceTD(ph){
+  if(ph.id==="lobby")return startGameTD();
+  if(ph.id==="training")return startBuildTD(ph.round);
+  if(ph.id==="build")return resolveBuildTD(ph.round);
+  if(ph.id==="wave"){
+    var B=H.battle;
+    if(B&&B.td&&B.round===ph.round){
+      var mv=B.mvp;if(mv){var who=H.players[mv.by];logEvent((who?who.name.toUpperCase()+"'S ":"A ")+TDT[mv.k].n+" WAS THE MVP OF WAVE "+ph.round+"!")}
+      teamIds().forEach(function(t){var r=(B.res||{})[t];if(r&&!r.lk&&r.sk&&!tdIsClass(H.conf))logEvent("TEAM "+teamDef(t).name.toUpperCase()+" STOPPED EVERY ENEMY IN WAVE "+ph.round+"!")});
+      if(ph.round>=tdN(H.conf))return DB.set(roomH()+"/phase",{id:"final",round:ph.round});
+    }
+    return startTrainingTD(ph.round+1);
+  }
+}
+// free upgrades: every 5 first-try correct answers in a row on one skill earns one
+function tdGrant(u,ups){var cur=(H.map&&H.map.fu&&H.map.fu[u])||0,k="map/fu/"+u;ups[k]=(ups[k]!=null?ups[k]:cur)+1;var p=H.players[u];logEvent((p?p.name.toUpperCase():"A STUDENT")+" EARNED A FREE UPGRADE!")}
+
+// ---------- projector ----------
+var TD_PH={training:"TRAINING",build:"BUILD",wave:"WAVE!"};
+function tdSub(id,cls){
+  if(id==="training")return "ANSWER QUESTIONS ON YOUR IPAD. EVERY FIRST-TRY CORRECT ANSWER EARNS 1 INK FOR BUILDING TOWERS.";
+  if(id==="build")return "TAP A STONE SPOT ON YOUR IPAD TO BUILD, OR TAP A TOWER TO UPGRADE IT. EVERYTHING IS BUILT WHEN THE WAVE STARTS.";
+  if(id==="wave")return cls?"DEFEND THE CASTLE TOGETHER! EVERY ENEMY STOPPED SCORES FOR THE CLASS.":"EVERY ENEMY YOUR TOWERS STOP SCORES. EVERY ONE THAT GETS THROUGH COSTS POINTS.";
+  if(id==="final")return cls?"CLASS SCORE: POINTS FOR EVERY ENEMY STOPPED, MINUS EVERY ONE THAT GOT THROUGH.":"SCORE: POINTS FOR EVERY ENEMY STOPPED, MINUS EVERY ONE THAT GOT THROUGH.";
+  return "";
+}
+function tdArrange(lay){ // lanes: as many columns as gives the biggest tiles on this screen
+  if(lay.cls)return {cols:1,rows:1,W:lay.fields[0].W,H:lay.fields[0].H,cls:1};
+  var n=lay.fields.length,fs=parseFloat(getComputedStyle(document.body).fontSize)||16,aw=Math.max(300,window.innerWidth-fs*21),ah=Math.max(200,window.innerHeight-fs*15.5),best=null;
+  for(var c=1;c<=n;c++){var r=Math.ceil(n/c),W=c*TD_LANE.W+(c-1)*.6,Hh=r*(TD_LANE.H+1)+(r-1)*.6,cs=Math.min(aw/W,ah/Hh);if(!best||cs>best.cs+1e-6)best={cols:c,rows:r,W:W,H:Hh,cs:cs}}
+  return best;
+}
+function tdFit(cv,W,Hh){
+  if(!cv)return null;var r=cv.getBoundingClientRect();if(!r.width||!r.height)return null;
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  var cs=Math.floor(Math.min(w/W,h/Hh));if(cs<6)return null;
+  var c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.globalAlpha=1;
+  return {c:c,cs:cs,x0:Math.floor((w-W*cs)/2),y0:Math.floor((h-Hh*cs)/2),w:w,h:h};
+}
+function tdViews(G,lay,A){ // one view per lane (or the one whole-class field)
+  var out=[];lay.fields.forEach(function(F,i){var col=i%A.cols,row=Math.floor(i/A.cols),lab=lay.cls?0:1;
+    out.push({c:G.c,cs:G.cs,F:F,fi:i,t:lay.cls?null:F.paths[0].t,ox:G.x0+col*(TD_LANE.W+.6)*G.cs,oy:G.y0+(row*(TD_LANE.H+1.6)+lab)*G.cs})});
+  return out;
+}
+function renderGameTD(){
+  var ph=H.phase,fin=ph.id==="final",N=tdN(H.conf),cls=tdIsClass(H.conf),lay=tdLayH();
+  $("gPhase").innerHTML="";
+  $("gPhase").append(document.createTextNode(fin?"FINAL RESULTS":(ph.round>N?"BONUS WAVE "+(ph.round-N):"WAVE "+ph.round+" OF "+N+(ph.round===N?" · BOSS WAVE":""))+" · "+(TD_PH[ph.id]||ph.id.toUpperCase())));
+  $("gPhase").append(el("small",null,tdSub(fin?"final":ph.id,cls)));
+  $("gPause").textContent=ph.paused?"RESUME":"PAUSE";$("gPause").disabled=!ph.ends;$("gPause").style.display=fin?"none":"";
+  if(!$("gSkip").dataset.arm)$("gSkip").textContent=fin?"KEEP PLAYING":"SKIP ▶▶";$("gSkip").style.display="";
+  if(!$("gEnd").dataset.arm)$("gEnd").textContent=fin?"DELETE ROOM & EXIT":"END GAME";
+  $("gInfo").textContent="ROOM "+H.code+" · "+keys(H.players).length+" PLAYERS";$("gRep").style.display=fin?"":"none";
+  var main=$("gMain"),A=tdArrange(lay),ar=A.W.toFixed(2)+"/"+A.H.toFixed(2);
+  if(!H.g||!H.g.td||!main.contains(H.g.body)||H.g.ar!==ar){
+    main.innerHTML="";var body=el("div","gbody"),left=el("div","gleft"),mw=el("div","gmapw tdmap"),box=el("div","seab tdbox"),cv=el("canvas"),ov=el("div","gover"),side=el("div","side"),cap=el("div","gcap");
+    box.style.aspectRatio=ar;mw.style.width="min(100%,calc((100vh - 15.5em) * "+(A.W/A.H).toFixed(4)+"))";
+    box.append(cv);mw.append(box,ov);left.append(mw,cap,$("gTicker"));body.append(left,side);main.append(body);
+    H.g={td:1,ar:ar,A:A,body:body,box:box,cv:cv,over:ov,side:side,cap:cap,panels:{},sig:""};
+  }
+  H.g.A=A;H.g.body.classList.toggle("batt",ph.id==="wave");
+  if(ph.id==="wave"&&H.battle&&H.battle.td&&H.battle.round===ph.round){H.g.sig="";startTdFx()}
+  else{tdStaticDraw();tdPanels(null);tdOverlay();H.g.cap.innerHTML="";H.g.cap.className="gcap"}
+  renderTicker();classSide();
+}
+function tdTowersDraw(V,tw,t,o){ // towers on one team's spots (plus planned ones while building)
+  var pads=V.F.pads[t]||{},mine=(tw&&tw[t])||{};o=o||{};
+  keys(pads).forEach(function(pk){var q=pads[pk],T=mine[pk];
+    if(T){var g=H.code?(H.players[T.by]||{}).gen:(P.players[T.by]||{}).gen;tdTowerArt(V,q[0],q[1],T,{gen:o.faces===false?null:g,up:o.up&&o.up[pk]})}
+    else if(o.plan&&o.plan.build[pk])tdTowerArt(V,q[0],q[1],{k:o.plan.build[pk].ty,l:1},{ghost:1,mine:o.plan.build[pk].u===o.me})});
+}
+function tdLabel(V,t,score,extra){ // each lane's team name and score, above the lane
+  var c=V.c,cs=V.cs,x=V.ox,y=V.oy-cs*.95,w=V.F.W*cs,d=teamDef(t);
+  c.fillStyle="#1a1c2c";c.fillRect(x,y,w,cs*.85);c.fillStyle=d.color;c.fillRect(x,y,cs*.18,cs*.85);
+  var rows=CRESTS[d.crest],ps=Math.max(1,Math.floor(cs*.6/9)),cx=x+cs*.35,cy=y+cs*.12;c.fillStyle=d.color;c.fillRect(cx,cy,ps*9,ps*9);c.fillStyle="#1a1c2c";
+  rows.forEach(function(r,yy){for(var xx=0;xx<7;xx++)if(r[xx]==="#")c.fillRect(cx+(xx+1)*ps,cy+(yy+1)*ps,ps,ps)});
+  c.font=Math.round(cs*.42)+'px "PX",monospace';c.textBaseline="middle";c.textAlign="left";c.fillStyle=d.color;c.fillText(teamName(H.teams,t),cx+ps*9+cs*.3,y+cs*.44);
+  c.textAlign="right";c.fillStyle="#ffcd75";c.fillText((extra?extra+"   ":"")+score+(score===1?" POINT":" POINTS"),x+w-cs*.3,y+cs*.44);
+}
+function tdStaticDraw(){
+  if(!H.g||!H.g.td)return;var lay=tdLayH(),A=H.g.A,G=tdFit(H.g.cv,A.W,A.H);if(!G)return;
+  G.c.fillStyle="#1a1c2c";G.c.fillRect(0,0,G.w,G.h);
+  var ph=H.phase,M=H.map||{},rd=ph.round,cls=lay.cls,t=Date.now()/1000;
+  tdViews(G,lay,A).forEach(function(V){
+    G.c.drawImage(tdStatic(V.F,V.cs),Math.round(V.ox),Math.round(V.oy));
+    tdFlag(V,cls?"#ffcd75":teamDef(V.t).color,t);
+    keys(V.F.pads).forEach(function(tt){var plan=ph.id==="build"?tdTeamPlans(H.sugg[tt],rd,null):null;tdTowersDraw(V,M.tw,tt,{plan:plan,up:plan&&plan.up,faces:V.cs>=24})});
+    if(!cls)tdLabel(V,V.t,(H.teams[V.t]||{}).pts||0);
+    else tdCastleBar(V,M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp);
+  });
+  tdGuide(G,lay,A);
+}
+function tdGuide(G,lay,A){ // a field guide in the empty corner when the lanes don't fill the grid
+  if(lay.cls||A.cols*A.rows<=lay.fields.length)return;var i=lay.fields.length,col=i%A.cols,row=Math.floor(i/A.cols),cs=G.cs;
+  var V={c:G.c,cs:cs,ox:G.x0+col*(TD_LANE.W+.6)*cs,oy:G.y0+row*(TD_LANE.H+1.6)*cs},W=TD_LANE.W,Hh=TD_LANE.H+1;
+  tdR(V,0,0,W,Hh,"#20233a");tdText(V,"FIELD GUIDE",W/2,.55,.5,"#ffcd75");
+  var tw=Math.min(1.6,(Hh-1.2)/6.4);
+  TDT_ORDER.forEach(function(k,j){var y=1.1+j*tw*1.06;tdTowerArt(V,.3,y,{k:k,l:1},{});var c=V.c;c.font=Math.round(cs*.36)+'px "PX",monospace';c.textAlign="left";c.textBaseline="middle";c.fillStyle="#f4f4f4";c.fillText(TDT[k].n,V.ox+1.5*cs,V.oy+(y+.38)*cs);
+    c.font=Math.round(cs*.3)+"px -apple-system,Segoe UI,Helvetica,Arial,sans-serif";c.fillStyle="#94b0c2";c.fillText(TDT[k].d.replace(" Can't hit flying enemies.",""),V.ox+1.5*cs,V.oy+(y+.78)*cs)});
+  var ek=["F","R","S","D","W"],ex=8.9;
+  ek.forEach(function(k,j){var y=1.6+j*1.75,fake={k:k,id:j,p:{P:{pts:[[ex,y],[ex+1,y]],seg:[{a:[ex,y],b:[ex+1,y],s0:0,d:1}],len:1}},hp:1,max:1,stun:0,slowT:0,boss:k==="W"};
+    tdEnemy(V,fake,k==="R"?1:0,0);var c=V.c;c.font=Math.round(cs*.3)+'px "PX",monospace';c.textAlign="left";c.textBaseline="middle";c.fillStyle="#f4f4f4";c.fillText(TDE[k].n,V.ox+(ex+1.3)*cs,V.oy+(y-.05)*cs);
+    c.font=Math.round(cs*.28)+"px -apple-system,Segoe UI,Helvetica,Arial,sans-serif";c.fillStyle="#94b0c2";c.fillText({F:"Small and fast",R:"Splits in two",S:"Tough. Commas can't fix it",D:"Flies over Full Stops",W:"The boss"}[k],V.ox+(ex+1.3)*cs,V.oy+(y+.35)*cs)});
+}
+function tdCastleBar(V,hp){var C=V.F.castle,x=C[0]+.1,y=C[1]+C[3]+.12,w=C[2]-.2,f=clamp(hp/SETTINGS.TD_CASTLE_HP,0,1);
+  tdR(V,x-.06,y-.06,w+.12,.42,"#1a1c2c");tdR(V,x,y,w,.3,"#333c57");tdR(V,x,y,w*f,.3,f>.5?"#a7f070":f>.25?"#ffcd75":"#e43b44");
+  tdBmp(V,[".KK.KK.","KRRKRRK","KRRRRRK",".KRRRK.","..KRK..","...K..."],{K:"#1a1c2c",R:"#e43b44"},x+w/2-.45,y+.15,.36);tdText(V,String(Math.round(hp)),x+w/2+.1,y+.16,.28,"#f4f4f4")}
+function tdTeamStats(t){var tm=H.teams[t]||{};return {pts:tm.pts||0,stop:tm.stop||0,leak:tm.leak||0,sv:tm.sv||0,lv:tm.lv||0,towers:keys((H.map.tw||{})[t]).length}}
+function tdStandings(teams,M){return keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,pts:tm.pts||0,stop:tm.stop||0,leak:tm.leak||0,sv:tm.sv||0,towers:keys(((M||{}).tw||{})[t]).length}}).sort(function(a,b){return b.pts-a.pts||b.stop-a.stop||a.leak-b.leak})}
+function tdPanels(live){ // live: {pts: {t}, sv: {t}, sk, lk} while a wave plays
+  var ph=H.phase,side=H.g.side,tids=teamIds(),cls=tdIsClass(H.conf),M=H.map||{},rd=ph.round;
+  var k=tids.join(",")+(cls?"c":"");if(side.dataset.k!==k){side.innerHTML="";side.dataset.k=k;H.g.panels={};H.g.cb=null}
+  side.classList.toggle("many",tids.length+(cls?1:0)>=5);side.classList.toggle("tdcls",cls&&tids.length>=5); // lots of squads: the faces are hidden, DONE counts stay
+  if(cls){ // the class's castle and score, above the squads
+    if(!H.g.cb){var cb=H.g.cb={box:el("div","tpanel tdcb")};var h=el("div","thead");h.style.setProperty("--tc","#ffcd75");h.append(el("span",null,"THE CLASS CASTLE"));cb.hp=el("div","tdhp");cb.hpf=el("i");cb.hpt=el("span");cb.hp.append(cb.hpf,cb.hpt);cb.sc=el("div","psub");cb.box.append(h,cb.hp,cb.sc);side.insertBefore(cb.box,side.firstChild)}
+    var hp=live?live.hp:(M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp),cs=live?live.cs:(M.cs||0),f=clamp(hp/SETTINGS.TD_CASTLE_HP,0,1);
+    H.g.cb.hpf.style.width=(f*100)+"%";H.g.cb.hpf.style.background=f>.5?"#a7f070":f>.25?"#ffcd75":"#e43b44";H.g.cb.hpt.textContent="CASTLE HEALTH "+Math.round(hp)+" / "+SETTINGS.TD_CASTLE_HP;H.g.cb.sc.textContent="CLASS SCORE "+cs;
+  }
+  tids.forEach(function(t){
+    var p=H.g.panels[t],d=teamDef(t);
+    if(!p){p=H.g.panels[t]={};var box=el("div","tpanel"),h=el("div","thead");h.style.setProperty("--tc",d.color);h.innerHTML=crestSVG(t,26);h.append(el("span",null,teamName(H.teams,t)));
+      p.stat=el("span","tst");h.append(p.stat);p.num=el("span","pnum");p.lbl=el("span","plbl");p.sub=el("div","psub");p.council=el("div","council");
+      var r=el("div","prow");r.append(p.num,p.lbl);box.append(h,r,p.sub,p.council);side.append(box);p.box=box}
+    var tm=H.teams[t]||{},st=tdTeamStats(t),num,lbl,sub="",stat="",bump=false,ms=members(t);
+    if(ph.id==="training"){num=tm.reserve||0;lbl="INK\nSAVED";sub=(cls?"STOPPED "+st.stop:"SCORE "+st.pts)+" · TOWERS "+st.towers;bump=true}
+    else if(ph.id==="build"){var left=0,dn=0,here=0;ms.forEach(function(u){left+=Math.max(0,tdBalH(u)-tdPendH(u));var pl=H.players[u];if(pl.bot||H.online[u]){here++;var s=H.sugg[t]&&H.sugg[t][u];if(s&&s.r===rd&&s.dn)dn++}});
+      var plans=tdTeamPlans(H.sugg[t],rd,null);num=Math.floor(left+1e-9);lbl="INK\nLEFT";stat=here&&dn>=here?"✔ DONE":dn?dn+"/"+here+" DONE":"";sub="TOWERS "+st.towers+(keys(plans.build).length?" +"+keys(plans.build).length+" PLANNED":"")}
+    else if(ph.id==="wave"&&live){var r=live.res[t]||{sv:0,lv:0,sk:0,lk:0};
+      if(cls){num=r.sk;lbl="STOPPED\nTHIS WAVE";sub=r.lk?r.lk+" GOT THROUGH ON THIS PATH":live.done?"NOTHING GOT THROUGH!":"NOTHING THROUGH YET"}
+      else{num=live.pts[t];lbl="SCORE";bump=true;sub="STOPPED "+r.sk+(r.lk?" · "+r.lk+" GOT THROUGH":"")}}
+    else{num=cls?st.stop:st.pts;lbl=cls?"ENEMIES\nSTOPPED":"SCORE";sub=cls?"TOWERS "+st.towers+" · "+st.leak+" GOT THROUGH":"STOPPED "+st.stop+" · GOT THROUGH "+st.leak}
+    p.stat.textContent=stat;p.lbl.textContent=lbl;p.sub.textContent=sub;
+    var prev=p.last;p.num.textContent=num;p.last=num;p.num.classList.toggle("sm",String(num).length>3);
+    if(bump&&typeof num==="number"&&typeof prev==="number"&&num>prev){p.num.classList.remove("bump");void p.num.offsetWidth;p.num.classList.add("bump");var plx=el("div","plus","+"+(num-prev));p.box.append(plx);setTimeout(function(){plx.remove()},1000)}
+    var sig=ms.map(function(u){var g=H.players[u].gen||{};var s=ph.id==="build"&&H.sugg[t]&&H.sugg[t][u],dn=s&&s.r===rd&&s.dn;return u+[g.s,g.a,g.b,g.k].join("")+(offline(u)?"0":"1")+(dn?"d":"")}).join("|");
+    if(p.council.dataset.sig!==sig){p.council.dataset.sig=sig;p.council.innerHTML="";ms.forEach(function(u){var im=spriteImg(H.players[u].gen,40);im.title=H.players[u].name;if(offline(u))im.style.opacity=".35";
+      var s=ph.id==="build"&&H.sugg[t]&&H.sugg[t][u];if(s&&s.r===rd&&s.dn)im.classList.add("cmd");p.council.append(im)})}
+  });
+}
+function tdMvpEl(mv,label){ // the MVP tower: its mark, its name and who built it
+  var b=el("div","tdmvp");if(!mv)return b;var who=H.players[mv.by],g=tdIconCv(mv.k,mv.l,64);g.style.width=g.style.height="3em";
+  var tx=el("div","tdmt");tx.append(el("b",null,label||"MVP TOWER"),el("span",null,tdTowerName(mv)+" · "+(mv.kills!=null?pl(mv.kills,"ENEMY","ENEMIES")+" STOPPED":"")));
+  b.append(g,tx);if(who){var w=el("div","tdmw");w.append(spriteImg(who.gen,48),el("span",null,"BUILT BY "+who.name.toUpperCase()));if(!tdIsClass(H.conf)){var c=el("span");c.innerHTML=crestSVG(mv.t,22);w.append(c)}b.append(w)}
+  return b;
+}
+function tdStandTable(st,B){
+  var cls=tdIsClass(H.conf),tb=el("table","stand"),hr=el("tr");
+  (B?["",cls?"SQUAD":"TEAM","STOPPED","GOT THROUGH","THIS WAVE",cls?"STOPPED IN ALL":"SCORE"]:["",cls?"SQUAD":"TEAM","STOPPED","GOT THROUGH","TOWERS",cls?"POINTS FOR THE CLASS":"SCORE"]).forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
+  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk",cls?"":"#"+(i+1)),n);
+    if(B){var x=(B.res||{})[s.t]||{sv:0,lv:0,sk:0,lk:0},g=x.sv-x.lv;r.append(el("td",null,x.sk),el("td",null,x.lk),el("td",null,(g>=0?"+":"")+g),el("td","sc",cls?s.stop:s.pts))}
+    else r.append(el("td",null,s.stop),el("td",null,s.leak),el("td",null,s.towers),el("td","sc",cls?s.sv-(H.teams[s.t].lv||0):s.pts));
+    tb.append(r)});
+  return tb;
+}
+function tdBestEver(){var best=null,tw=(H.map&&H.map.tw)||{};keys(tw).forEach(function(t){keys(tw[t]).forEach(function(pk){var T=tw[t][pk];if((T.ki||0)>0&&(!best||T.ki>best.kills))best={t:t,pk:pk,k:T.k,l:T.l||1,br:T.br,by:T.by,kills:T.ki}})});return best}
+function tdOverlay(){
+  var ov=H.g.over,ph=H.phase;ov.innerHTML="";ov.className="gover";ov.dataset.k="";
+  if(ph.id!=="final")return;
+  var cls=tdIsClass(H.conf),st=tdStandings(H.teams,H.map),card=el("div","scard");ov.classList.add("on");
+  if(cls){var M=H.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp,ban=el("div","winner");ban.style.setProperty("--tc","#ffcd75");
+    ban.append(el("div","wv tdwv",hp>0?"THE CASTLE STANDS!":"DEFENDED TO THE END!"));ban.append(el("div","wn tdwn","CLASS SCORE "+(M.cs||0)+" · CASTLE HEALTH "+Math.round(hp)+" / "+SETTINGS.TD_CASTLE_HP));card.append(ban)}
+  else if(st.length){var w=st[0],b2=el("div","winner");b2.style.setProperty("--tc",teamDef(w.t).color);b2.append(el("div","wv","VICTORY!"));var nm=el("div","wn");nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));b2.append(nm);
+    var cn=el("div","council");members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))});b2.append(cn);card.append(b2)}
+  card.append(tdStandTable(st,null));
+  var best=tdBestEver();if(best)card.append(tdMvpEl(best,"MVP TOWER OF THE GAME"));
+  ov.append(card);
+}
+// ---------- a wave on the projector: the simulation is replayed from the battle clock ----------
+function startTdFx(){if(!H.tdRAF)H.tdRAF=requestAnimationFrame(tdFxLoop)}
+function tdFxLoop(){
+  H.tdRAF=0;var ph=H.phase,B=H.battle;
+  if(!H.g||!H.g.td||!ph||ph.id!=="wave"||!B||!B.td||B.round!==ph.round||!$("hGame").classList.contains("on"))return;
+  try{tdWaveDraw(B,battleClock(ph))}catch(err){if(!H.fxErr){H.fxErr=1;console.error(err)}}
+  H.tdRAF=requestAnimationFrame(tdFxLoop);
+}
+function tdSimFor(B,lay,target){ // the projector's copy of this wave, stepped up to the clock
+  var key=B.round+":"+B.w+":"+lay.tids.join(",");
+  if(!H.tdSim||H.tdSim.key!==key||H.tdSim.t>target+.2){H.tdSim=tdSimNew(lay,B.tw||{},B.w,B.N,B.m||{},false);H.tdSim.key=key}
+  var S=H.tdSim,n=0;while(!S.done&&S.t+TD_DT<=target){tdStep(S);n++}
+  if(n>6)S.ev=[]; // catching up (a reload): no sound flood
+  return S;
+}
+function tdWaveDraw(B,e){
+  var lay=tdLayH(),A=H.g.A,G=tdFit(H.g.cv,A.W,A.H);if(!G)return;
+  var st=Math.max(0,e-TD_T.intro),S=tdSimFor(B,lay,st),f=S.done?1:clamp((st-S.t)/TD_DT+1,0,1),t=e;
+  var stage=e<TD_T.intro?"intro":e<TD_T.intro+(B.end||0)+TD_T.post?"play":"recap";
+  G.c.fillStyle="#1a1c2c";G.c.fillRect(0,0,G.w,G.h);
+  var cls=lay.cls,live={res:S.res,pts:{},hp:B.hp0==null?SETTINGS.TD_CASTLE_HP:B.hp0,cs:B.cs0||0,done:S.done};
+  teamIds().forEach(function(tt){var r=S.res[tt]||{sv:0,lv:0};live.pts[tt]=Math.max(0,((B.pts0||{})[tt]||0)+r.sv-r.lv);live.hp-=r.lv;live.cs+=r.sv-r.lv});live.hp=Math.max(0,live.hp);live.cs=Math.max(0,live.cs);
+  if(stage==="recap"){teamIds().forEach(function(tt){live.pts[tt]=(H.teams[tt]||{}).pts||0})}
+  tdViews(G,lay,A).forEach(function(V){
+    var c=G.c;c.save();c.beginPath();c.rect(Math.round(V.ox),Math.round(V.oy),V.F.W*V.cs,V.F.H*V.cs);c.clip();
+    c.drawImage(tdStatic(V.F,V.cs),Math.round(V.ox),Math.round(V.oy));
+    tdFlag(V,cls?"#ffcd75":teamDef(V.t).color,t);
+    var hitC=S.fx.some(function(x){return x.k==="leak"&&x.fi===V.fi&&S.t-x.t0<.35});
+    if(hitC){var C=V.F.castle;c.globalAlpha=.45;tdR(V,C[0],C[1],C[2],C[3],"#e43b44");c.globalAlpha=1}
+    keys(V.F.pads).forEach(function(tt){tdTowersDraw(V,B.tw,tt,{faces:V.cs>=24})});
+    S.E.filter(function(x){return x.fi===V.fi}).sort(function(a,b){return (a.fly?1:0)-(b.fly?1:0)||a.y-b.y}).forEach(function(x){tdEnemy(V,x,x.ps+(x.s-x.ps)*f,t)});
+    S.X.forEach(function(x){if(x.fi===V.fi)tdShotArt(V,x,f)});
+    S.fx.forEach(function(x){if(x.fi===V.fi)tdFxArt(V,x,S.t)});
+    if(cls)tdCastleBar(V,live.hp);
+    if(stage==="intro"){var q=e/TD_T.intro;tdText(V,B.w>=B.N&&B.w===B.N?"BOSS WAVE!":"WAVE "+B.w+"!",V.F.W/2,V.F.H/2,cls?1.6:1.2,"#ffcd75",q>.8?(1-q)/.2:1)}
+    c.restore();
+    if(!cls)tdLabel(V,V.t,live.pts[V.t]);
+  });
+  tdGuide(G,lay,A);
+  tdSound(S);
+  var sig=[stage,S.done?1:0,Math.floor(S.t*4)].join(":");
+  if(sig!==H.g.sig){H.g.sig=sig;tdPanels(live);tdCaption(B,S,stage);tdRecap(B,stage)}
+  var sk=B.round+":"+stage;if(H.tdStage!==sk){var was=H.tdStage;H.tdStage=sk;if(was&&stage==="recap")sfx("recap")}
+}
+function tdCaption(B,S,stage){
+  var cap=H.g.cap;cap.innerHTML="";cap.className="gcap";var main=el("span","gct"),right=el("span","gcr");cap.append(main,right);
+  var kinds=tdKinds(B.w,B.N).map(function(k){return TDE[k].pl});
+  if(stage==="intro"){cap.classList.add("hot");main.append(el("span",null,B.w===B.N?"BOSS WAVE! THE WALL OF TEXT IS COMING!":"WAVE "+B.w+" INCOMING!"));right.textContent=kinds.join(", ");return}
+  if(stage==="recap"){cap.classList.add("hot");main.append(el("span",null,"WAVE "+B.w+" OVER"));
+    if(!tdIsClass(H.conf))teamIds().filter(function(t){var r=(B.res||{})[t];return r&&r.sv-r.lv}).sort(function(a,b){return (B.res[b].sv-B.res[b].lv)-(B.res[a].sv-B.res[a].lv)}).forEach(function(t){var g=B.res[t].sv-B.res[t].lv,r=el("span","rchip "+(g>0?"up":"down"));r.append(crestEl(t),el("span",null,(g>0?"+":"")+g));main.append(r)});
+    right.textContent=tdIsClass(H.conf)?"":"POINTS THIS WAVE";return}
+  var left=S.E.length+S.sp.reduce(function(s,Q){return s+Q.list.length-Q.i},0),sk=0,lk=0;keys(S.res).forEach(function(t){sk+=S.res[t].sk;lk+=S.res[t].lk});
+  main.append(el("span",null,"WAVE "+B.w+" · "+(left?pl(left,"ENEMY","ENEMIES")+" ON THE MAP"+(tdIsClass(H.conf)?"":" (ALL LANES)"):"LAST ENEMIES...")));
+  right.textContent="STOPPED "+sk+" · GOT THROUGH "+lk;
+}
+function tdRecap(B,stage){
+  var ov=H.g.over,k=(stage==="recap"?"r":"-")+B.round;if(ov.dataset.k===k)return;ov.dataset.k=k;
+  ov.innerHTML="";ov.className="gover";if(stage!=="recap")return;
+  ov.classList.add("on");var card=el("div","scard"),cls=tdIsClass(H.conf);card.append(el("div","sh",(B.w>=B.N?"FINAL ":"")+"WAVE "+B.w+" RESULTS"));
+  if(cls){var M=H.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp,lost=(B.hp0||0)-hp;card.append(el("div","finr",(lost>0?"THE CASTLE LOST "+lost+" HEALTH. ":"THE CASTLE WASN'T TOUCHED! ")+"CLASS SCORE: "+(M.cs||0)+"."))}
+  if(B.mvp)card.append(tdMvpEl(B.mvp,"MVP TOWER OF WAVE "+B.w));
+  card.append(tdStandTable(tdStandings(H.teams,H.map),B));ov.append(card);
+}
+function tdSound(S){ // effects follow the simulation, a few at a time so it never gets noisy
+  var ev=S.ev;S.ev=[];if(!ev.length)return;var now=Date.now(),seen={};H.tdSnd=H.tdSnd||{};
+  ev.forEach(function(x){var k=x.k==="fire"?"f"+x.tk:x.k;if(seen[k])return;seen[k]=1;var gap={leak:250,kill:90,boss:1000,split:200,slam:150,burst:150,link:150,pulse:300}[x.k]||110;
+    if(now-(H.tdSnd[k]||0)<gap)return;H.tdSnd[k]=now;
+    if(x.k==="fire")sfx("td_"+x.tk);else if(x.k==="kill")sfx(x.boss?"sink":"td_pop");else if(x.k==="leak")sfx("td_leak");else if(x.k==="boss")sfx("td_boss");else if(x.k==="split")sfx("td_split");else if(x.k==="slam")sfx("td_slam");else if(x.k==="burst")sfx("td_burst");else if(x.k==="pulse")sfx("td_e")});
+}
+
+// #####################################################################
+//  TOWER DEFENSE: STUDENT IPADS
+// #####################################################################
+var TDP={key:"",plan:null,sel:null,cv:null,V:null,box:null,saveT:null,dirty:false};
+function tdLayP(){return tdLayFor(P.teams,P.conf,P.map)}
+function tdMyBal(){return tdEarned(P.prog,P.conf)-((P.map&&P.map.sp&&P.map.sp[DB.uid])||0)}
+function tdMyTw(){var t=myTeam();return (P.map&&P.map.tw&&t&&P.map.tw[t])||{}}
+function tdMyInk(){return tdMyBal()-(TDP.plan?tdPlanCost(TDP.plan,tdMyTw()):0)}
+function tdMyFu(){return (P.map&&P.map.fu&&P.map.fu[DB.uid])||0}
+function tdFmt(x){return fmtTroops(Math.max(0,x))}
+function tdRender(){
+  var t=myTeam(),ph=P.phase;if(!t||!ph)return;
+  show("pTD");
+  $("tdTeam").innerHTML=crestSVG(t,30);$("tdTeam").append(el("span",null,teamName(P.teams,t)+" · WAVE "+ph.round+" OF "+tdN(P.conf)));
+  $("tdRole").textContent=tdIsClass(P.conf)?"BUILD ON YOUR SQUAD'S PATH TO THE CASTLE":"BUILD YOUR TEAM'S DEFENSES";$("tdRole").classList.add("me");
+  var key=t+":"+ph.round;
+  var s=P.sugg[DB.uid],saved=s&&s.r===ph.round;
+  if(TDP.key!==key){TDP.key=key;TDP.sel=null;TDP.dirty=false;TDP.plan=null;TDP.brFor=null}
+  if(!TDP.plan||(!TDP.dirty&&saved)){TDP.plan=saved?JSON.parse(JSON.stringify(s)):{r:ph.round,a:{},dn:false,pk:{}};TDP.plan.a=TDP.plan.a||{};TDP.plan.pk=TDP.plan.pk||{}} // until this iPad changes something, the saved plan wins (after a reload it arrives a moment later)
+  var box=$("tdMap");
+  if(!TDP.cv||!box.contains(TDP.cv)){box.innerHTML="";TDP.cv=document.createElement("canvas");box.append(TDP.cv);TDP.cv.addEventListener("click",tdTap)}
+  var vb=tdViewBox();if(vb)box.style.aspectRatio=vb.w+"/"+vb.h;
+  tdDrawP();
+  // only rebuild the buttons when something they show has changed (rebuilding mid-tap can swallow the tap)
+  var mates={};keys(P.roster).forEach(function(u){if(P.roster[u].team===t)mates[u]=!!P.online[u]});
+  var sig=JSON.stringify([TDP.sel,TDP.plan,TDP.brPick,TDP.brFor,P.sugg,tdMyTw(),tdMyBal(),tdMyFu(),mates,!!ph.paused,ph.round,fuOn(P.conf)]),ctl=$("tdCtl");
+  if(sig===TDP.sig&&ctl.childNodes.length)return;TDP.sig=sig;
+  ctl.innerHTML="";tdCtl(ctl,t);
+}
+function tdViewBox(){ // the part of the map an iPad shows: the whole lane, or the squad's own path on the whole-class map
+  var lay=tdLayP(),t=myTeam();if(!t||!lay.fields.length)return null;var F=lay.fields[lay.by[t]];if(!F)return null;
+  if(!lay.cls)return {F:F,x:0,y:0,w:F.W,h:F.H};
+  var p=tdPathFor(lay,t),xs=[],ys=[];keys(p.P.tiles).forEach(function(k){var q=k.split("_");xs.push(+q[0]);ys.push(+q[1])});
+  keys(F.pads[t]).forEach(function(pk){xs.push(F.pads[t][pk][0]);ys.push(F.pads[t][pk][1])});
+  var x0=Math.max(0,Math.min.apply(null,xs)-1),y0=Math.max(0,Math.min.apply(null,ys)-1),x1=Math.min(F.W,Math.max.apply(null,xs)+2),y1=Math.min(F.H,Math.max.apply(null,ys)+2);
+  return {F:F,x:x0,y:y0,w:x1-x0,h:y1-y0};
+}
+var TD_NEAR={};
+function tdNearMine(lay,t){var k=lay.tids.join(",")+":"+lay.np+":"+t;if(TD_NEAR[k])return TD_NEAR[k];var F=lay.fields[lay.by[t]],p=tdPathFor(lay,t),out={};
+  keys(p.P.tiles).forEach(function(c){var q=c.split("_");for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)out[(+q[0]+dx)+"_"+(+q[1]+dy)]=1});
+  keys(F.pads[t]).forEach(function(pk){out[F.pads[t][pk][0]+"_"+F.pads[t][pk][1]]=1});return TD_NEAR[k]=out}
+function tdDrawP(){
+  var t=myTeam(),vb=tdViewBox();if(!TDP.cv||!vb)return;
+  var G=tdFit(TDP.cv,vb.w,vb.h);if(!G)return;var lay=tdLayP(),fi=lay.by[t];
+  var V={c:G.c,cs:G.cs,F:vb.F,fi:fi,ox:G.x0-vb.x*G.cs,oy:G.y0-vb.y*G.cs};TDP.V=V;TDP.vb=vb;
+  G.c.fillStyle="#1a1c2c";G.c.fillRect(0,0,G.w,G.h);
+  G.c.drawImage(tdStatic(vb.F,G.cs),Math.round(V.ox),Math.round(V.oy));
+  tdFlag(V,lay.cls?"#ffcd75":teamDef(t).color,0);
+  var rd=P.phase.round,plans=tdTeamPlans(P.sugg,rd,DB.uid),mine=tdActs(TDP.plan),pads=vb.F.pads[t]||{},tw=tdMyTw();
+  mine.forEach(function(a){if(a.k==="b")plans.build[a.p]={u:DB.uid,ty:a.ty};if(a.k==="u")plans.up[a.p]=DB.uid});
+  if(lay.cls){var near=tdNearMine(lay,t);G.c.fillStyle="rgba(26,28,44,.38)";for(var yy=vb.y;yy<vb.y+vb.h;yy++)for(var xx=vb.x;xx<vb.x+vb.w;xx++)if(!near[xx+"_"+yy])G.c.fillRect(Math.round(V.ox+xx*G.cs),Math.round(V.oy+yy*G.cs),G.cs,G.cs)} // the squad's own path stands out
+  keys(vb.F.pads).forEach(function(tt){if(tt===t)return;var o=(P.map.tw||{})[tt]||{};keys(vb.F.pads[tt]).forEach(function(pk){var q=vb.F.pads[tt][pk];if(o[pk])tdTowerArt(V,q[0],q[1],o[pk],{});else{G.c.globalAlpha=.55;tdR(V,q[0],q[1],1,1,"#1a1c2c");G.c.globalAlpha=1}})}); // other squads' towers and spots (whole class)
+  keys(pads).forEach(function(pk){var q=pads[pk],T=tw[pk];
+    if(T)tdTowerArt(V,q[0],q[1],T,{gen:(P.players[T.by]||{}).gen,up:plans.up[pk]});
+    else if(plans.build[pk])tdTowerArt(V,q[0],q[1],{k:plans.build[pk].ty,l:1},{ghost:1,mine:plans.build[pk].u===DB.uid});
+    else tdText(V,String(+pk.slice(1)+1),q[0]+.5,q[1]+.52,.34,"#f4f4f4",.9)});
+  if(TDP.sel&&pads[TDP.sel]){var s=pads[TDP.sel],T2=tw[TDP.sel]||(plans.build[TDP.sel]?{k:plans.build[TDP.sel].ty,l:1}:null);
+    if(T2&&T2.k!=="a"){var rg=tdStat(T2).rng;G.c.save();G.c.strokeStyle="rgba(255,205,117,.85)";G.c.lineWidth=Math.max(2,G.cs*.05);G.c.setLineDash([G.cs*.15,G.cs*.1]);G.c.beginPath();G.c.arc(V.ox+(s[0]+.5)*G.cs,V.oy+(s[1]+.5)*G.cs,rg*G.cs,0,6.283);G.c.stroke();G.c.restore()}
+    tdBracket(V,s[0],s[1],"#ffcd75")}
+}
+function tdTap(e){
+  var V=TDP.V,t=myTeam(),ph=P.phase;if(!V||!t||!ph||ph.id!=="build")return;
+  if(ph.paused){toast("THE GAME IS PAUSED");return}
+  var r=TDP.cv.getBoundingClientRect(),px=(e.clientX-r.left)*TDP.cv.width/r.width,py=(e.clientY-r.top)*TDP.cv.height/r.height;
+  var fx=(px-V.ox)/V.cs,fy=(py-V.oy)/V.cs,pads=V.F.pads[t]||{},best=null,bd=.85;
+  keys(pads).forEach(function(pk){var q=pads[pk],d=Math.max(Math.abs(q[0]+.5-fx),Math.abs(q[1]+.5-fy));if(d<bd){bd=d;best=pk}});
+  TDP.sel=best===TDP.sel?null:best;tdRender();
+}
+function tdSave(){
+  var t=myTeam();if(!t||!TDP.plan)return;TDP.dirty=true;var p=JSON.parse(JSON.stringify(TDP.plan));if(!keys(p.a).length)p.a=null;if(!keys(p.pk).length)p.pk=null;
+  DB.set(roomP()+"/sugg/"+t+"/"+DB.uid,p).catch(function(err){console.error(err);toast("COULDN'T SAVE. CHECK THE WI-FI.")});
+}
+function tdPush(a){var L=tdActs(TDP.plan);a.ts=DB.now();L.push(a);var o={};L.forEach(function(x,i){o["a"+i]=x});TDP.plan.a=o;TDP.plan.dn=false;tdSave();tdRender()}
+function tdRemove(i){var L=tdActs(TDP.plan);L.splice(i,1);var o={};L.forEach(function(x,j){o["a"+j]=x});TDP.plan.a=o;TDP.plan.dn=false;tdSave();tdRender()}
+function tdBuilderHere(T){var b=T&&T.by,p=b&&P.players[b];return !!(p&&!p.bot&&P.online[b]&&P.roster[b]&&P.roster[b].team===myTeam())}
+function tdIcon(k,l,px){return tdIconCv(k,l,px||48)}
+function tdCtl(box,t){
+  var ink=tdMyInk(),fu=fuOn(P.conf)?tdMyFu():0,usedFu=tdActs(TDP.plan).filter(function(a){return a.fr}).length,top=el("div","ostat"),stc=function(v,k){var d=el("div","ostatc");d.append(el("b",null,String(v)),el("span",null,k));return d};
+  top.append(stc(tdFmt(ink),"MY INK\nLEFT"));if(fuOn(P.conf))top.append(stc(Math.max(0,fu-usedFu),"FREE\nUPGRADES"));box.append(top);
+  var lay=tdLayP(),F=lay.fields[lay.by[t]],pads=(F&&F.pads[t])||{},tw=tdMyTw(),rd=P.phase.round,plans=tdTeamPlans(P.sugg,rd,DB.uid),mine=tdActs(TDP.plan),pane=el("div","opane"),pk=TDP.sel;
+  var myBuild={},myUp={},myChip={};mine.forEach(function(a,i){if(a.k==="b")myBuild[a.p]=i;if(a.k==="u")myUp[a.p]=i;if(a.k==="c")myChip[a.p]=i});
+  if(!pk||!pads[pk]){
+    pane.append(el("div","obig","TAP A STONE SPOT TO BUILD"),el("p","ohelp","Tap an empty stone spot on the map to build a tower there, or tap a tower to upgrade it. Your plan is built when the wave starts, so you can change your mind until then."));
+    var tips=el("div","tdlegend");TDT_ORDER.forEach(function(k){var r=el("div","tdleg");r.append(tdIcon(k,1,36),el("span",null,TDT[k].n+": "+TDT[k].d));tips.append(r)});pane.append(tips);
+    pane.append(el("p","ohelp sm","Full Stop and Semicolon hit run-ons and comma splices twice as hard, because those marks fix them. A comma can't fix a comma splice, so Comma Cannons only do half damage to them."));
+  }else if(myBuild[pk]!=null){
+    var ty=mine[myBuild[pk]].ty;pane.append(el("div","obig",tdSpot(pk)+": YOUR "+TDT[ty].n),el("p","ohelp","Planned. It's built when the wave starts. ("+TDT[ty].cost+" ink)"));
+    var rb=el("button","btn sec","REMOVE IT");rb.onclick=function(){tdRemove(myBuild[pk])};var r1=el("div","obtns");r1.append(rb);pane.append(r1);
+  }else if(!tw[pk]&&plans.build[pk]){
+    var who=P.players[plans.build[pk].u];pane.append(el("div","obig",tdSpot(pk)+": TAKEN"),el("p","ohelp",(who?who.name:"A teammate")+" is building a "+TDT[plans.build[pk].ty].n+" here."));
+  }else if(!tw[pk]){
+    pane.append(el("div","obig","BUILD ON "+tdSpot(pk)));
+    TDT_ORDER.forEach(function(k){var d=TDT[k],b=el("button","tdbuy"),ok=ink+1e-9>=d.cost;b.disabled=!ok;
+      var tx=el("span","tdbt");tx.append(el("b",null,d.n),el("span",null,d.d));b.append(tdIcon(k,1),tx,el("span","tdc",ok?d.cost+" INK":"NEED "+tdFmt(d.cost-ink)+" MORE"));
+      b.onclick=function(){if(tdMyInk()+1e-9<d.cost){toast("NOT ENOUGH INK");return}tdPush({k:"b",p:pk,ty:k})};pane.append(b)});
+  }else{
+    var T=tw[pk],d2=TDT[T.k],l=T.l||1,bdr=P.players[T.by],hd=el("div","tdhd");hd.append(tdIcon(T.k,l));var ht=el("div");ht.append(el("div","obig",tdTowerName(T)),el("div","ohelp sm",tdSpot(pk)+" · LEVEL "+l+(bdr?" · BUILT BY "+bdr.name.toUpperCase():"")+(T.ki?" · STOPPED "+T.ki:"")));hd.append(ht);pane.append(hd);
+    pane.append(el("p","ohelp",l>=3?d2.B[T.br==="b"?"b":"a"].d:d2.d));
+    if(l>=3)pane.append(el("p","ohelp ctr","MAX LEVEL"));
+    else{
+      var next=tdNext(T),jar=(T.cp||0),others=plans.chip[pk]||0,mineC=myChip[pk]!=null?mine[myChip[pk]].n:0,need=Math.max(0,next-jar);
+      pane.append(el("div","lbl",l===1?"LEVEL 2: HITS HARDER, FASTER AND FARTHER":"LEVEL 3: CHOOSE ONE"));
+      var jw=el("div","tdjar"),jf=el("i");jf.style.width=Math.min(100,100*(jar+others+mineC)/next)+"%";jw.append(jf,el("span",null,"JAR: "+(jar+others+mineC)+" OF "+next+" INK"+(others||mineC?" (INCLUDING THIS ROUND'S CHIP-INS)":"")));pane.append(jw);
+      var isB=T.by===DB.uid,canPick=isB||!tdBuilderHere(T),pick=(TDP.plan.pk&&TDP.plan.pk[pk])||T.pf||null;
+      if(l===2){var brs=el("div","tdbrs");["a","b"].forEach(function(k){var br=d2.B[k],c=el("button","tdbr"+(pick===k?" on":""));c.append(el("b",null,br.n),el("span",null,br.d));
+          if(canPick)c.onclick=function(){if(isB){TDP.plan.pk[pk]=k;tdSave();tdRender()}else{TDP.brPick=k;TDP.brFor=pk;tdRender()}};else c.disabled=true;brs.append(c)});pane.append(brs);
+        if(!isB&&TDP.brFor===pk&&TDP.brPick)pick=TDP.brPick;
+        pane.append(el("p","ohelp sm",isB?"You built this tower, so you pick its level-3 choice. Your pick is saved even if teammates finish paying.":canPick?(bdr?bdr.name:"Its builder")+" isn't here, so whoever finishes paying picks.":(bdr?bdr.name:"Its builder")+" picks the level-3 choice"+(pick?": "+d2.B[pick].n+".":". If they haven't picked when it's paid for, it becomes "+d2.B.a.n+".")))}
+      if(plans.up[pk]){var uw=P.players[plans.up[pk]];pane.append(el("p","ohelp",(uw?uw.name:"A teammate")+" is upgrading this tower this round."))}
+      else if(myUp[pk]!=null){pane.append(el("p","ohelp ctr","YOU'RE UPGRADING IT THIS ROUND"));var ub=el("button","btn sec","UNDO UPGRADE");ub.onclick=function(){tdRemove(myUp[pk])};var r2=el("div","obtns");r2.append(ub);pane.append(r2)}
+      else{
+        var row=el("div","obtns"),brReq=l===2&&canPick&&!pick,upB=el("button","btn go","UPGRADE ("+need+" INK)");upB.disabled=ink+mineC+1e-9<need||brReq;
+        upB.onclick=function(){var a={k:"u",p:pk};if(l===2&&canPick&&pick)a.br=pick;if(myChip[pk]!=null){var L=tdActs(TDP.plan);L.splice(myChip[pk],1);var o={};L.forEach(function(x,j){o["a"+j]=x});TDP.plan.a=o}tdPush(a)};row.append(upB); // upgrading replaces your own chip-in on this tower
+        if(fu-usedFu>0){var fb=el("button","btn","USE A FREE UPGRADE");fb.disabled=brReq;fb.onclick=function(){var a={k:"u",p:pk,fr:1};if(l===2&&canPick&&pick)a.br=pick;tdPush(a)};row.append(fb)}
+        pane.append(row);if(brReq)pane.append(el("p","ohelp sm warn","Pick a level-3 choice above first."));
+        var room=next-jar-others-mineC;
+        if(room>0){var cr=el("div","obtns cnt");cr.append(el("span","ohelp","CHIP IN:"));
+          [1,2,"ALL"].forEach(function(n){var amt=n==="ALL"?Math.min(Math.floor(ink+1e-9),room):n,b=el("button","btn sec",n==="ALL"?"ALL ("+amt+")":"+"+n);b.disabled=amt<1||amt>room||amt>ink+1e-9;
+            b.onclick=function(){var L=tdActs(TDP.plan),i=myChip[pk];if(i!=null){L[i].n=(L[i].n||0)+amt;L[i].ts=DB.now();if(l===2&&canPick&&pick)L[i].br=pick;var o={};L.forEach(function(x,j){o["a"+j]=x});TDP.plan.a=o;TDP.plan.dn=false;tdSave();tdRender()}else{var a={k:"c",p:pk,n:amt};if(l===2&&canPick&&pick)a.br=pick;tdPush(a)}};cr.append(b)});
+          pane.append(cr);pane.append(el("p","ohelp sm","Chipped-in ink stays in the tower's jar until the upgrade is paid for, so teammates can save up together."))}
+      }
+    }
+  }
+  box.append(pane);
+  // my plan, with undo
+  if(mine.length){var mp=el("div");mp.append(el("div","lbl","YOUR PLAN THIS ROUND"));
+    mine.forEach(function(a,i){var r=el("div","oline"),txt=a.k==="b"?"Build a "+tdNice(TDT[a.ty].n)+" on "+tdSpot(a.p)+" ("+TDT[a.ty].cost+")":a.k==="u"?"Upgrade the tower on "+tdSpot(a.p)+(a.fr?" (free)":" ("+Math.max(0,tdNext(tw[a.p]||{l:3})-((tw[a.p]||{}).cp||0))+")"):"Chip "+a.n+" into the tower on "+tdSpot(a.p);
+      r.append(el("span",null,txt));var x=el("button","x","✕");x.setAttribute("aria-label","undo");x.onclick=function(){tdRemove(i)};r.append(x);mp.append(r)});box.append(mp)}
+  var oth=keys(plans.by);if(oth.length){var tw2=el("div");tw2.append(el("div","lbl","TEAMMATES' PLANS"));
+    oth.forEach(function(u){var w=P.players[u],parts=plans.by[u].map(function(a){return a.k==="b"?TDT[a.ty].n.toLowerCase()+" on "+tdSpot(a.p).toLowerCase():a.k==="u"?"upgrade on "+tdSpot(a.p).toLowerCase():"chip in "+a.n})
+      ;tw2.append(el("div","oline mute",(w?w.name:"Teammate")+": "+parts.join(", ")))});box.append(tw2)}
+  var dn=el("button","btn "+(TDP.plan.dn?"sec":"go")+" big tddone",TDP.plan.dn?"DONE ✔ (TAP TO KEEP BUILDING)":"I'M DONE");
+  dn.onclick=function(){TDP.plan.dn=!TDP.plan.dn;tdSave();tdRender()};box.append(dn);
+  box.append(el("p","ohelp sm","The wave starts when the timer runs out, or sooner if everyone presses I'M DONE."));
+}
+function tdMsg(t){
+  var ph=P.phase,cls=tdIsClass(P.conf);
+  $("msgTeam").innerHTML="";$("msgTeam").append(teamBanner(t));
+  var tl=$("msgTiles");tl.innerHTML="";$("msgFeed").innerHTML="";P.feedSig=null;
+  function tile(v,k){var x=el("div","tile");x.append(el("span","v",v),el("span","k",k));return x}
+  if(ph.id==="wave"){$("msgH").textContent=ph.round===tdN(P.conf)?"BOSS WAVE!":"WAVE "+ph.round+"!";$("msgP").textContent=cls?"Defend the castle together! Watch the projector. Your squad's results show up here when the wave is over.":"Watch the projector! Your team's results show up here when the wave is over.";tdFeed()}
+  else if(ph.id==="final"){
+    if(cls){var M=P.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp;$("msgH").textContent="FINAL RESULTS";$("msgP").textContent=hp>0?"The castle stands! Great teamwork, everyone.":"You defended to the very end. Great effort, everyone!";
+      var tm=P.teams[t]||{},g=el("div","tiles");g.append(tile(String(M.cs||0),"class score"),tile(String(tm.stop||0),"enemies your squad's towers stopped"));tl.append(g)}
+    else{var st=tdStandings(P.teams,P.map),rank=1+st.findIndex(function(s){return s.t===t}),me=st[rank-1]||{};
+      $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!";
+      var g2=el("div","tiles");g2.append(tile(String(me.pts||0),"your team's score"),tile(String(me.stop||0),"enemies stopped"));tl.append(g2);
+      var bx=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.pts+(s.pts===1?" point":" points")));bx.append(r)});tl.append(bx)}
+    myReportBits(tl);
+  }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent=""}
+  show("pMsg");
+}
+function tdFeed(){
+  var B=P.battle,ph=P.phase,t=myTeam();if(!B||!B.td||!t||!ph||B.round!==ph.round)return;
+  var e=battleClock(ph),items=[],cls=tdIsClass(P.conf),dn=tdActs({a:(B.done||{})[t]||{}}),nb=0,nu=0,mineB=0,mineU=0;
+  dn.forEach(function(d){if(d.k==="b"){nb++;if(d.u===DB.uid)mineB++}if(d.k==="u"){nu++;if(d.u===DB.uid)mineU++}});
+  items.push({cls:"info",txt:(cls?"Your squad":"Your team")+" built "+pl(nb,"tower","towers")+" and upgraded "+pl(nu,"tower","towers")+" this round"+(mineB||mineU?" (you: "+[mineB?mineB+" built":"",mineU?mineU+" upgraded":""].filter(Boolean).join(", ")+")":"")+"."});
+  if(e>=TD_T.intro+(B.end||0)){
+    var r=(B.res||{})[t]||{sv:0,lv:0,sk:0,lk:0};
+    if(cls){items.push({cls:"good",txt:"Your squad's towers stopped "+pl(r.sk,"enemy","enemies")+" (+"+r.sv+" for the class)."});if(r.lk)items.push({cls:"bad",txt:pl(r.lk,"enemy","enemies")+" got through on your squad's path (−"+r.lv+")."});else items.push({cls:"good",txt:"Nothing got through on your squad's path!"})}
+    else{items.push({cls:"good",txt:"Your towers stopped "+pl(r.sk,"enemy","enemies")+" (+"+r.sv+")."});if(r.lk)items.push({cls:"bad",txt:pl(r.lk,"enemy","enemies")+" got through (−"+r.lv+")."});else items.push({cls:"good",txt:"Nothing got through. Perfect defense!"})}
+    var kt=(B.kt||{})[t]||{},best=null;keys(kt).forEach(function(pk){if(!best||kt[pk]>kt[best])best=pk});
+    if(best){var T=(B.tw&&B.tw[t]&&B.tw[t][best])||{},yours=T.by===DB.uid;items.push({cls:"good",txt:(yours?"Your ":cls?"Your squad's ":"Your team's ")+(TDT[T.k]?tdNice(TDT[T.k].n):"tower")+" on "+tdSpot(best).toLowerCase()+" stopped "+pl(kt[best],"enemy","enemies")+"!"})}
+    if(B.mvp){var w=P.players[B.mvp.by],mineM=B.mvp.by===DB.uid;items.push({cls:mineM?"good":"info",txt:mineM?"YOUR "+TDT[B.mvp.k].n+" IS THE MVP OF THE WAVE!":"MVP of the wave: "+(w?w.name+"'s ":"a ")+tdNice(TDT[B.mvp.k].n)+(cls?"":" (Team "+teamDef(B.mvp.t).name+")")+"."})}
+    if(!cls){var tm=P.teams[t]||{};items.push({cls:"info",txt:"Team score: "+(tm.pts||0)+"."})}
+  }
+  var sig=items.map(function(x){return x.txt}).join("|");if(sig===P.feedSig)return;P.feedSig=sig;
+  var f=$("msgFeed");f.innerHTML="";items.forEach(function(x){f.append(el("div","feed "+x.cls,x.txt))});
+}
+function tdFuWatch(){ // a student who earns a free upgrade gets a celebration
+  var n=tdMyFu();if(P.fuSeen==null){P.fuSeen=n;return}
+  if(n>P.fuSeen&&isTD(P.conf)&&fuOn(P.conf)){$("cardPop").querySelector(".cph").textContent="FREE UPGRADE!";$("cpCard").innerHTML="";$("cpCard").append(tdIcon("c",3,84));
+    $("cpMsg").textContent=SETTINGS.MASTERY_STREAK+" right in a row! Use your free upgrade on any of your team's towers during BUILD.";$("cardPop").classList.add("on");clearTimeout(cardPopT);cardPopT=setTimeout(function(){$("cardPop").classList.remove("on")},7000)}
+  P.fuSeen=n;
+}
+window.addEventListener("resize",function(){
+  if(H.code&&isTD(H.conf)){if(H.g&&H.g.td){var A=tdArrange(tdLayH());if(A.cols!==H.g.A.cols)hostRender();else if(H.phase&&H.phase.id!=="wave")tdStaticDraw()}}
+  else if(P.phase&&isTD(P.conf)&&$("pTD").classList.contains("on"))tdDrawP();
+});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(H.code&&isTD(H.conf))tdStaticDraw();else if(P.phase&&isTD(P.conf)&&$("pTD").classList.contains("on"))tdDrawP()});
+
+// =====================================================================
 //  START
 // =====================================================================
 (function boot(){
@@ -4189,7 +5275,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
   if(room.length===4){join(room);return}
   landing();
 })();
-window.__gc={SEA:SEA,bsFrame:bsFrame,H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD,REP:REP,showQ:showQ,classData:classData,skillStats:skillStats};
+window.__gc={TDP:TDP,td:function(){return {TDC:TDC,TDT:TDT,TDE:TDE,tdLayout:tdLayout,tdSimNew:tdSimNew,tdStep:tdStep,tdRun:tdRun,tdSummary:tdSummary,sim:H.tdSim,lay:H.code?tdLayH():tdLayP()}},SEA:SEA,bsFrame:bsFrame,H:H,P:P,DB:DB,bank:function(){return BANK},check:function(){checkQ()},draw:function(){drawQ()},map:function(){return gameMap(curMapN())},frame:battleFrame,ORD:ORD,REP:REP,showQ:showQ,classData:classData,skillStats:skillStats};
 })();
 </script>
 </body>
