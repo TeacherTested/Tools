@@ -2151,7 +2151,7 @@ function newQ(k,item){
   if(it.t==="mc"||it.t==="ev")c.order=shuffle(idx(it.o));
   if(it.t==="or"){c.ord=shuffle(idx(it.o));if(it.o.length>1)while(c.ord.every(function(x,i){return x===i}))shuffle(c.ord)}
   if(it.t==="ev")c.parts=it.p.map(function(w,i){return {w:w,a:i===it.k}});
-  if(it.t==="pl"){c.tray=it.tr||BANK.SK[k].tr||[","];c.mark=c.tray[0];c.parts=it.s.split(" ").map(function(w){var m=w.match(/^(.*)\[(.)\]$/);return m?{w:m[1],a:m[2]}:{w:w,a:null}})}
+  if(it.t==="pl"){c.tray=it.tr||BANK.SK[k].tr||[","];c.mark=c.tray[0];c.parts=plParse(it.s);c.slots=plSlots(c.parts)}
   if(it.t==="sn")c.parts=it.s.split(" | ").map(function(w){var m=w.match(/^\*(.+)\*$/);return m?{w:m[1],a:true}:{w:w,a:false}});
   if(it.t==="tp")c.parts=it.s.split(" ").map(function(w){var m=w.match(/^\*(.+?)\*(.*)$/);return m?{w:m[1]+m[2],a:true}:{w:w,a:false}});
   return c;
@@ -2200,7 +2200,7 @@ function drawQ(){
     var s=el("div","sent");
     c.parts.forEach(function(p,i){
       var last=i===c.parts.length-1,w=el("span","pw",p.w);
-      if(!last){w.dataset.i=i;w.onclick=function(){if(c.done)return;if(c.placed[i]===c.mark)delete c.placed[i];else c.placed[i]=c.mark;drawQ()}}
+      if(i<c.slots){w.dataset.i=i;w.onclick=function(){if(c.done)return;if(c.placed[i]===c.mark)delete c.placed[i];else c.placed[i]=c.mark;drawQ()}}
       s.append(w);
       if(c.placed[i]){var m=el("span","mk"+(c.done&&c.ok?" ok":""),c.placed[i]);m.onclick=function(){if(c.done)return;delete c.placed[i];drawQ()};s.append(m)}
       if(!last)s.append(document.createTextNode(" "));
@@ -2217,6 +2217,22 @@ function drawQ(){
   if(c.done){b2=el("button","btn go","NEXT QUESTION ▶");b2.id="qNext";b2.onclick=function(){if(!b2.disabled)nextQ()};var wl=missWait();if(!c.ok&&wl>0){b2.disabled=true;b2.textContent="NEXT IN "+wl}}
   else{b2=el("button","btn","CHECK");b2.disabled=!hasAnswer();b2.onclick=checkQ}
   act.append(b2);st.append(act);
+}
+// Punctuation items. A word can end in [x] (one right mark), [xy] (any of these marks is right), or [x_] (that mark
+// or nothing). A digit links spots that must get the same mark, like a pair of commas or dashes: [,—1] ... [,—1].
+// If the last word has no end mark printed, players place the end mark too. (Copied from Grammar_Quest.html; keep in step.)
+function plParse(s){return s.split(" ").map(function(w){var m=w.match(/^(.*)\[([^\]]+)\]$/);return m?{w:m[1],a:m[2]}:{w:w,a:null}})}
+function plSlots(parts){var lw=parts[parts.length-1];return lw.a||!/[.?!]["'\u201d\u2019)]*$/.test(lw.w)?parts.length:parts.length-1}
+function plWrong(parts,placed,n){
+  var bad=0,grp={},i,a,got,set,g;
+  for(i=0;i<n;i++){
+    a=parts[i].a;got=placed[i]||null;
+    if(!a){if(got)bad++;continue}
+    set=a.replace(/[0-9]/g,"");
+    if(got?set.indexOf(got)<0:set.indexOf("_")<0){bad++;continue}
+    g=a.match(/[0-9]/);if(g){g=g[0];if(!(g in grp))grp[g]=got;else if(grp[g]!==got)bad++}
+  }
+  return bad;
 }
 function gaps(){return Array.prototype.slice.call(document.querySelectorAll("#qStage .pw[data-i]"))}
 function nearGap(x,y){var best=null,bd=70;gaps().forEach(function(g){var r=g.getBoundingClientRect(),d=Math.hypot(x-r.right,y-(r.top+r.height/2));if(d<bd){bd=d;best=g}});return best}
@@ -2241,13 +2257,13 @@ function checkQ(){
   if(it.t==="or")ok=c.ord.every(function(x,i){return x===i});
   if(it.t==="ev")ok=c.sel[0]===1&&c.pick===it.k;
   if(it.t==="mc"){var n=it.c||1,ks=keys(c.sel).map(Number);ok=ks.length===n&&ks.every(function(x){return x<n})}
-  if(it.t==="pl"){ok=true;for(i=0;i<c.parts.length-1;i++)if((c.placed[i]||null)!==c.parts[i].a)ok=false}
+  var bad=0;if(it.t==="pl"){bad=plWrong(c.parts,c.placed,c.slots);ok=!bad}
   if(it.t==="tp"||it.t==="sn")ok=c.pick>=0&&c.parts[c.pick].a;
   c.done=true;c.ok=ok;
   var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry?rate*SETTINGS.RETRY_CREDIT:rate;
   var back=recordAnswer(c.k,c.id,ok,!!c.retry);
   if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+" "+unitW(gain),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
-  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
+  else c.fb={hd:"NOT QUITE."+(bad?" "+bad+(bad===1?" SPOT WAS":" SPOTS WERE")+" OFF.":""),msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
   drawQ();hudNumbers();
   if(ok){var bx=$("tMineBox");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop")}
 }
