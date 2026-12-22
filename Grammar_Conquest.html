@@ -43,6 +43,7 @@ var SETTINGS = {
   ORDERS_SECONDS: 120,
   BATTLE_SECONDS: 180,      // the longest the battle replay can run
   SCOREBOARD_SECONDS: 60,
+  SKIP_LOCK_SECONDS: 1.5,   // SKIP rests this long after every phase change, so a double-click can't skip two phases
 
   // Troops
   TROOPS_PER_CORRECT: 1,    // troops a team earns for each first-try correct answer
@@ -50,7 +51,7 @@ var SETTINGS = {
 
   // Questions
   RETRY_AFTER: 3,           // a missed question comes back after this many other questions
-  RETRY_CREDIT: 0.5,        // troops for getting a missed question right when it comes back (a first-try answer earns 1)
+  RETRY_CREDIT: 0.5,        // troops for getting a missed question right when it comes back, or a review question right (a first-try answer earns 1)
   RETRY_LIMIT: 2,           // how many times a missed question can come back
   MISS_TIMEOUTS: [5, 15, 30], // seconds before the next question after a miss: 1st miss, 2nd in a row, 3rd or more in a row ([] turns this off)
   TIER_UP_STREAK: 3,        // first-try correct answers in a row to move a student up a difficulty tier
@@ -505,11 +506,13 @@ body.host .mapv{border-width:.22em;box-shadow:.3em .3em 0 #000}
 .oauto{margin:0 0 4px}
 .oautoh{margin:0 0 10px}
 .owarn{display:none;font-family:"PX",monospace;font-size:12px;line-height:1.6;background:var(--orange);color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 12px;margin:0 0 12px}
-.owarn.on{display:block;animation:pop 1s infinite}
+.owarn.on{display:block;animation:owflash 1s infinite}
+@keyframes owflash{0%,100%{background:var(--orange)}50%{background:var(--gold)}}
 .regroup{text-align:center;padding:26px 10px}
 .regroup .rh{font-family:"PX",monospace;font-size:18px;color:var(--red);margin-bottom:12px}
 .regroup p{font-size:17px;margin:0 0 12px}
 .regroup .rt{font-family:"PX",monospace;font-size:30px;color:var(--ink)}
+.retrytag.rev{background:var(--cyan)}
 .retrytag{display:inline-block;font-family:"PX",monospace;font-size:10px;background:var(--orange);color:#000;border:2px solid #000;padding:7px 9px;margin-bottom:12px}
 
 /* ---------- player: battle feed + standings ---------- */
@@ -554,6 +557,7 @@ table.stand{border-collapse:collapse;width:100%}
 .stand td.big{font-size:1.5em;color:var(--gold)}
 .winner{text-align:center;margin-bottom:.8em}
 .wv{font-family:"PX",monospace;font-size:3em;color:var(--gold);text-shadow:.08em .08em 0 #000}
+.wns{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.6em}
 .wn{display:flex;align-items:center;justify-content:center;gap:.5em;font-family:"PX",monospace;font-size:1.6em;color:var(--tc);margin:.35em 0}
 .winner .council{display:flex;justify-content:center;gap:.3em;flex-wrap:wrap}
 .winner .council img{width:3em;height:3em}
@@ -729,6 +733,7 @@ table.stand{border-collapse:collapse;width:100%}
 .qv{max-width:60em;width:100%;margin:auto}
 .qvp{font-family:"PX",monospace;font-size:1em;color:var(--gold);line-height:1.6;margin-bottom:.9em}
 .qvs{font-size:2.1em;line-height:1.6;color:var(--paper);background:#000;border:.08em solid var(--panel2);padding:.45em .7em}
+.qvq .pln{padding-left:1.3em;text-indent:-1.3em}.qvs.lines .qsn{display:block}
 .qvs.qvpara{font-size:1.5em}.qvs.qvlong{font-size:1.22em;line-height:1.55}
 .qvs sup{font-family:"PX",monospace;font-size:.45em;color:var(--mute);margin-right:.25em;vertical-align:.6em}
 .qmk{color:#000;background:var(--lime);font-weight:800;padding:0 .12em;margin-left:.04em;border-radius:.1em}
@@ -1404,8 +1409,28 @@ function mapState(map,extra){var own={},n={};keys(map).forEach(function(id){own[
 function newMapView(box,opts){return MapView(box,gameMap(curMapN()),Object.assign({teamColor:function(t){return teamDef(t).color},crest:function(t){return CRESTS[teamDef(t).crest]}},opts||{}))}
 function standings(teams,map){
   var out=keys(teams).sort().map(function(t){var terr=0,tr=0;keys(map).forEach(function(id){if(map[id].o===t){terr++;tr+=map[id].n}});return {t:t,terr:terr,troops:tr,won:teams[t].won||0,wr:teams[t].wr||0}});
-  out.sort(function(a,b){return b.terr-a.terr||b.troops-a.troops});return out;
+  out.sort(function(a,b){return b.terr-a.terr||b.troops-a.troops});return rankTies(out,["terr","troops"]);
 }
+// teams that are level on everything that decides the standings share a rank (rk): 1, 1, 3, 4
+function rankTies(st,by){st.forEach(function(s,i){var up=st[i-1];s.rk=up&&by.every(function(k){return up[k]===s[k]})?up.rk:i+1});return st}
+function finishLine(st,t){ // the sentence on each student's iPad at the end of the game
+  var me=st.filter(function(s){return s.t===t})[0]||{},tied=st.filter(function(s){return s.t!==t&&s.rk===me.rk}).map(function(s){return "Team "+teamDef(s.t).name});
+  if(me.rk===1)return tied.length?"It's a tie! Your team shares first place with "+(tied.length>1?tied.slice(0,-1).join(", ")+" and ":"")+tied[tied.length-1]+". Great work, everyone.":"Your team wins! Great work, everyone.";
+  return "Your team "+(tied.length?"tied for":"finished")+" #"+me.rk+" of "+st.length+". Great effort!";
+}
+function winnerEl(st){ // the projector's winner banner; tied teams share it
+  var top=st.filter(function(s){return s.rk===1}),tie=top.length>1,ban=el("div","winner"),row=el("div","wns");
+  ban.append(el("div","wv",tie?"IT'S A TIE!":"VICTORY!"));
+  top.forEach(function(w){var nm=el("div","wn");nm.style.setProperty("--tc",teamDef(w.t).color);nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));row.append(nm)});ban.append(row);
+  if(top.length<=2){var cn=el("div","council");top.forEach(function(w){members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))})});ban.append(cn)}
+  return ban;
+}
+function fitCard(ov){ // shrinks a results card until it fits over the map (small projectors, lots of teams)
+  var c=ov&&ov.querySelector(".scard");if(!c)return;c.style.fontSize="";
+  var cs=getComputedStyle(ov),room=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(room<=0)return;
+  for(var f=.95;c.offsetHeight>room&&f>=.5;f-=.05)c.style.fontSize=f.toFixed(2)+"em";
+}
+window.addEventListener("resize",function(){if(H.g&&H.g.over)fitCard(H.g.over)});
 // ---------- regions, cards, ticker (shared) ----------
 function regionSizes(){var M=gameMap(curMapN()),s={};M.terr.forEach(function(t){s[t.r]=(s[t.r]||0)+1});return s}
 function regionOwners(map){ // region -> team that holds every territory in it
@@ -1519,10 +1544,11 @@ function localInit(role){
 var BANK=null,bankP=null;
 var DEFQ={pl:"Add punctuation where it belongs. If the sentence needs nothing, just press CHECK.",tp:"Tap the word that contains an error.",sn:"Tap the sentence that does not belong in this paragraph.",or:"Put the sentences in the best order. Use the arrows to move a sentence up or down.",ev:"Read the passage. Answer Part A, then do Part B."};
 // Upgrade cards and the Grammar Quest skills that unlock them (used from Phase 3)
+// skills: every Grammar Quest skill that unlocks the card, all levels included (intro2 is Essay Openings & Endings, not Intro Commas)
 var CARDS=[
-  {id:"bridge",n:"BRIDGE",skills:["semi"],sk:"Semicolons",effect:"One attack may target a territory your team doesn't border",msg:"A semicolon joins two complete thoughts"},
-  {id:"ceasefire",n:"CEASEFIRE",skills:["intro","compound"],sk:"Intro Commas or Coordinating Conjunctions",effect:"One territory can't be attacked this round",msg:"A comma is a pause"},
-  {id:"reversal",n:"REVERSAL",skills:["conjadv"],sk:"Conjunctive Adverbs",effect:"Reroll your team's first lost battle this round",msg:"\"However\" turns things around"},
+  {id:"bridge",n:"BRIDGE",skills:["semi","semi2"],sk:"Semicolons",effect:"One attack may target a territory your team doesn't border",msg:"A semicolon joins two complete thoughts"},
+  {id:"ceasefire",n:"CEASEFIRE",skills:["intro","compound","compound2"],sk:"Intro Commas or Coordinating Conjunctions",effect:"One territory can't be attacked this round",msg:"A comma is a pause"},
+  {id:"reversal",n:"REVERSAL",skills:["conjadv","conjadv2"],sk:"Conjunctive Adverbs",effect:"Reroll your team's first lost battle this round",msg:"\"However\" turns things around"},
   {id:"reinforce",n:"REINFORCEMENTS",skills:["noness"],sk:"Nonessential Commas",effect:"+1 defending die (max 3) on all your defenses this round",msg:"An appositive stands beside a noun, like an ally beside your troops"}
 ];
 function tierOf(q){
@@ -1761,10 +1787,10 @@ function msgScreen(t){
     $("msgH").textContent="BATTLE!";$("msgP").textContent="Watch the projector. Your team's battles show up here as they happen.";
     battleFeed();
   }else if(ph.id==="score"||ph.id==="final"){
-    var st=standings(P.teams,P.map),rank=1+st.findIndex(function(s){return s.t===t});
+    var st=standings(P.teams,P.map),me=st.filter(function(s){return s.t===t})[0]||{},lvl=st.filter(function(s){return s.rk===me.rk}).length>1;
     $("msgH").textContent=ph.id==="final"?"FINAL RESULTS":"SCOREBOARD";
-    $("msgP").textContent=ph.id==="final"?(rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!"):"Your team is #"+rank+" of "+st.length+". Next up: more training.";
-    var g=el("div","tiles");g.append(tile(fmtTroops(myRoundTroops()),"troops you earned this round"),tile(rank?st[rank-1].terr:0,"territories your team holds"));tl.append(g);
+    $("msgP").textContent=ph.id==="final"?finishLine(st,t):"Your team is "+(lvl?"tied for ":"")+"#"+me.rk+" of "+st.length+". Next up: more training.";
+    var g=el("div","tiles");g.append(tile(fmtTroops(myRoundTroops()),"troops you earned this round"),tile(me.terr||0,"territories your team holds"));tl.append(g);
     tl.append(standingsList(P.teams,st,t));
     if(ph.id==="final")myReportBits(tl);
   }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent="";}
@@ -1772,8 +1798,8 @@ function msgScreen(t){
 }
 function standingsList(teams,st,mine){
   var box=el("div","standl");
-  st.forEach(function(s,i){var r=el("div","srow"+(s.t===mine?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);
-    r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(teams,s.t)),el("span","v",s.terr+(s.terr===1?" territory":" territories")));box.append(r)});
+  st.forEach(function(s){var r=el("div","srow"+(s.t===mine?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);
+    r.append(el("span","rk","#"+s.rk));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(teams,s.t)),el("span","v",s.terr+(s.terr===1?" territory":" territories")));box.append(r)});
   return box;
 }
 function battleFeed(){
@@ -2136,14 +2162,19 @@ function nextQ(){
   // a missed question comes back for a second chance once enough other questions have gone by
   var due=keys(p.rq).filter(function(id){var x=itemById(id);return x&&on[x.k]&&p.rq[id].d<=p.a&&(!P.q||P.q.id!==id)}).sort(function(a,b){return p.rq[a].d-p.rq[b].d});
   if(due.length){var x=itemById(due[0]);P.lastK=x.k;P.q=newQ(x.k,x.item);P.q.retry=true;drawQ();window.scrollTo(0,0);return}
+  // new questions first; once every one has been seen, the ones answered longest ago come back as review questions
   var fresh=ks.filter(function(k){return BANK.items[k].some(function(it){return !seen[it.id]&&!p.rq[it.id]})});
   var base=fresh.length?fresh:ks,choices=base.length>1?base.filter(function(k){return k!==P.lastK}):base;
   var k=pick(choices),items=BANK.items[k],pool=items.filter(function(it){return !seen[it.id]&&!p.rq[it.id]});
-  if(!pool.length)pool=items.filter(function(it){return (!P.q||it.id!==P.q.id)&&!p.rq[it.id]});
+  if(!pool.length){
+    pool=items.filter(function(it){return (!P.q||it.id!==P.q.id)&&!p.rq[it.id]}).sort(function(a,b){return seen[a.id]-seen[b.id]});
+    pool=pool.slice(0,Math.max(3,Math.ceil(pool.length/4)));
+  }
   if(!pool.length)pool=items;
   var tier=p.tier||1,best=99;pool.forEach(function(it){best=Math.min(best,Math.abs(it.tier-tier))});
   var item=pick(pool.filter(function(it){return Math.abs(it.tier-tier)===best}));
-  P.lastK=k;P.q=newQ(k,item);drawQ();window.scrollTo(0,0);
+  P.lastK=k;P.q=newQ(k,item);if(p.rq[item.id])P.q.retry=true;else if(seen[item.id])P.q.review=true;
+  drawQ();window.scrollTo(0,0);
 }
 function newQ(k,item){
   var it=item.q,c={k:k,id:item.id,it:it,done:false,ok:null,fb:null,sel:{},placed:{},mark:null,pick:-1};
@@ -2162,7 +2193,7 @@ function hasAnswer(){var c=P.q,it=c.it;if(it.t==="pl"||it.t==="or")return true;i
 function drawQ(){
   var c=P.q,it=c.it,st=$("qStage");st.innerHTML="";
   $("tSkill").textContent=(BANK.SK[c.k].n||"").toUpperCase();var mk=masteryEl(c.k);if(mk)$("tSkill").append(mk);
-  if(c.retry){var rg=teamRate(myTeam())*SETTINGS.RETRY_CREDIT;st.append(el("div","retrytag","SECOND CHANCE: +"+fmtTroops(rg)+" "+unitW(rg)))}
+  if(c.retry||c.review){var rg=teamRate(myTeam())*SETTINGS.RETRY_CREDIT;st.append(el("div","retrytag"+(c.review?" rev":""),(c.retry?"SECOND CHANCE: +":"REVIEW QUESTION: +")+fmtTroops(rg)+" "+unitW(rg)))}
   st.append(el("div","prompt",it.t==="ev"?DEFQ.ev:(it.q||DEFQ[it.t])));
   if(it.t==="or"){
     var ol=el("div");
@@ -2260,8 +2291,8 @@ function checkQ(){
   var bad=0;if(it.t==="pl"){bad=plWrong(c.parts,c.placed,c.slots);ok=!bad}
   if(it.t==="tp"||it.t==="sn")ok=c.pick>=0&&c.parts[c.pick].a;
   c.done=true;c.ok=ok;
-  var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry?rate*SETTINGS.RETRY_CREDIT:rate;
-  var back=recordAnswer(c.k,c.id,ok,!!c.retry);
+  var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry||c.review?rate*SETTINGS.RETRY_CREDIT:rate;
+  var back=recordAnswer(c.k,c.id,ok,!!c.retry,!!c.review);
   if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+" "+unitW(gain),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
   else c.fb={hd:"NOT QUITE."+(bad?" "+bad+(bad===1?" SPOT WAS":" SPOTS WERE")+" OFF.":""),msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
   drawQ();hudNumbers();
@@ -2270,16 +2301,20 @@ function checkQ(){
 function floatText(txt,anchor){var r=anchor.getBoundingClientRect(),f=el("div","floater",txt);f.style.left=(r.left+r.width/2-20)+"px";f.style.top=(r.top-10)+"px";document.body.append(f);setTimeout(function(){f.remove()},1200)}
 // Saves one answer. First tries count toward troops, streaks and difficulty;
 // a missed question is queued to come back, and a later correct answer earns partial credit.
+// Review questions (seen before, repeated because there are no new ones left) also earn partial credit,
+// and stay out of the skill reports, streaks and difficulty.
 // Returns true when the question will come back again.
-function recordAnswer(k,id,ok,retry){
+function recordAnswer(k,id,ok,retry,review){
   var p=P.prog,rk="R"+P.phase.round,up={},back=false;
   p.a++;up.a=p.a;
-  p.seen[id]=1;up["seen/"+id]=1;
+  p.seen[id]=p.a;up["seen/"+id]=p.a; // when it was last answered, so review questions come back oldest first
   if(retry){
     var r=p.rq[id]||{t:0};
     if(ok){p.f++;p.fr[rk]=(p.fr[rk]||0)+1;delete p.rq[id];up.f=p.f;up["fr/"+rk]=p.fr[rk];up["rq/"+id]=null;p.qf[id]=(p.qf[id]||0)+1;up["qf/"+id]=p.qf[id]}
     else if(r.t+1<SETTINGS.RETRY_LIMIT){p.rq[id]={d:p.a+SETTINGS.RETRY_AFTER,t:r.t+1};up["rq/"+id]=p.rq[id];back=true}
     else{delete p.rq[id];up["rq/"+id]=null}
+  }else if(review){
+    if(ok){p.f++;p.fr[rk]=(p.fr[rk]||0)+1;up.f=p.f;up["fr/"+rk]=p.fr[rk]}
   }else{
     // skill reports: first tries and first-try misses, per question
     p.qa[id]=(p.qa[id]||0)+1;up["qa/"+id]=p.qa[id];if(!ok){p.qx[id]=(p.qx[id]||0)+1;up["qx/"+id]=p.qx[id]}
@@ -2514,7 +2549,7 @@ function attachHost(code){
   var on=function(path,fn){H.offs.push(DB.on(roomH()+"/"+path,function(v){H.ld[path]=true;fn(v)}))};
   on("meta",function(v){H.meta=v;if(v)H.metaSeen=true;else if(H.metaSeen)hostGone()});
   on("conf",function(v){if(v){H.conf=v;if(!H.conf.timers)H.conf.timers={}}hostRender()});
-  on("phase",function(v){H.phase=v||{id:"lobby",round:0};H.advanced=null;hostRender()});
+  on("phase",function(v){var was=H.phase?H.phase.id+":"+H.phase.round:"";H.phase=v||{id:"lobby",round:0};H.advanced=null;if(H.phase.id+":"+H.phase.round!==was)lockSkip();hostRender()});
   on("teams",function(v){H.teams=v||{};autoAssign();credit();hostRender()});
   on("roster",function(v){H.roster=v||{};keys(H.assigning).forEach(function(u){if(H.roster[u])delete H.assigning[u]});autoAssign();credit();hostRender()});
   on("players",function(v){H.players={};var all=v||{};keys(all).forEach(function(u){if(all[u]&&all[u].name)H.players[u]=all[u]});autoAssign();hostRender()});
@@ -2954,14 +2989,12 @@ function overlay(){
   var st=standings(H.teams,H.map);ov.classList.add("on");
   var card=el("div","scard");
   if(ph.id==="final"&&st.length){
-    var w=st[0],d=teamDef(w.t),ban=el("div","winner");ban.style.setProperty("--tc",d.color);
-    ban.append(el("div","wv","VICTORY!"));var nm=el("div","wn");nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));ban.append(nm);
-    var cn=el("div","council");members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))});ban.append(cn);card.append(ban);
+    card.append(winnerEl(st));
   }else card.append(el("div","sh","ROUND "+ph.round+" STANDINGS"));
   var tb=el("table","stand"),hr=el("tr");["","TEAM","TERRITORIES","BATTLES WON THIS ROUND","BATTLES WON IN ALL","TROOPS ON MAP"].forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
-  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var c=el("td","rk","#"+(i+1)),n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));
+  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var c=el("td","rk","#"+s.rk),n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));
     r.append(c,n,el("td","big",s.terr),el("td",null,s.wr),el("td",null,s.won),el("td",null,s.troops));tb.append(r)});
-  card.append(tb);ov.append(card);
+  card.append(tb);ov.append(card);fitCard(ov);
 }
 function sidePanels(frame){
   var ph=H.phase,side=H.g.side,tids=teamIds();
@@ -3400,6 +3433,8 @@ function drawSoundSet(){
 }
 function soundLabel(){var b=$("gSound");if(b)b.textContent=SND.on?"SOUND: ON":"SOUND: OFF"}
 $("gPause").onclick=togglePause;
+var skipT=null;
+function lockSkip(){var b=$("gSkip");b.disabled=true;clearTimeout(skipT);skipT=setTimeout(function(){b.disabled=false},SETTINGS.SKIP_LOCK_SECONDS*1000)} // a second click, or one just after the timer ran out, would skip the new phase too
 $("gSkip").onclick=function(){if(H.phase&&H.phase.id==="final"&&isBS(H.conf)){if(bsAlive().length>1)startTrainingBS(H.phase.round+1);return}
   if(H.phase&&H.phase.id==="final"&&isTD(H.conf)){startTrainingTD(H.phase.round+1);return}if(H.phase&&H.phase.id==="final")DB.set(roomH()+"/phase",{id:"score",round:H.phase.round,ends:DB.now()+(H.conf.timers.score||SETTINGS.SCOREBOARD_SECONDS)*1000,paused:false});else advance()};
 $("gEnd").onclick=function(){var fin=H.phase&&H.phase.id==="final";armButton(this,fin?"TAP AGAIN TO DELETE":"TAP AGAIN TO END",endGame)};
@@ -3610,15 +3645,18 @@ function qViewEl(id,ans){
     box.append(s);
   }
   if(it.t==="sn"){
-    s=el("div","qvs qvpara");
+    s=el("div","qvs qvpara"+(it.ln?" lines":""));
     it.s.split(" | ").forEach(function(w,i){var m=w.match(/^\*(.+)\*$/),e=el("span","qsn"+(m&&ans?" qbad":""));e.append(el("sup",null,String(i+1)),document.createTextNode(m?m[1]:w));s.append(e,sp())});
     box.append(s);if(ans){var sn=it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1;box.append(el("div","qvok",it.q?"ANSWER: PART "+sn+".":"SENTENCE "+sn+" DOESN'T BELONG."))}
   }
   if(it.t==="mc"||it.t==="ev"){
     if(it.t==="ev"){
-      s=el("div","qvs qvpara qvlong");it.p.forEach(function(w,i){var e=el("span","qsn"+(ans&&i===it.k?" qgood":""));e.append(el("sup",null,String(i+1)),document.createTextNode(w));s.append(e,sp())});
+      s=el("div","qvs qvpara qvlong"+(it.ln?" lines":""));it.p.forEach(function(w,i){var e=el("span","qsn"+(ans&&i===it.k?" qgood":""));e.append(el("sup",null,String(i+1)),document.createTextNode(w));s.append(e,sp())});
       box.append(s,el("div","qvp2","Part A: "+it.q));
-    }else if(it.s)box.append(el("div","qvq"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s));
+    }else if(it.s){
+      if(it.s.indexOf("\n")>=0){var pm=el("div","qvq poem");it.s.split("\n").forEach(function(l){pm.append(el("div","pln",l||"\u00a0"))});box.append(pm)} // poems keep their lines, as on the iPads
+      else box.append(el("div","qvq"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s));
+    }
     var right=it.t==="ev"?1:(it.c||1),ord=stableOrder(id,it.o.length),ol=el("div","qvo");
     ord.forEach(function(oi,j){var ok=ans&&oi<right,r=el("div","qopt"+(ok?" qgood":""));r.append(el("span","ql",LET[j]),el("span","qt",it.o[oi]));if(ok)r.append(el("span","qck","\u2714"));ol.append(r)});
     box.append(ol);
@@ -3707,8 +3745,8 @@ function bsFleetLens(n){return n<=2?[5,4,3,3,2]:n<=4?[4,3,3,2]:[4,3,2]}
 function bsShipNames(lens){var seen={};return lens.map(function(L){var nm=L===3&&seen[3]?"SUBMARINE":(BS_NAMES[L]||"SHIP");seen[L]=1;return nm})}
 function bsScore(tm){tm=tm||{};return (tm.pts||0)+(tm.afloat||0)*SETTINGS.BS_AFLOAT_POINTS}
 function bsStandings(teams){
-  return keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,score:bsScore(tm),pts:tm.pts||0,hits:tm.hits||0,sk:tm.sk||0,afloat:tm.afloat||0,ships:tm.ships||0}})
-    .sort(function(a,b){return b.score-a.score||b.pts-a.pts||b.afloat-a.afloat});
+  return rankTies(keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,score:bsScore(tm),pts:tm.pts||0,hits:tm.hits||0,sk:tm.sk||0,afloat:tm.afloat||0,ships:tm.ships||0}})
+    .sort(function(a,b){return b.score-a.score||b.pts-a.pts||b.afloat-a.afloat}),["score","pts","afloat"]);
 }
 // volley timing in seconds: crosshairs appear, misses splash, then each hit and each sinking, then a recap
 var BS_T={intro:3,splash:3.5,hit:1.6,sink:4.2,fleet:1.8,recap:8},BS_HIT_AT=.4,BS_SINK_AT=.25;
@@ -4097,7 +4135,7 @@ function bsPanels(fr){
 function bsStandTable(st,rp){
   var tb=el("table","stand"),hr=el("tr"),AF=SETTINGS.BS_AFLOAT_POINTS;
   (rp?["","TEAM","THIS ROUND","SHIPS AFLOAT","SCORE"]:["","TEAM","HITS","SHIPS SUNK","SHIPS AFLOAT (+"+AF+" EACH)","SCORE"]).forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
-  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk","#"+(i+1)),n);
+  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk","#"+s.rk),n);
     if(rp)r.append(el("td",null,"+"+(rp[s.t]||0)),el("td",null,s.afloat+"/"+s.ships),el("td","sc",s.score));
     else r.append(el("td",null,s.hits),el("td",null,s.sk),el("td",null,s.afloat+"/"+s.ships),el("td","sc",s.score));
     tb.append(r)});
@@ -4107,9 +4145,8 @@ function bsOverlay(){
   var ov=H.g.over,ph=H.phase;ov.innerHTML="";ov.className="gover";ov.dataset.k="";
   if(ph.id!=="final")return;
   var st=bsStandings(H.teams),card=el("div","scard");ov.classList.add("on");
-  if(st.length){var w=st[0],ban=el("div","winner");ban.style.setProperty("--tc",teamDef(w.t).color);ban.append(el("div","wv","VICTORY!"));var nm=el("div","wn");nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));ban.append(nm);
-    var cn=el("div","council");members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))});ban.append(cn);card.append(ban)}
-  card.append(bsStandTable(st,null));ov.append(card);
+  if(st.length)card.append(winnerEl(st));
+  card.append(bsStandTable(st,null));ov.append(card);fitCard(ov);
 }
 function renderVolleyFrame(force){
   var B=H.battle,ph=H.phase;if(!B||!B.bs||B.round!==ph.round||!H.g||!H.g.bs)return;
@@ -4139,7 +4176,7 @@ function bsRecap(B,fr){
   ov.innerHTML="";ov.className="gover";if(fr.stage!=="recap")return;
   ov.classList.add("on");var card=el("div","scard");card.append(el("div","sh",B.end?"GAME OVER!":"ROUND "+B.round+" RESULTS"));
   if(B.end)card.append(el("div","finr",B.why==="fleet"?(B.alive===1?"ONLY ONE FLEET IS STILL AFLOAT.":"EVERY FLEET HAS SUNK."):"THAT WAS THE FINAL ROUND."));
-  card.append(bsStandTable(bsStandings(H.teams),B.rp||{}));ov.append(card);
+  card.append(bsStandTable(bsStandings(H.teams),B.rp||{}));ov.append(card);fitCard(ov);
 }
 function seaFxLoop(){
   H.seaRAF=0;var ph=H.phase,B=H.battle;
@@ -4270,11 +4307,11 @@ function bsMsg(t){
   function tile(v,k){var x=el("div","tile");x.append(el("span","v",v),el("span","k",k));return x}
   if(ph.id==="volley"){$("msgH").textContent="VOLLEY!";$("msgP").textContent="Every shell fires at once. Watch the projector! Your team's shots show up here as they land.";bsFeed()}
   else if(ph.id==="final"){
-    var st=bsStandings(P.teams),rank=1+st.findIndex(function(s){return s.t===t}),me=st[rank-1]||{};
-    $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!";
+    var st=bsStandings(P.teams),me=st.filter(function(s){return s.t===t})[0]||{};
+    $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=finishLine(st,t);
     var g=el("div","tiles");g.append(tile(String(me.score||0),"your team's score"),tile((me.afloat||0)+"/"+(me.ships||0),"ships still afloat"));tl.append(g);
     var box=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);
-      r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.score+(s.score===1?" point":" points")));box.append(r)});tl.append(box);
+      r.append(el("span","rk","#"+s.rk));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.score+(s.score===1?" point":" points")));box.append(r)});tl.append(box);
     myReportBits(tl);
   }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent=""}
   show("pMsg");
@@ -4977,7 +5014,7 @@ function tdCastleBar(V,hp){var C=V.F.castle,x=C[0]+.1,y=C[1]+C[3]+.12,w=C[2]-.2,
   tdR(V,x-.06,y-.06,w+.12,.42,"#1a1c2c");tdR(V,x,y,w,.3,"#333c57");tdR(V,x,y,w*f,.3,f>.5?"#a7f070":f>.25?"#ffcd75":"#e43b44");
   tdBmp(V,[".KK.KK.","KRRKRRK","KRRRRRK",".KRRRK.","..KRK..","...K..."],{K:"#1a1c2c",R:"#e43b44"},x+w/2-.45,y+.15,.36);tdText(V,String(Math.round(hp)),x+w/2+.1,y+.16,.28,"#f4f4f4")}
 function tdTeamStats(t){var tm=H.teams[t]||{};return {pts:tm.pts||0,stop:tm.stop||0,leak:tm.leak||0,sv:tm.sv||0,lv:tm.lv||0,towers:keys((H.map.tw||{})[t]).length}}
-function tdStandings(teams,M){return keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,pts:tm.pts||0,stop:tm.stop||0,leak:tm.leak||0,sv:tm.sv||0,towers:keys(((M||{}).tw||{})[t]).length}}).sort(function(a,b){return b.pts-a.pts||b.stop-a.stop||a.leak-b.leak})}
+function tdStandings(teams,M){return rankTies(keys(teams).sort().map(function(t){var tm=teams[t]||{};return {t:t,pts:tm.pts||0,stop:tm.stop||0,leak:tm.leak||0,sv:tm.sv||0,towers:keys(((M||{}).tw||{})[t]).length}}).sort(function(a,b){return b.pts-a.pts||b.stop-a.stop||a.leak-b.leak}),["pts","stop","leak"])}
 function tdPanels(live){ // live: {pts: {t}, sv: {t}, sk, lk} while a wave plays
   var ph=H.phase,side=H.g.side,tids=teamIds(),cls=tdIsClass(H.conf),M=H.map||{},rd=ph.round;
   var k=tids.join(",")+(cls?"c":"");if(side.dataset.k!==k){side.innerHTML="";side.dataset.k=k;H.g.panels={};H.g.cb=null}
@@ -5017,7 +5054,7 @@ function tdMvpEl(mv,label){ // the MVP tower: its mark, its name and who built i
 function tdStandTable(st,B){
   var cls=tdIsClass(H.conf),tb=el("table","stand"),hr=el("tr");
   (B?["",cls?"SQUAD":"TEAM","STOPPED","GOT THROUGH","THIS WAVE",cls?"STOPPED IN ALL":"SCORE"]:["",cls?"SQUAD":"TEAM","STOPPED","GOT THROUGH","TOWERS",cls?"POINTS FOR THE CLASS":"SCORE"]).forEach(function(h){hr.append(el("th",null,h))});tb.append(hr);
-  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk",cls?"":"#"+(i+1)),n);
+  st.forEach(function(s,i){var r=el("tr");r.style.setProperty("--tc",teamDef(s.t).color);var n=el("td","tn");n.innerHTML=crestSVG(s.t,30);n.append(el("span",null,teamName(H.teams,s.t)));r.append(el("td","rk",cls?"":"#"+s.rk),n);
     if(B){var x=(B.res||{})[s.t]||{sv:0,lv:0,sk:0,lk:0},g=x.sv-x.lv;r.append(el("td",null,x.sk),el("td",null,x.lk),el("td",null,(g>=0?"+":"")+g),el("td","sc",cls?s.stop:s.pts))}
     else r.append(el("td",null,s.stop),el("td",null,s.leak),el("td",null,s.towers),el("td","sc",cls?s.sv-(H.teams[s.t].lv||0):s.pts));
     tb.append(r)});
@@ -5030,11 +5067,10 @@ function tdOverlay(){
   var cls=tdIsClass(H.conf),st=tdStandings(H.teams,H.map),card=el("div","scard");ov.classList.add("on");
   if(cls){var M=H.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp,ban=el("div","winner");ban.style.setProperty("--tc","#ffcd75");
     ban.append(el("div","wv tdwv",hp>0?"THE CASTLE STANDS!":"DEFENDED TO THE END!"));ban.append(el("div","wn tdwn","CLASS SCORE "+(M.cs||0)+" · CASTLE HEALTH "+Math.round(hp)+" / "+SETTINGS.TD_CASTLE_HP));card.append(ban)}
-  else if(st.length){var w=st[0],b2=el("div","winner");b2.style.setProperty("--tc",teamDef(w.t).color);b2.append(el("div","wv","VICTORY!"));var nm=el("div","wn");nm.innerHTML=crestSVG(w.t,48);nm.append(el("span",null,teamName(H.teams,w.t)));b2.append(nm);
-    var cn=el("div","council");members(w.t).forEach(function(u){cn.append(spriteImg(H.players[u].gen,64))});b2.append(cn);card.append(b2)}
+  else if(st.length)card.append(winnerEl(st));
   card.append(tdStandTable(st,null));
   var best=tdBestEver();if(best)card.append(tdMvpEl(best,"MVP TOWER OF THE GAME"));
-  ov.append(card);
+  ov.append(card);fitCard(ov);
 }
 // ---------- a wave on the projector: the simulation is replayed from the battle clock ----------
 function startTdFx(){if(!H.tdRAF)H.tdRAF=requestAnimationFrame(tdFxLoop)}
@@ -5097,7 +5133,7 @@ function tdRecap(B,stage){
   ov.classList.add("on");var card=el("div","scard"),cls=tdIsClass(H.conf);card.append(el("div","sh",(B.w>=B.N?"FINAL ":"")+"WAVE "+B.w+" RESULTS"));
   if(cls){var M=H.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp,lost=(B.hp0||0)-hp;card.append(el("div","finr",(lost>0?"THE CASTLE LOST "+lost+" HEALTH. ":"THE CASTLE WASN'T TOUCHED! ")+"CLASS SCORE: "+(M.cs||0)+"."))}
   if(B.mvp)card.append(tdMvpEl(B.mvp,"MVP TOWER OF WAVE "+B.w));
-  card.append(tdStandTable(tdStandings(H.teams,H.map),B));ov.append(card);
+  card.append(tdStandTable(tdStandings(H.teams,H.map),B));ov.append(card);fitCard(ov);
 }
 function tdSound(S){ // effects follow the simulation, a few at a time so it never gets noisy
   var ev=S.ev;S.ev=[];if(!ev.length)return;var now=Date.now(),seen={};H.tdSnd=H.tdSnd||{};
@@ -5250,10 +5286,10 @@ function tdMsg(t){
   else if(ph.id==="final"){
     if(cls){var M=P.map||{},hp=M.hp==null?SETTINGS.TD_CASTLE_HP:M.hp;$("msgH").textContent="FINAL RESULTS";$("msgP").textContent=hp>0?"The castle stands! Great teamwork, everyone.":"You defended to the very end. Great effort, everyone!";
       var tm=P.teams[t]||{},g=el("div","tiles");g.append(tile(String(M.cs||0),"class score"),tile(String(tm.stop||0),"enemies your squad's towers stopped"));tl.append(g)}
-    else{var st=tdStandings(P.teams,P.map),rank=1+st.findIndex(function(s){return s.t===t}),me=st[rank-1]||{};
-      $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=rank===1?"Your team wins! Great work, everyone.":"Your team finished #"+rank+" of "+st.length+". Great effort!";
+    else{var st=tdStandings(P.teams,P.map),me=st.filter(function(s){return s.t===t})[0]||{};
+      $("msgH").textContent="FINAL RESULTS";$("msgP").textContent=finishLine(st,t);
       var g2=el("div","tiles");g2.append(tile(String(me.pts||0),"your team's score"),tile(String(me.stop||0),"enemies stopped"));tl.append(g2);
-      var bx=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);r.append(el("span","rk","#"+(i+1)));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.pts+(s.pts===1?" point":" points")));bx.append(r)});tl.append(bx)}
+      var bx=el("div","standl");st.forEach(function(s,i){var r=el("div","srow"+(s.t===t?" me":""));r.style.setProperty("--tc",teamDef(s.t).color);r.append(el("span","rk","#"+s.rk));var c=el("span");c.innerHTML=crestSVG(s.t,26);r.append(c,el("span","nm",teamName(P.teams,s.t)),el("span","v",s.pts+(s.pts===1?" point":" points")));bx.append(r)});tl.append(bx)}
     myReportBits(tl);
   }else{$("msgH").textContent="WATCH THE PROJECTOR";$("msgP").textContent=""}
   show("pMsg");
