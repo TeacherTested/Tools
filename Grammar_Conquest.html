@@ -3540,7 +3540,7 @@ var BAND_COLOR={strong:"#38b764",ok:"#ffcd75",prac:"#ef7d57",few:"#566c86"};
 var QTYPE={pl:"ADD PUNCTUATION",tp:"FIND THE ERROR",mc:"MULTIPLE CHOICE",or:"PUT IN ORDER",sn:"ODD SENTENCE OUT",ev:"TWO-PART"};
 function qPreview(id){
   var x=itemById(id);if(!x)return id;var it=x.item.q,t;
-  if(it.t==="pl")t=it.s.replace(/\[.\]/g,"");
+  if(it.t==="pl")t=it.s.replace(/\[[^\]]+\]/g,"");
   else if(it.t==="tp")t=it.s.replace(/\*/g,"");
   else if(it.t==="sn")t=it.s.replace(/\*/g,"").split(" | ").join(" ");
   else if(it.t==="or")t=it.o.join(" ");
@@ -3601,7 +3601,7 @@ function qViewEl(id,ans){
   box.append(el("div","qvp",it.t!=="ev"&&it.q?it.q:DEFQV[it.t]||""));
   if(it.t==="pl"){
     s=el("div","qvs");var any=false,ws=it.s.split(" ");
-    ws.forEach(function(w,i){var m=w.match(/^(.*)\[(.)\]$/);s.append(document.createTextNode(m?m[1]:w));if(m){any=true;if(ans)s.append(el("span","qmk",m[2]))}if(i<ws.length-1)s.append(sp())});
+    plParse(it.s).forEach(function(p,i){s.append(document.createTextNode(p.w));if(p.a&&p.a.indexOf("_")<0){any=true;if(ans)s.append(el("span","qmk",p.a.charAt(0)))}if(i<ws.length-1)s.append(sp())}); // shows the first accepted mark; optional marks are left out
     box.append(s);if(ans&&!any)box.append(el("div","qvok","NO PUNCTUATION NEEDED: THE SENTENCE IS ALREADY CORRECT."));
   }
   if(it.t==="tp"){
@@ -3612,7 +3612,7 @@ function qViewEl(id,ans){
   if(it.t==="sn"){
     s=el("div","qvs qvpara");
     it.s.split(" | ").forEach(function(w,i){var m=w.match(/^\*(.+)\*$/),e=el("span","qsn"+(m&&ans?" qbad":""));e.append(el("sup",null,String(i+1)),document.createTextNode(m?m[1]:w));s.append(e,sp())});
-    box.append(s);if(ans)box.append(el("div","qvok","SENTENCE "+(it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1)+" DOESN'T BELONG."));
+    box.append(s);if(ans){var sn=it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1;box.append(el("div","qvok",it.q?"ANSWER: PART "+sn+".":"SENTENCE "+sn+" DOESN'T BELONG."))}
   }
   if(it.t==="mc"||it.t==="ev"){
     if(it.t==="ev"){
@@ -3622,7 +3622,7 @@ function qViewEl(id,ans){
     var right=it.t==="ev"?1:(it.c||1),ord=stableOrder(id,it.o.length),ol=el("div","qvo");
     ord.forEach(function(oi,j){var ok=ans&&oi<right,r=el("div","qopt"+(ok?" qgood":""));r.append(el("span","ql",LET[j]),el("span","qt",it.o[oi]));if(ok)r.append(el("span","qck","\u2714"));ol.append(r)});
     box.append(ol);
-    if(it.t==="ev")box.append(el("div","qvp2","Part B: Which sentence in the passage best supports your answer?"),ans?el("div","qvok","PART B: SENTENCE "+(it.k+1)+"."):el("span"));
+    if(it.t==="ev")box.append(el("div","qvp2","Part B: "+(it.pb||"Which sentence in the passage best supports your answer?")),ans?el("div","qvok","PART B: SENTENCE "+(it.k+1)+"."):el("span"));
   }
   if(it.t==="or"){
     var od=stableOrder(id,it.o.length),ol2=el("div","qvo");

@@ -33,10 +33,22 @@ button{font-family:inherit;cursor:pointer}
 #hStd{margin:-2px 0 10px 2px}
 .lv{font-family:"PX",monospace;font-size:9px;min-width:58px;text-align:right}
 .pips{display:inline-flex;gap:3px}
-.pip{width:12px;height:12px;border:2px solid #000;background:#1a1c2c}
+.pip{width:10px;height:12px;border:2px solid #000;background:#1a1c2c}
 svg.gem{flex:none;image-rendering:pixelated}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:8px;line-height:1.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+input{font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;width:100%;padding:12px;border:3px solid #000;background:#fff;color:var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
+.link{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;padding:14px;min-height:44px}
+.card.mix{background:#1f5f4f}.card.mix p{margin-bottom:0}.card.mix .cardtop>div{flex:1;min-width:200px}
+.goal{font-size:17px;line-height:1.5;text-align:center;margin:0 auto 18px;max-width:620px}.goal:empty{display:none}
+.who{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;margin:0 0 14px}
+.asgc{margin-top:22px}
+.mkl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{font-size:15px;line-height:1.3;padding:10px 12px;min-height:44px;background:var(--panel2);color:var(--paper);border:3px solid #000}
+.chip.all{flex-basis:100%;text-align:left;background:transparent;border-color:var(--panel2);color:var(--cyan);font-weight:700}
+.chip.on{background:var(--gold);color:#000}
+.mkout .row{margin-top:14px}
 
 /* play */
 .hud{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -45,7 +57,7 @@ svg.gem{flex:none;image-rendering:pixelated}
 .stat b{color:var(--gold);font-weight:400}
 .skillbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:4px solid #000;padding:10px 12px;margin-bottom:8px}
 .skillbar .nm{flex:1;font-family:"PX",monospace;font-size:11px;line-height:1.5}
-.skillbar .pip{width:18px;height:18px}
+.skillbar .pip{width:14px;height:18px}
 .map{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .map .cell{display:flex;align-items:center;gap:5px;background:var(--panel2);border:2px solid #000;padding:4px 6px}
 .map .cell.cur{border-color:var(--gold)}
@@ -72,6 +84,9 @@ svg.gem{flex:none;image-rendering:pixelated}
 .ghost{position:fixed;z-index:50;width:58px;height:58px;margin:-29px 0 0 -29px;display:flex;align-items:center;justify-content:center;font:700 34px/1 Georgia,serif;background:var(--gold);color:var(--red);border:3px solid #000;pointer-events:none;opacity:.7}
 .tw{padding:5px 1px;border-bottom:4px solid transparent;cursor:pointer}
 .tw.sel{background:var(--gold);border-bottom-color:var(--ink)}
+.tw.out{opacity:.4;text-decoration:line-through;cursor:default}
+.zn{background:#ffe0a3}
+.dif{background:#ffe0a3;font-weight:700}
 .tw.right{background:var(--lime);border-bottom-color:var(--green)}
 .p2{font-size:18px;font-weight:700;line-height:1.4;margin:16px 0 10px}
 .orow{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);padding:10px;margin-bottom:8px;font-size:18px;line-height:1.4}
@@ -89,6 +104,7 @@ svg.gem{flex:none;image-rendering:pixelated}
 @media (max-width:520px){.quote.poem{font-size:16px}}
 .fb{margin-top:16px;padding:12px 14px;border:3px solid var(--ink);font-size:16px;line-height:1.5}
 .fb .hd{font-family:"PX",monospace;font-size:12px;display:block;margin-bottom:8px}
+.fb .tip{display:block;margin-bottom:8px}
 .fb.no{background:#ffe3d6}.fb.no .hd{color:var(--red)}
 .fb.yes{background:#dff7c8}.fb.yes .hd{color:#1d7a3f}
 .act{margin-top:16px;display:flex;justify-content:flex-end}
@@ -112,7 +128,7 @@ th{font-family:"PX",monospace;font-size:9px;color:var(--mute);font-weight:400}
 .sect .sg{font-family:"PX",monospace;font-size:10px;color:var(--gold);white-space:nowrap;flex:none}
 .sectbody{margin:-4px 0 26px 6px;padding-left:12px;border-left:4px solid var(--panel2)}
 .sectbody.shut{display:none}
-@media (max-width:520px){h1{font-size:19px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}.lv{display:none}.sect .sn{font-size:13px}.sectbody{margin-left:2px;padding-left:8px}}
+@media (max-width:520px){h1{font-size:19px}.sent{font-size:20px}.para{font-size:17px}.opt{font-size:16px}.lv{display:none}.skillrow .pip{width:7px;height:10px;border-width:1px}.skillrow .pips{gap:2px}.skillbar .pip{width:11px;height:14px}.sect .sn{font-size:13px}.sectbody{margin-left:2px;padding-left:8px}}
 </style>
 </head>
 <body>
@@ -124,6 +140,30 @@ th{font-family:"PX",monospace;font-size:9px;color:var(--mute);font-weight:400}
   <div id="lists"></div>
   <div class="row"><button class="btn sec" id="toProg">MY PROGRESS</button></div>
   <div class="note" id="saveNote"></div>
+  <div class="row"><button class="link" id="toMaker">Teachers: make an assignment link</button></div>
+</div>
+
+<div class="screen" id="asg">
+  <h1 id="aTitle"></h1>
+  <div class="tag" id="aTag"></div>
+  <label class="who" id="aWho">Name <input id="aName" type="text" maxlength="60" autocomplete="off" placeholder="Type your name for your screenshot"></label>
+  <div class="grid" id="aGrid"></div>
+  <p class="goal" id="aGoal"></p>
+  <div class="row"><button class="btn go" id="aGo">START</button><button class="btn sec" id="aHome">ALL PLAYLISTS</button></div>
+  <div class="note" id="aShot">Take a screenshot of this page and turn it in. Your name and results stay on this device; nothing is sent.</div>
+  <div class="card asgc"><h2>SKILLS</h2><div id="aSkills"></div></div>
+</div>
+
+<div class="screen" id="maker">
+  <h1>ASSIGNMENT LINKS</h1>
+  <div class="tag">PICK SKILLS AND A GOAL. PASTE THE LINK IN CANVAS.</div>
+  <div class="card"><h2>1. TITLE (OPTIONAL)</h2><input id="mTitle" type="text" maxlength="70" autocomplete="off" placeholder="Semicolon Check"></div>
+  <div class="card"><h2>2. GOAL</h2><div class="mkl" id="mGoal"></div></div>
+  <div class="card"><h2>3. SKILLS</h2><div id="mSkills"></div></div>
+  <div class="card mkout"><h2>4. YOUR LINK</h2><p id="mSum"></p><input id="mLink" type="text" readonly aria-label="Assignment link">
+    <div class="row"><button class="btn go" id="mCopy">COPY LINK</button><button class="btn sec" id="mTry">TRY IT</button></div></div>
+  <div class="note">Students finish on a results screen they can screenshot and turn in. No names or scores are sent anywhere. In Canvas, set the link to open in a new tab so progress saves.</div>
+  <div class="row"><button class="btn sec" id="mHome">BACK TO PLAYLISTS</button></div>
 </div>
 
 <div class="screen" id="play">
@@ -330,7 +370,7 @@ C("The study found that the drug was not only effective but also ___.",["afforda
 T("The trainer told us to stretch daily, drink more water, and *sleeping* eight hours.","The list uses plain verbs: stretch, drink, sleep."),
 T("Volunteers spent the morning sorting donations, packing boxes, and *loaded* the trucks.","The list uses -ing forms: sorting, packing, loading."),
 T("To succeed in the course, students must read closely, write clearly, and *thinking* critically.","The list uses plain verbs: read, write, think."),
-T("The new phone is lighter, faster, and *expense* than last year's model.","The list uses comparative adjectives; the last should be \"less expensive\" or \"cheaper.\""),
+T("The new phone is lighter, faster, and *costs* less than last year's model.","Lighter and faster are adjectives, but costs is a verb. To match, the last item should be \"cheaper.\""),
 C("Which sentence is parallel?",["The mayor is known both for her honesty and for her persistence.","The mayor is known both for her honesty and being persistent.","The mayor is known both for being honest and her persistence.","The mayor both is known for her honesty and she persists."],"What follows \"both\" must match what follows \"and.\""),
 C("The coach emphasized that winning requires discipline, that teamwork matters, and ___.",["that effort counts","effort counting","to count effort","the counting of effort"],"Each item is a \"that\" clause."),
 C("The report was praised for its clarity, its accuracy, and ___.",["its thoroughness","being thorough","it was thorough","how thorough it was"],"Each item is \"its\" + noun."),
@@ -431,7 +471,7 @@ P("The river that runs through our town floods almost every spring.","The clause
 P("Ms. Tran[,] who has taught here for thirty years[,] will retire in June."),
 P("The students who had finished early were allowed to leave.","The clause tells which students, so it is essential."),
 P("My neighbor's dog[,] a nervous little terrier[,] barks at every delivery truck."),
-P("The film[,] surprisingly[,] earned more overseas than at home."),
+P("The film[,] to everyone's surprise[,] earned more overseas than at home."),
 P("The athletes who tested positive were removed from the competition.","Only those athletes were removed, so the clause is essential."),
 P("Yosemite National Park[,] established in 1890[,] attracts millions of visitors each year."),
 P("The laptop that I bought last week has already stopped working.","The clause tells which laptop, so it is essential."),
@@ -469,7 +509,7 @@ TF("The two *company's* lawyers met to discuss the merger.","companies'"),
 TF("The *childrens'* museum will reopen in March.","children's"),
 TF("*Its* been three years since the stadium opened.","It's"),
 TF("The dog wagged *it's* tail whenever the mail carrier arrived.","its"),
-TF("All of the *student's* essays were returned on Monday.","students'"),
+TF("All thirty *student's* essays were returned on Monday.","students'"),
 TF("We bought fresh *tomato's* at the farmers' market.","tomatoes"),
 TF("The *mens'* locker room is closed for repairs.","men's"),
 TF("*Who's* backpack was left in the science lab?","Whose"),
@@ -2883,7 +2923,11 @@ const SEC=[
 (function(){
 "use strict";
 // ---------- settings you can tune ----------
-var GOLD=5;          // first-try correct answers needed for Gold in a skill
+var GOLD=8,WINDOW=10; // Gold = this many right on the first try out of the last WINDOW questions in a skill
+var SILVER=5,BRONZE=2;// the same count, for the lower levels
+var KEEP=7;          // a Gold skill drops to Silver if fewer than this many of its last WINDOW were right
+var MIX=10;          // questions in a Daily Mix
+var GAPS=[2,4,8,16,30]; // days before a Gold skill comes back in the Daily Mix (longer after each successful review)
 var XP_FIRST=10;     // XP for a first-try correct answer
 var XP_FIXED=2;      // XP for getting it right after a miss
 // -------------------------------------------
@@ -2897,11 +2941,33 @@ function todayKey(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth
 
 // ---------- saving ----------
 var S={m:{},days:{}},canSave=true;
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.m&&o.days)S=o}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.m&&o.days)S=o}}catch(e){}
+// S.r[skill] = the last WINDOW first tries, oldest first ("1" right, "0" missed). S.g[skill] = Gold: {s: reviews passed, d: day it is due back}.
+// S.m is the old 0-5 score. Anyone who has one keeps the level they earned under the old rule.
+function upgrade(){
+  if(S.r)return;S.r={};S.g={};
+  Object.keys(S.m).forEach(function(k){var p=S.m[k];if(p>=5){S.r[k]="11111111";S.g[k]={s:0,d:dayNum()}}else if(p>0)S.r[k]="1".repeat([0,2,3,5,6][p])});
+}
+upgrade();if(!S.a)S.a={};
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}
 function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
-function pts(k){return S.m[k]||0}
-function lvl(p){return p>=GOLD?3:p>=3?2:p>=1?1:0}
+function dayNum(){var d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function right(k){return (S.r[k]||"").split("1").length-1}
+function isGold(k){return !!S.g[k]}
+function isDue(k){return isGold(k)&&S.g[k].d<=dayNum()}
+function lvl(k){var c=right(k);return isGold(k)?3:c>=SILVER?2:c>=BRONZE?1:0}
+// Record a first try. Questions that come back after a miss are practice only, so they never reach this.
+function record(k,ok){
+  var g=S.g[k],T=dayNum();S.r[k]=((S.r[k]||"")+(ok?"1":"0")).slice(-WINDOW);
+  if(g){
+    if(right(k)<KEEP)delete S.g[k];
+    else if(!ok){g.s=0;g.d=T+1} // a miss brings it back tomorrow
+    else if(g.d<=T){g.s=Math.min(g.s+1,GAPS.length-1);g.d=T+GAPS[g.s]}
+  }else if(ok&&right(k)>=GOLD)S.g[k]={s:0,d:T+GAPS[0]};
+}
 function day(){var k=todayKey();if(!S.days[k])S.days[k]={n:0,first:0,xp:0,best:0,gold:[]};return S.days[k]}
+// first-try percentage; b = questions that came back after a miss, which don't count
+function pct(x){var n=x.n-(x.b||0);return n>0?Math.round(100*x.first/n)+"%":"-"}
 
 // ---------- pixel bits ----------
 var GEM=["..XXXX..",".XwooooX","XwwooooX","XoooooooX".slice(0,8),".XooooX.","..XooX..","...XX...","........"];
@@ -2912,24 +2978,25 @@ function gem(level,size){
     h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+(ch==="X"?"#000":ch==="w"?(level?"#fff":"#94b0c2"):c)+'"/>'}
   return h+"</svg>";
 }
-function pips(p){var h="",c=LC[lvl(p)];for(var i=0;i<GOLD;i++)h+='<span class="pip"'+(i<p?' style="background:'+c+'"':'')+'></span>';return h}
+function pips(k){var h="",c=LC[lvl(k)],p=right(k);for(var i=0;i<GOLD;i++)h+='<span class="pip"'+(i<p?' style="background:'+c+'"':'')+'></span>';return h}
 function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].classList.remove("on");$(id).classList.add("on");window.scrollTo(0,0)}
 var toastT;function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none"},2600)}
 function stdText(k){return "CCSS "+SK[k].cc+"  \u2022  CAASPP "+SK[k].ct}
-function skillRow(k,onclick){
-  var p=pts(k),r=el(onclick?"button":"div","skillrow");
-  r.innerHTML=gem(lvl(p),28)+'<span class="nm"></span><span class="pips">'+pips(p)+'</span><span class="lv" style="color:'+LT[lvl(p)]+'">'+LN[lvl(p)]+"</span>";
-  r.querySelector(".nm").append(document.createTextNode(SK[k].n),el("span","std",stdText(k)));if(onclick)r.onclick=onclick;return r;
+function skillRow(k,onclick,note){
+  var L=lvl(k),due=isDue(k),r=el(onclick?"button":"div","skillrow");
+  r.innerHTML=gem(L,28)+'<span class="nm"></span><span class="pips">'+pips(k)+'</span><span class="lv" style="color:'+(due?"#73eff7":LT[L])+'">'+(due?"REVIEW":LN[L])+"</span>";
+  r.querySelector(".nm").append(document.createTextNode(SK[k].n),el("span","std",note||stdText(k)));if(onclick)r.onclick=onclick;return r;
 }
 
 // ---------- home ----------
 function plById(id){return PL.filter(function(p){return p.id===id})[0]}
 function home(){
-  var box=$("lists");box.innerHTML="";
+  var box=$("lists");box.innerHTML="";ses=null;cur=null;
   if(!S.o)S.o={};
+  box.append(mixCard());
   SEC.forEach(function(sec){
     var ks=[];sec.p.forEach(function(id){ks=ks.concat(plById(id).s)});
-    var gold=ks.filter(function(k){return pts(k)>=GOLD}).length,open=!!S.o[sec.n];
+    var gold=ks.filter(isGold).length,open=!!S.o[sec.n];
     var h=el("button","sect"),arr=el("span","arr",open?"▼":"▶"),txt=el("span","st"),body=el("div","sectbody"+(open?"":" shut"));
     h.setAttribute("aria-expanded",open?"true":"false");
     txt.append(el("span","sn",sec.n),el("span","sd",(sec.d?sec.d+"  •  ":"")+sec.p.length+(sec.p.length===1?" playlist":" playlists")));
@@ -2941,48 +3008,81 @@ function home(){
     sec.p.forEach(function(id){body.append(plCard(plById(id)))});
     box.append(h,body);
   });
-  $("saveNote").textContent=(canSave?"Progress is saved on this device.":"This device is not saving progress. Your levels will last until you close this page.")+" Tap a single skill to practice just that one.";
+  $("saveNote").textContent=(canSave?"Progress is saved on this device.":"This device is not saving progress. Your levels will last until you close this page.")+" Tap a single skill to practice just that one. Gold means "+GOLD+" of your last "+WINDOW+" questions in a skill were right on the first try.";
   show("home");
 }
 function plCard(pl){
-    var gold=pl.s.filter(function(k){return pts(k)>=GOLD}).length,all=gold===pl.s.length;
+    var gold=pl.s.filter(isGold).length,all=gold===pl.s.length;
     var c=el("div","card"),top=el("div","cardtop"),left=el("div");
     left.append(el("h2",null,pl.n),el("p",null,pl.d+"  •  "+gold+" of "+pl.s.length+" skills at Gold"));
-    var b=el("button","btn go",all?"REPLAY":"PLAY");
-    b.onclick=function(){
-      if(all){ if(b.dataset.arm){pl.s.forEach(function(k){S.m[k]=0});save();start(pl.n,pl.s,false,pl.seq,pl.tiers)} else {b.dataset.arm=1;b.textContent="RESET LEVELS & REPLAY?"} }
-      else start(pl.n,pl.s,false,pl.seq,pl.tiers);
-    };
+    var b=el("button","btn go",all?"REVIEW":"PLAY"); // REVIEW mixes every skill in the playlist and keeps the Gold
+    b.onclick=function(){start(pl.n,pl.s,all?{kind:"review"}:{kind:"list",seq:pl.seq,tiers:pl.tiers})};
     top.append(left,b);c.append(top);
     if(pl.tiers)pl.tiers.forEach(function(t,ti){
-      var open=ti===0||pl.tiers[ti-1].every(function(k){return pts(k)>=GOLD});
+      var open=ti===0||pl.tiers[ti-1].every(isGold);
       c.append(el("div","tierlbl"+(open?"":" lock"),"TIER "+(ti+1)+(ti===0?"":open?"  \u2022  UNLOCKED":"  \u2022  UNLOCKS AT GOLD IN TIER "+ti)));
-      t.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],true)}))});
+      t.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],{kind:"skill"})}))});
     });
-    else pl.s.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],true)}))});
+    else pl.s.forEach(function(k){c.append(skillRow(k,function(){start(SK[k].n,[k],{kind:"skill"})}))});
     return c;
+}
+
+// ---------- daily mix ----------
+// Gold skills that are due for review come first, then skills in progress, then other Gold skills.
+function mixSkills(){
+  var all=[];PL.forEach(function(p){p.s.forEach(function(k){if(all.indexOf(k)<0)all.push(k)})});
+  function byDue(a,b){return S.g[a].d-S.g[b].d}
+  var gold=shuffle(all.filter(isGold)).sort(byDue),due=gold.filter(isDue),rest=gold.filter(function(k){return !isDue(k)});
+  var prog=shuffle(all.filter(function(k){return S.r[k]&&!isGold(k)}));
+  var a=due.slice(0,Math.max(MIX-3,MIX-prog.length)).concat(prog,rest);
+  return a.concat(due.filter(function(k){return a.indexOf(k)<0})).slice(0,MIX);
+}
+function mixCard(){
+  var ks=mixSkills(),ready=ks.length>=3,due=Object.keys(S.g).filter(function(k){return SK[k]&&isDue(k)}).length,did=(S.days[todayKey()]||{}).mix;
+  var c=el("div","card mix"),top=el("div","cardtop"),left=el("div"),b=el("button","btn go",did?"PLAY AGAIN":"PLAY");
+  left.append(el("h2",null,"DAILY MIX"+(did?"  \u2714":"")),el("p",null,!ready?"Ten mixed questions from skills you've practiced. Practice at least three skills to open it.":
+    did?"Done for today. Come back tomorrow for a new mix.":due?due+(due===1?" Gold skill is":" Gold skills are")+" ready for review. Keep "+(due===1?"it":"them")+" Gold with "+MIX+" mixed questions.":MIX+" mixed questions from skills you've practiced."));
+  b.disabled=!ready;b.id="mixGo";b.onclick=function(){start("DAILY MIX",shuffle(ks.slice()),{kind:"mix",total:MIX})};
+  top.append(left,b);c.append(top);return c;
 }
 
 // ---------- session ----------
 var ses=null,cur=null;
-function start(name,skills,free,seq,tiers){
-  ses={name:name,skills:skills,free:free,seq:!!seq,tiers:free?null:(tiers||null),tier:-1,decks:{},n:0,first:0,xp:0,streak:0,best:0,t0:Date.now(),last:null,gold:[],touched:{}};
+// o.kind: "list" (playlist, until every skill is Gold), "skill" (one skill, until QUIT), "review" (a finished playlist, until QUIT),
+// "mix" (Daily Mix, o.total questions), "assign" (assignment link: o.total questions, or until Gold if there is no total)
+function start(name,skills,o){
+  ses={name:name,skills:skills,kind:o.kind,free:o.kind==="skill"||o.kind==="review",seq:!!o.seq,tiers:o.tiers||null,tier:-1,total:o.total||0,as:o.as||null,
+    decks:{},back:[],by:{},n:0,first:0,b:0,xp:0,streak:0,best:0,t0:Date.now(),last:null,gold:[],lost:[]};
+  if(ses.as){var A=ses.as;ses.n=A.n;ses.first=A.f;ses.b=A.b;ses.xp=A.xp;ses.by=A.by}
   show("play");next();
 }
 function next(){
-  var pool=ses.skills.filter(function(k){return ses.free||pts(k)<GOLD});
+  if(ses.total&&ses.n>=ses.total){finish(true);return}
+  var A=ses.as,pool=ses.skills.filter(function(k){return ses.free||ses.total||!isGold(k)});
   if(ses.seq&&pool.length)pool=[pool[0]];
   if(!pool.length){finish(true);return}
   if(ses.tiers){
-    var ti=0;while(ti<ses.tiers.length-1&&ses.tiers[ti].every(function(k){return pts(k)>=GOLD}))ti++;
+    var ti=0;while(ti<ses.tiers.length-1&&ses.tiers[ti].every(isGold))ti++;
     var tp=pool.filter(function(k){return ses.tiers[ti].indexOf(k)>=0});if(tp.length)pool=tp;
     if(ses.tier>=0&&ti>ses.tier)toast("TIER "+(ti+1)+" UNLOCKED!");ses.tier=ti;
   }
   if(pool.length>1)pool=pool.filter(function(k){return k!==ses.last});
-  var k=pool[Math.floor(Math.random()*pool.length)];
-  if(!ses.decks[k]||!ses.decks[k].length){ses.decks[k]=shuffle(SK[k].q.slice());if(cur&&ses.decks[k].length>1&&ses.decks[k][0]===cur.it)ses.decks[k].push(ses.decks[k].shift())}
-  var it=ses.decks[k].shift();ses.last=k;ses.touched[k]=1;
-  cur={k:k,it:it,missed:false,done:false,fb:null,sel:{},tried:{},placed:{},mark:null,pick:-1};
+  if(ses.total){ // fixed length: share the questions evenly among the skills
+    var lo=Math.min.apply(null,pool.map(function(k){return (ses.by[k]||[0])[0]}));pool=pool.filter(function(k){return (ses.by[k]||[0])[0]===lo});
+  }
+  var k=pool[Math.floor(Math.random()*pool.length)],it,held=A&&A.cur&&SK[A.cur.k]&&SK[A.cur.k].q[A.cur.i]?A.cur:null;
+  if(held){k=held.k;it=SK[k].q[held.i]} // an assignment reopens on the question the student left
+  else{
+    if(!ses.decks[k]||!ses.decks[k].length){
+      var qs=SK[k].q,used=A&&A.used[k]||[],fresh=qs.filter(function(_,i){return used.indexOf(i)<0});if(!fresh.length){fresh=qs.slice();if(A)A.used[k]=[]}
+      ses.decks[k]=shuffle(fresh);if(cur&&ses.decks[k].length>1&&ses.decks[k][0]===cur.it)ses.decks[k].push(ses.decks[k].shift());
+    }
+    it=ses.decks[k].shift();
+  }
+  ses.last=k;
+  cur={k:k,it:it,missed:!!(held&&held.m),miss:held&&held.m?1:0,back:false,done:false,fb:null,sel:{},tried:{},placed:{},out:{},zone:null,diff:false,mark:null,pick:-1,t:Date.now()};
+  var bi=ses.back.indexOf(it);if(bi>=0){ses.back.splice(bi,1);cur.back=true}
+  if(A){var ix=SK[k].q.indexOf(it);A.cur={k:k,i:ix,m:cur.missed?1:0};if(!A.used[k])A.used[k]=[];if(A.used[k].indexOf(ix)<0)A.used[k].push(ix);save()}
   if(it.t==="mc"||it.t==="ev"){cur.order=shuffle(it.o.map(function(_,i){return i}))}
   if(it.t==="or"){do{cur.ord=shuffle(it.o.map(function(_,i){return i}))}while(cur.ord.every(function(x,i){return x===i}))}
   if(it.t==="ev"){cur.parts=it.p.map(function(w,i){return {w:w,a:i===it.k}})}
@@ -2992,13 +3092,13 @@ function next(){
   draw();window.scrollTo(0,0);
 }
 function hud(){
-  var p=pts(cur.k);
-  $("hTitle").textContent=ses.free?"SKILL PRACTICE":ses.name;
+  var L=lvl(cur.k),q=ses.n+(cur.done?0:1);
+  $("hTitle").textContent=ses.kind==="skill"?"SKILL PRACTICE":ses.kind==="review"?ses.name+" REVIEW":ses.name+(ses.total?"  \u2022  "+Math.min(q,ses.total)+" OF "+ses.total:"");
   $("hStreak").textContent=ses.streak;$("hXp").textContent=ses.xp;
-  $("hGem").innerHTML=gem(lvl(p),32);$("hSkill").textContent=SK[cur.k].n.toUpperCase();
-  $("hStd").textContent=stdText(cur.k);$("hPips").innerHTML=pips(p);$("hLv").textContent=LN[lvl(p)];$("hLv").style.color=LT[lvl(p)];
+  $("hGem").innerHTML=gem(L,32);$("hSkill").textContent=SK[cur.k].n.toUpperCase();
+  $("hStd").textContent=stdText(cur.k);$("hPips").innerHTML=pips(cur.k);$("hLv").textContent=LN[L];$("hLv").style.color=LT[L];
   var m=$("hMap");m.innerHTML="";
-  if(ses.skills.length>1)ses.skills.forEach(function(k){var c=el("div","cell"+(k===cur.k?" cur":""));c.innerHTML=gem(lvl(pts(k)),18)+'<span class="pips">'+pips(pts(k))+"</span>";m.append(c)});
+  if(ses.skills.length>1)ses.skills.forEach(function(k){var c=el("div","cell"+(k===cur.k?" cur":""));c.innerHTML=gem(lvl(k),18)+(ses.skills.length>5?"":'<span class="pips">'+pips(k)+"</span>");m.append(c)});
 }
 function hasAnswer(){
   var it=cur.it;if(it.t==="pl"||it.t==="or")return true;if(it.t==="ev")return cur.pick>=0&&Object.keys(cur.sel).length>0;if(it.t==="tp"||it.t==="sn")return cur.pick>=0;
@@ -3024,16 +3124,18 @@ function draw(){
     if(it.t==="ev"){
       var pv=el("div","sent para"+(it.ln?" lines":""));
       cur.parts.forEach(function(p,i){
-        var w=el("span","tw"+(cur.pick===i?" sel":"")+(cur.done&&p.a?" right":""),p.w);
-        w.onclick=function(){if(cur.done)return;cur.pick=i;draw()};pv.append(w);
+        var w=el("span","tw"+tapCls(i,p),p.w);
+        w.onclick=function(){if(cur.done||cur.out[i])return;cur.pick=i;draw()};pv.append(w);
         if(i<cur.parts.length-1)pv.append(document.createTextNode(" "));
       });
       st.append(pv,el("div","p2","Part A: "+it.q));
     }
     else if(it.s){if(it.s.indexOf("\n")>=0){var qb=el("div","quote poem");it.s.split("\n").forEach(function(l){qb.append(el("div","pln",l||"\u00a0"))});st.append(qb)}else st.append(el("div","quote"+(it.s.length>260?" long":""),it.s))}
     var box=el("div","opts");
+    var df=cur.diff&&!cur.done?optDiff():null;
     cur.order.forEach(function(i){
-      var b=el("button","opt",(multi?(cur.sel[i]?"☑  ":"☐  "):"")+it.o[i]);
+      var b=el("button","opt",df&&df[i]?null:(multi?(cur.sel[i]?"☑  ":"☐  "):"")+it.o[i]);
+      if(df&&df[i])df[i].forEach(function(x,j){if(j)b.append(document.createTextNode(" "));b.append(x[1]?el("span","dif",x[0]):document.createTextNode(x[0]))});
       if(cur.sel[i])b.classList.add("sel");
       if(cur.tried[i]){b.classList.add("tried");b.disabled=true}
       if(cur.done){b.disabled=true;if(i<(it.c||1))b.classList.add("right")}
@@ -3053,7 +3155,7 @@ function draw(){
     tray.append(el("span",null,"Drag a mark into the sentence, or tap the word it should come after. Tap again to remove it."));
     var s=el("div","sent");
     cur.parts.forEach(function(p,i){
-      var last=i===cur.parts.length-1,w=el("span","pw",p.w);
+      var last=i===cur.parts.length-1,w=el("span","pw"+(inZone(i)?" zn":""),p.w);
       function toggle(){if(cur.done)return;if(cur.placed[i]===cur.mark)delete cur.placed[i];else cur.placed[i]=cur.mark;draw()}
       if(i<cur.slots){w.dataset.i=i;w.onclick=toggle}
       s.append(w);
@@ -3065,17 +3167,85 @@ function draw(){
   if(it.t==="tp"||it.t==="sn"){
     var s2=el("div","sent"+(it.t==="sn"?" para":"")+(it.ln?" lines":""));
     cur.parts.forEach(function(p,i){
-      var w=el("span","tw"+(cur.pick===i?" sel":"")+(cur.done&&p.a?" right":""),p.w);
-      w.onclick=function(){if(cur.done)return;cur.pick=i;draw()};s2.append(w);
+      var w=el("span","tw"+tapCls(i,p),p.w);
+      w.onclick=function(){if(cur.done||cur.out[i])return;cur.pick=i;draw()};s2.append(w);
       if(i<cur.parts.length-1)s2.append(document.createTextNode(" "));
     });
     st.append(s2);
   }
-  if(cur.fb){var f=el("div","fb "+(cur.fb.ok?"yes":"no"));f.append(el("span","hd",cur.fb.hd),document.createTextNode(cur.fb.msg));st.append(f)}
+  if(cur.fb){var f=el("div","fb "+(cur.fb.ok?"yes":"no"));f.append(el("span","hd",cur.fb.hd));if(cur.fb.tip)f.append(el("b","tip",cur.fb.tip));f.append(document.createTextNode(cur.fb.msg));st.append(f)}
   var act=el("div","act"),b2;
-  if(cur.done){b2=el("button","btn go","NEXT ▶");b2.onclick=next}
+  if(cur.done){b2=el("button","btn go",ses.total&&ses.n>=ses.total?"FINISH ▶":"NEXT ▶");b2.onclick=next}
   else{b2=el("button","btn","CHECK");b2.disabled=!hasAnswer();b2.onclick=check}
   act.append(b2);st.append(act);
+}
+// ---------- hints ----------
+// First miss: the skill's rule. Second miss: what kind of mistake it is. Third miss on: where to look. None of them gives the answer.
+function inZone(i){return !!(cur.zone&&!cur.done&&i>=cur.zone[0]&&i<=cur.zone[1])}
+function tapCls(i,p){return (cur.pick===i?" sel":"")+(cur.done&&p.a?" right":"")+(cur.out[i]&&!cur.done?" out":"")+(inZone(i)?" zn":"")}
+// a stretch of `len` spots that includes spot i, placed at random so the answer isn't always in the middle
+function zoneAt(i,len,n){len=Math.min(len,n);var lo=Math.max(0,i-len+1),hi=Math.min(i,n-len),a=lo+Math.floor(Math.random()*(hi-lo+1));return [a,a+len-1]}
+function narrow(i,len,n){ // keep a shaded stretch once it is short enough, so repeated misses can't be used to pin down the spot
+  var z=cur.zone;if(!z||i<z[0]||i>z[1]||z[1]-z[0]+1>len)cur.zone=zoneAt(i,len,n);
+}
+function count(n,one,many){return n+" "+(n===1?one:many)}
+function plBad(){ // what is wrong at each spot: "add" a mark, "drop" a mark, "swap" its kind, or fix a "pair"
+  var out=[],grp={};
+  for(var i=0;i<cur.slots;i++){
+    var a=cur.parts[i].a,got=cur.placed[i]||null;
+    if(!a){if(got)out.push([i,"drop"]);continue}
+    var set=a.replace(/[0-9]/g,"");
+    if(!got){if(set.indexOf("_")<0)out.push([i,"add"]);continue}
+    if(set.indexOf(got)<0){out.push([i,"swap"]);continue}
+    var g=(a.match(/[0-9]/)||[])[0];if(g){if(!(g in grp))grp[g]=got;else if(grp[g]!==got)out.push([i,"pair"])}
+  }
+  return out;
+}
+function optDiff(){ // when two choices are left and read almost the same, shade only the words where they differ
+  var rem=cur.order.filter(function(i){return !cur.tried[i]}),o=cur.it.o;if(rem.length!==2||/[<\n]/.test(o[rem[0]]+o[rem[1]]))return null;
+  var a=o[rem[0]].split(" "),b=o[rem[1]].split(" "),n=a.length,m=b.length,L=[],i,j;if(n<4||m<4)return null;
+  for(i=n;i>=0;i--){L[i]=[];for(j=m;j>=0;j--)L[i][j]=i===n||j===m?0:a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1])}
+  if(L[0][0]<.6*Math.max(n,m))return null;
+  var A=[],B=[];i=j=0;
+  while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){A.push([a[i++],0]);B.push([b[j++],0])}else if(j>=m||(i<n&&L[i+1][j]>=L[i][j+1]))A.push([a[i++],1]);else B.push([b[j++],1])}
+  var r={};r[rem[0]]=A;r[rem[1]]=B;return r;
+}
+function tip(){
+  var it=cur.it,m=cur.miss,t="",i,n;
+  if(it.t==="pl"){
+    var bad=plBad();if(m<2||!bad.length)return "";
+    var c={add:0,drop:0,swap:0,pair:0};bad.forEach(function(x){c[x[1]]++});
+    if(c.add)t+=" You still need "+count(c.add,"more mark.","more marks.");
+    if(c.drop)t+=" "+(c.drop===1?"One mark you placed doesn't belong where it is.":c.drop+" marks you placed don't belong where they are.");
+    if(c.swap)t+=" "+(c.swap===1?"One mark is in the right spot but is the wrong kind.":c.swap+" marks are in the right spots but are the wrong kind.");
+    if(c.pair)t+=" The marks around extra information have to match: two commas or two dashes.";
+    n=cur.slots;if(m>=3&&n>=8){narrow(bad[0][0],6,n);t+=" Look closely at the shaded words."}
+    return t.slice(1);
+  }
+  if(it.t==="mc"&&(it.c||1)===1){
+    var rem=it.o.length-Object.keys(cur.tried).length;if(m<2&&rem>1)return "";
+    if(rem===1)return "One choice is left. Before you tap it, work out why it fits the rule.";
+    if(rem===2){cur.diff=true;return optDiff()?"Two choices are left. They differ only where the words are shaded. Test each one against the rule.":"Two choices are left. Say what makes them different, then test each one against the rule."}
+    return "";
+  }
+  if(it.t==="mc"){
+    if(m<2)return "";var ks=Object.keys(cur.sel).map(Number),ok=ks.filter(function(x){return x<it.c}).length,no=ks.length-ok;
+    return "You have found "+ok+" of the "+it.c+" correct choices."+(no?" "+(no===1?"One of your choices doesn't":no+" of your choices don't")+" belong.":"");
+  }
+  if(it.t==="or"){
+    n=cur.ord.length;if(m<2)return "";var good=cur.ord.filter(function(x,p){return x===p}).length;
+    return count(good,"sentence is","sentences are")+" in the right place."+(m>=3?" Sentence 1 is "+(cur.ord[0]===0?"right. Work down from there.":"not right yet. Which sentence could a reader understand with nothing before it?"):"");
+  }
+  n=cur.parts.length;for(i=0;i<n&&!cur.parts[i].a;i++);
+  if(it.t==="ev"){
+    if(m<2)return "";var A=cur.sel[0]===1,B=cur.pick===it.k;
+    if(m>=3&&!B&&n>3){narrow(i,Math.ceil(n/2),n)}
+    return A?"Part A is right. Look again for the sentence that proves it."+(cur.zone?" It's in the shaded part.":""):B?"Your sentence for Part B is right, but Part A isn't yet.":"Neither part is right yet. Start with Part A."+(cur.zone?" The best evidence is in the shaded part.":"");
+  }
+  if(m<2)return "";
+  if(it.t==="tp"){narrow(i,m===2?Math.max(5,Math.ceil(n/2)):4,n);return "It's one of the shaded words."}
+  if(n>3){narrow(i,m===2?Math.ceil(n/2):2,n);return "It's in the shaded part."}
+  return "";
 }
 // Punctuation items. A word can end in [x] (one right mark), [xy] (any of these marks is right), or [x_] (that mark
 // or nothing). A digit links spots that must get the same mark, like a pair of commas or dashes: [,—1] ... [,—1].
@@ -3116,63 +3286,163 @@ function check(){
   var it=cur.it,ok=false,i;
   if(it.t==="or"){ok=cur.ord.every(function(x,i){return x===i})}
   if(it.t==="ev"){ok=cur.sel[0]===1&&cur.pick===it.k}
+  if(!cur.miss)cur.miss=0;
   if(it.t==="mc"){var c=it.c||1,ks=Object.keys(cur.sel).map(Number);ok=ks.length===c&&ks.every(function(x){return x<c});if(!ok&&c===1){cur.tried[ks[0]]=1;cur.sel={}}}
   if(it.t==="pl"){var bad=plWrong(cur.parts,cur.placed,cur.slots);ok=!bad}
   if(it.t==="tp"||it.t==="sn"){ok=cur.pick>=0&&cur.parts[cur.pick].a}
-  var d=day(),k=cur.k,before=pts(k);
+  var d=day(),k=cur.k,before=lvl(k),A=ses.as,by=ses.by[k]||(ses.by[k]=[0,0]);
+  function moved(){ // announce a change of level
+    var L=lvl(k),nm=SK[k].n.toUpperCase();if(L===before)return;
+    if(L===3){if(ses.gold.indexOf(k)<0)ses.gold.push(k);if(d.gold.indexOf(k)<0)d.gold.push(k);toast("GOLD! "+nm+" MASTERED")}
+    else if(before===3){if(ses.lost.indexOf(k)<0)ses.lost.push(k);toast(nm+" SLIPPED TO "+LN[L]+". PRACTICE TO WIN IT BACK.")}
+    else if(L>before)toast("LEVEL UP: "+LN[L]);
+  }
   if(!ok){
-    if(!cur.missed){cur.missed=true;S.m[k]=Math.max(0,before-1);ses.streak=0}
-    var extra=it.t==="pl"?" Check every spot, including marks you already placed.":(it.c>1?" Choose every correct sentence and no others.":(it.t==="ev"?" Check both your answer and the sentence you tapped.":""));
+    cur.miss++;
+    if(!cur.missed){cur.missed=true;ses.streak=0;if(!cur.back)record(k,false);if(A&&A.cur)A.cur.m=1;moved()}
+    var hint=tip();
+    if((it.t==="tp"||it.t==="sn"||(it.t==="ev"&&cur.miss>1))&&cur.pick>=0&&!cur.parts[cur.pick].a){cur.out[cur.pick]=1;cur.pick=-1}
+    var extra=hint?"":it.t==="pl"?" Check every spot, including marks you already placed.":(it.c>1?" Choose every correct sentence and no others.":(it.t==="ev"?" Check both your answer and the sentence you tapped.":""));
     var hd=it.t==="pl"?"NOT YET. "+bad+(bad===1?" SPOT NEEDS":" SPOTS NEED")+" WORK.":"NOT YET. TRY AGAIN.";
-    cur.fb={ok:false,hd:hd,msg:"Hint: "+SK[k].rule+extra};
+    cur.fb={ok:false,hd:hd,tip:hint,msg:(hint?"Rule: ":"Hint: ")+SK[k].rule+extra};
     save();draw();return;
   }
-  cur.done=true;ses.n++;d.n++;
+  cur.done=true;ses.n++;d.n++;by[0]++;
+  if(cur.back){ses.b++;d.b=(d.b||0)+1}
+  var again=" This one will come back for more practice.",dk=ses.decks[k];
   if(!cur.missed){
-    ses.first++;d.first++;ses.xp+=XP_FIRST;d.xp+=XP_FIRST;ses.streak++;if(ses.streak>ses.best)ses.best=ses.streak;if(ses.streak>d.best)d.best=ses.streak;
-    S.m[k]=Math.min(GOLD,before+1);
-    cur.fb={ok:true,hd:"CORRECT!  +"+XP_FIRST+" XP",msg:it.w||SK[k].rule};
-    if(before<GOLD&&S.m[k]>=GOLD){if(ses.gold.indexOf(k)<0)ses.gold.push(k);if(d.gold.indexOf(k)<0)d.gold.push(k);toast("GOLD! "+SK[k].n.toUpperCase()+" MASTERED")}
-    else if(lvl(S.m[k])>lvl(before))toast("LEVEL UP: "+LN[lvl(S.m[k])]);
+    ses.xp+=XP_FIRST;d.xp+=XP_FIRST;ses.streak++;if(ses.streak>ses.best)ses.best=ses.streak;if(ses.streak>d.best)d.best=ses.streak;
+    if(!cur.back){ses.first++;d.first++;by[1]++;record(k,true);moved()}
+    cur.fb={ok:true,hd:(cur.back?"YOU GOT IT THIS TIME!":"CORRECT!")+"  +"+XP_FIRST+" XP",msg:it.w||SK[k].rule};
   }else{
     ses.xp+=XP_FIXED;d.xp+=XP_FIXED;
-    cur.fb={ok:true,hd:"GOT IT.  +"+XP_FIXED+" XP",msg:(it.w||SK[k].rule)+" This one will come back so you can earn full credit."};
-    var dk=ses.decks[k];dk.splice(Math.min(2,dk.length),0,it);
+    cur.fb={ok:true,hd:"GOT IT.  +"+XP_FIXED+" XP",msg:(it.w||SK[k].rule)+(ses.total?"":again)};
+    if(!ses.total&&dk){dk.splice(Math.min(3,dk.length),0,it);ses.back.push(it)} // endless sessions bring a missed question back
   }
+  if(A){A.n=ses.n;A.f=ses.first;A.b=ses.b;A.xp=ses.xp;A.by=ses.by;A.cur=null;A.ms+=Math.min(Date.now()-cur.t,180000);A.t=Date.now();
+    if(ses.total?ses.n>=ses.total:ses.skills.every(isGold))A.done=Date.now()}
   save();draw();
 }
 function tile(v,k){var t=el("div","tile");t.append(el("span","v",v),el("span","k",k));return t}
 function finish(complete){
-  var mins=Math.max(1,Math.round((Date.now()-ses.t0)/60000));
-  $("dTitle").textContent=complete?"PLAYLIST COMPLETE!":"SESSION SUMMARY";
-  $("dTag").textContent=complete?"EVERY SKILL IN "+ses.name+" IS GOLD.":(ses.free?"SKILL PRACTICE":ses.name);
+  if(ses.as){if(complete&&!ses.as.done){ses.as.done=Date.now();save()}ses=null;cur=null;asgScreen();return}
+  var mins=Math.max(1,Math.round((Date.now()-ses.t0)/60000)),mix=ses.kind==="mix";
+  if(mix&&complete){day().mix=1;save()}
+  $("dTitle").textContent=complete?(mix?"DAILY MIX COMPLETE!":"PLAYLIST COMPLETE!"):"SESSION SUMMARY";
+  $("dTag").textContent=complete?(mix?"COME BACK TOMORROW FOR A NEW MIX.":"EVERY SKILL IN "+ses.name+" IS GOLD."):(ses.kind==="skill"?"SKILL PRACTICE":ses.name);
   var g=$("dGrid");g.innerHTML="";
-  g.append(tile(ses.n,"questions answered"),tile(ses.n?Math.round(100*ses.first/ses.n)+"%":"-","right on the first try"),tile(ses.xp,"XP earned"),tile(ses.best,"best streak"),tile(mins,mins===1?"minute":"minutes"));
-  var b=$("dSkills");b.innerHTML="";ses.skills.forEach(function(k){b.append(skillRow(k))});
+  g.append(tile(ses.n,"questions answered"),tile(pct(ses),"right on the first try"),tile(ses.xp,"XP earned"),tile(ses.best,"best streak"),tile(mins,mins===1?"minute":"minutes"));
+  var b=$("dSkills");b.innerHTML="";
+  if(ses.lost.some(function(k){return !isGold(k)}))b.append(el("p",null,"Slipped from Gold: "+ses.lost.filter(function(k){return !isGold(k)}).map(function(k){return SK[k].n}).join(", ")+". Practice to win it back."));
+  ses.skills.forEach(function(k){var y=ses.by[k];b.append(skillRow(k,null,y?y[1]+" right on the first try, "+y[0]+" answered":""))});
   ses=null;cur=null;show("done");
 }
+
+// ---------- assignment links ----------
+// ?skills=semi,colon&n=15&title=Semicolon+Check   a set number of questions, shared evenly among the skills
+// ?skills=semi,colon&goal=gold                    until every skill is Gold
+// ?list=mla&n=20                                  every skill in a playlist (the id in PL)
+// Nothing is sent anywhere: the student finishes on a results screen to screenshot.
+var ASG=null;
+function readLink(q){
+  var p=new URLSearchParams(q),ks=[],one=p.get("skills")||"",list=p.get("list")||"";if(!one&&!list)return null;
+  list.toLowerCase().split(",").forEach(function(id){var pl=plById(id.trim());if(pl)ks=ks.concat(pl.s)});
+  one.toLowerCase().split(",").forEach(function(k){k=k.trim();if(Object.prototype.hasOwnProperty.call(SK,k))ks.push(k)});
+  ks=ks.filter(function(k,i){return ks.indexOf(k)===i});if(!ks.length)return {bad:true};
+  var gold=(p.get("goal")||"").toLowerCase()==="gold",n=gold?0:Math.max(1,Math.min(100,parseInt(p.get("n"),10)||15));
+  var t=(p.get("title")||"").trim().slice(0,70)||(ks.length===1?SK[ks[0]].n:"Grammar Quest Practice");
+  return {k:ks,n:n,t:t,id:ks.join(",")+"|"+(n||"gold")+"|"+t};
+}
+function linkFor(a){
+  var base=location.href.split(/[?#]/)[0],q="skills="+a.k.join(",")+(a.n?"&n="+a.n:"&goal=gold")+(a.t?"&title="+encodeURIComponent(a.t).replace(/%20/g,"+").replace(/'/g,"%27"):"");
+  return base+"?"+q;
+}
+function asgState(){
+  var A=S.a[ASG.id];
+  if(!A){
+    A=S.a[ASG.id]={n:0,f:0,b:0,xp:0,ms:0,by:{},used:{},cur:null,done:0,t:Date.now()};
+    var ids=Object.keys(S.a).sort(function(x,y){return S.a[y].t-S.a[x].t});ids.slice(30).forEach(function(x){delete S.a[x]}); // keep the 30 most recent
+  }
+  return A;
+}
+function asgScreen(){
+  var A=asgState(),fin=!!A.done,g=$("aGrid"),b=$("aSkills"),go=$("aGo");
+  $("aTitle").textContent=fin?"ASSIGNMENT COMPLETE!":ASG.t;$("aTag").textContent=fin?ASG.t:"ASSIGNMENT";
+  $("aGoal").textContent=fin?"":(ASG.n?ASG.n+(ASG.n===1?" question":" questions")+" from "+count(ASG.k.length,"skill","skills")+".":"Reach Gold in "+(ASG.k.length===1?"this skill":"all "+ASG.k.length+" skills")+": "+GOLD+" of your last "+WINDOW+" questions right on the first try.")
+    +(A.n?" You have answered "+A.n+(ASG.n?" of "+ASG.n:"")+" so far.":"")+" Your work is saved on this device, so you can stop and come back to this link.";
+  g.innerHTML="";g.style.display=fin?"":"none";$("aWho").style.display=fin?"":"none";$("aShot").style.display=fin?"":"none";
+  if(fin){
+    var m=Math.max(1,Math.round(A.ms/60000)),d=new Date(A.done);
+    g.append(tile(A.n,"questions answered"),tile(pct({n:A.n,b:A.b,first:A.f}),"right on the first try"),tile(m,m===1?"minute working":"minutes working"),
+      tile(d.toLocaleDateString(undefined,{month:"short",day:"numeric"}),"finished at "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})));
+    $("aName").value=S.nm||"";
+  }
+  b.innerHTML="";ASG.k.forEach(function(k){var y=A.by[k];b.append(skillRow(k,null,y?y[1]+" right on the first try, "+y[0]+" answered":fin?"No questions this time":""))});
+  go.textContent=fin?"DO IT AGAIN":A.n||A.cur?"CONTINUE":"START";go.className=fin?"btn sec":"btn go";
+  go.onclick=function(){
+    if(fin){delete S.a[ASG.id];save();asgScreen();return}
+    start(ASG.t.toUpperCase(),ASG.k,{kind:"assign",total:ASG.n,as:asgState()});
+  };
+  show("asg");
+}
+$("aName").oninput=function(){S.nm=this.value.slice(0,60);save()};
+$("aHome").onclick=function(){ASG=null;try{history.replaceState(null,"",location.pathname)}catch(e){}home()};
+
+// the link maker, for teachers
+var MK={k:{},n:15,t:""};
+function maker(){
+  var box=$("mSkills");box.innerHTML="";$("mTitle").value=MK.t;
+  SEC.forEach(function(sec){
+    box.append(el("div","tierlbl",sec.n));
+    sec.p.forEach(function(id){
+      var pl=plById(id),row=el("div","mkl"),all=el("button","chip all",pl.n),on=pl.s.every(function(k){return MK.k[k]});
+      if(on)all.classList.add("on");all.setAttribute("aria-pressed",on?"true":"false");
+      all.onclick=function(){pl.s.forEach(function(k){if(on)delete MK.k[k];else MK.k[k]=1});var y=window.scrollY;maker();window.scrollTo(0,y)};row.append(all);
+      pl.s.forEach(function(k){var b=el("button","chip"+(MK.k[k]?" on":""),SK[k].n);b.setAttribute("aria-pressed",MK.k[k]?"true":"false");
+        b.onclick=function(){if(MK.k[k])delete MK.k[k];else MK.k[k]=1;var y=window.scrollY;maker();window.scrollTo(0,y)};row.append(b)});
+      box.append(row);
+    });
+  });
+  var g=$("mGoal");g.innerHTML="";[5,10,15,20,30,0].forEach(function(n){var b=el("button","chip"+(MK.n===n?" on":""),n?n+" questions":"Until Gold in every skill");b.setAttribute("aria-pressed",MK.n===n?"true":"false");b.onclick=function(){MK.n=n;var y=window.scrollY;maker();window.scrollTo(0,y)};g.append(b)});
+  mkLink();if(!$("maker").classList.contains("on"))show("maker");
+}
+function mkLink(){
+  var ks=[];PL.forEach(function(p){p.s.forEach(function(k){if(MK.k[k]&&ks.indexOf(k)<0)ks.push(k)})});
+  var ok=ks.length>0,few=ok&&MK.n&&MK.n<ks.length;$("mLink").value=ok?linkFor({k:ks,n:MK.n,t:MK.t.trim()}):"";
+  $("mSum").textContent=!ok?"Tap the skills to assign. Tapping a playlist name picks all of it.":count(ks.length,"skill","skills")+", "+(MK.n?MK.n+" questions.":"until Gold in every skill.")+(few?" That is fewer questions than skills, so each student will see only some of them.":"");
+  $("mCopy").disabled=$("mTry").disabled=!ok;
+}
+$("mTitle").oninput=function(){MK.t=this.value.slice(0,70);mkLink()};
+$("mCopy").onclick=function(){
+  var t=$("mLink"),done=function(ok){toast(ok?"LINK COPIED":"PRESS AND HOLD THE LINK TO COPY IT")};t.focus();t.select();t.setSelectionRange(0,9999);
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){done(true)},function(){done(ok)});else done(ok);
+};
+$("mTry").onclick=function(){window.open($("mLink").value,"_blank")};
+$("mHome").onclick=home;$("toMaker").onclick=maker;
 
 // ---------- progress ----------
 function progress(){
   var d=S.days[todayKey()]||{n:0,first:0,xp:0,best:0,gold:[]};
   $("pDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
   var g=$("pGrid");g.innerHTML="";
-  g.append(tile(d.n,"questions answered"),tile(d.n?Math.round(100*d.first/d.n)+"%":"-","right on the first try"),tile(d.xp,"XP earned"),tile(d.best,"best streak"));
+  g.append(tile(d.n,"questions answered"),tile(pct(d),"right on the first try"),tile(d.xp,"XP earned"),tile(d.best,"best streak"));
   $("pGold").innerHTML="";$("pGold").append(el("p",null,d.gold.length?"Reached Gold today: "+d.gold.map(function(k){return SK[k]?SK[k].n:k}).join(", "):"No skills have reached Gold yet today."));
   var s=$("pSkills");s.innerHTML="";SEC.forEach(function(sec){s.append(el("div","tierlbl",sec.n));sec.p.forEach(function(id){plById(id).s.forEach(function(k){s.append(skillRow(k))})})});
   var keys=Object.keys(S.days).sort().reverse().slice(0,7),box=$("pDays");box.innerHTML="";
   if(!keys.length)box.append(el("p",null,"Nothing yet. Play a playlist to start your record."));
   else{var t=el("table"),h=el("tr");["DAY","ANSWERED","FIRST TRY","XP","GOLD"].forEach(function(x){h.append(el("th",null,x))});t.append(h);
-    keys.forEach(function(k){var x=S.days[k],r=el("tr");[k===todayKey()?"Today":k,x.n,x.n?Math.round(100*x.first/x.n)+"%":"-",x.xp,x.gold.length].forEach(function(v){r.append(el("td",null,v))});t.append(r)});box.append(t)}
+    keys.forEach(function(k){var x=S.days[k],r=el("tr");[k===todayKey()?"Today":k,x.n,pct(x),x.xp,x.gold.length].forEach(function(v){r.append(el("td",null,v))});t.append(r)});box.append(t)}
   $("pNote").textContent=canSave?"Saved on this device only. Screenshot this page if you need to show your work.":"This device is not saving progress. Screenshot this page before you close it.";
   $("pReset").textContent="RESET EVERYTHING";delete $("pReset").dataset.arm;
   show("prog");
 }
 $("toProg").onclick=progress;$("dProg").onclick=progress;$("dHome").onclick=home;$("pHome").onclick=home;
-$("quit").onclick=function(){if(ses.n===0&&!(cur&&cur.missed)){ses=null;cur=null;home()}else finish(false)};
-$("pReset").onclick=function(){var b=$("pReset");if(b.dataset.arm){S={m:{},days:{}};save();progress()}else{b.dataset.arm=1;b.textContent="TAP AGAIN TO ERASE ALL PROGRESS"}};
+$("quit").onclick=function(){if(ses.as){finish(false);return}if(ses.n===0&&!(cur&&cur.missed)){ses=null;cur=null;home()}else finish(false)};
+$("pReset").onclick=function(){var b=$("pReset");if(b.dataset.arm){S={m:{},days:{},r:{},g:{},a:{}};save();progress()}else{b.dataset.arm=1;b.textContent="TAP AGAIN TO ERASE ALL PROGRESS"}};
 window.__gq={S:function(){return S},cur:function(){return cur},ses:function(){return ses}};
-home();
+ASG=readLink(location.search);
+if(ASG&&!ASG.bad)asgScreen();else{home();if(ASG)toast("THIS LINK DOESN'T MATCH ANY SKILLS. ASK YOUR TEACHER FOR A NEW ONE.");ASG=null}
 })();
 </script>
 </body>
