@@ -266,6 +266,11 @@ textarea.rules{width:100%;height:240px;background:#000;color:var(--lime);border:
 .prompt{font-size:18px;font-weight:700;margin-bottom:14px;line-height:1.4}
 .quote{font-size:20px;line-height:1.5;background:#fff;border-left:6px solid var(--panel);padding:12px 14px;margin-bottom:14px}
 .quote.long{font-size:18px;line-height:1.6}
+.quote.poem{font-size:18px;line-height:1.45}
+.quote .pln{padding-left:1.3em;text-indent:-1.3em}
+.sent.lines{line-height:1.5}
+.sent.lines .tw{display:block;padding:7px 4px;margin:2px 0}
+@media (max-width:520px){.quote.poem{font-size:16px}}
 .opts{display:grid;gap:10px}
 .opt{font-size:18px;line-height:1.4;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:13px 14px;min-height:56px}
 .opt.sel{background:var(--gold)}
@@ -2146,7 +2151,7 @@ function newQ(k,item){
   if(it.t==="mc"||it.t==="ev")c.order=shuffle(idx(it.o));
   if(it.t==="or"){c.ord=shuffle(idx(it.o));if(it.o.length>1)while(c.ord.every(function(x,i){return x===i}))shuffle(c.ord)}
   if(it.t==="ev")c.parts=it.p.map(function(w,i){return {w:w,a:i===it.k}});
-  if(it.t==="pl"){c.tray=it.tr||BANK.SK[k].tr||[","];c.mark=c.tray[0];c.parts=it.s.split(" ").map(function(w){var m=w.match(/^(.*)\[(.)\]$/);return m?{w:m[1],a:m[2]}:{w:w,a:null}})}
+  if(it.t==="pl"){c.tray=it.tr||BANK.SK[k].tr||[","];c.mark=c.tray[0];c.parts=plParse(it.s);c.slots=plSlots(c.parts)}
   if(it.t==="sn")c.parts=it.s.split(" | ").map(function(w){var m=w.match(/^\*(.+)\*$/);return m?{w:m[1],a:true}:{w:w,a:false}});
   if(it.t==="tp")c.parts=it.s.split(" ").map(function(w){var m=w.match(/^\*(.+?)\*(.*)$/);return m?{w:m[1]+m[2],a:true}:{w:w,a:false}});
   return c;
@@ -2173,10 +2178,10 @@ function drawQ(){
   if(it.t==="mc"||it.t==="ev"){
     var multi=(it.c||1)>1;
     if(it.t==="ev"){
-      var pv=el("div","sent para");
+      var pv=el("div","sent para"+(it.ln?" lines":""));
       c.parts.forEach(function(p,i){var w=el("span","tw"+(c.pick===i?" sel":"")+(c.done&&c.ok&&p.a?" right":""),p.w);w.onclick=function(){if(c.done)return;c.pick=i;drawQ()};pv.append(w);if(i<c.parts.length-1)pv.append(document.createTextNode(" "))});
       st.append(pv,el("div","p2","Part A: "+it.q));
-    }else if(it.s)st.append(el("div","quote"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s));
+    }else if(it.s){if(it.s.indexOf("\n")>=0){var qb=el("div","quote poem");it.s.split("\n").forEach(function(l){qb.append(el("div","pln",l||"\u00a0"))});st.append(qb)}else st.append(el("div","quote"+(it.s.length>SETTINGS.LONG_PASSAGE_CHARS?" long":""),it.s))}
     var box=el("div","opts");
     c.order.forEach(function(i){
       var b=el("button","opt",(multi?(c.sel[i]?"☑  ":"☐  "):"")+it.o[i]);
@@ -2186,7 +2191,7 @@ function drawQ(){
       box.append(b);
     });
     st.append(box);
-    if(it.t==="ev")st.append(el("div","p2","Part B: Tap the sentence in the passage that best supports your answer."));
+    if(it.t==="ev")st.append(el("div","p2","Part B: "+(it.pb||"Tap the sentence in the passage that best supports your answer.")));
   }
   if(it.t==="pl"){
     var tray=el("div","tray");
@@ -2195,7 +2200,7 @@ function drawQ(){
     var s=el("div","sent");
     c.parts.forEach(function(p,i){
       var last=i===c.parts.length-1,w=el("span","pw",p.w);
-      if(!last){w.dataset.i=i;w.onclick=function(){if(c.done)return;if(c.placed[i]===c.mark)delete c.placed[i];else c.placed[i]=c.mark;drawQ()}}
+      if(i<c.slots){w.dataset.i=i;w.onclick=function(){if(c.done)return;if(c.placed[i]===c.mark)delete c.placed[i];else c.placed[i]=c.mark;drawQ()}}
       s.append(w);
       if(c.placed[i]){var m=el("span","mk"+(c.done&&c.ok?" ok":""),c.placed[i]);m.onclick=function(){if(c.done)return;delete c.placed[i];drawQ()};s.append(m)}
       if(!last)s.append(document.createTextNode(" "));
@@ -2203,7 +2208,7 @@ function drawQ(){
     st.append(s,tray);
   }
   if(it.t==="tp"||it.t==="sn"){
-    var s2=el("div","sent"+(it.t==="sn"?" para":""));
+    var s2=el("div","sent"+(it.t==="sn"?" para":"")+(it.ln?" lines":""));
     c.parts.forEach(function(p,i){var w=el("span","tw"+(c.pick===i?" sel":"")+(c.done&&c.ok&&p.a?" right":""),p.w);w.onclick=function(){if(c.done)return;c.pick=i;drawQ()};s2.append(w);if(i<c.parts.length-1)s2.append(document.createTextNode(" "))});
     st.append(s2);
   }
@@ -2212,6 +2217,22 @@ function drawQ(){
   if(c.done){b2=el("button","btn go","NEXT QUESTION ▶");b2.id="qNext";b2.onclick=function(){if(!b2.disabled)nextQ()};var wl=missWait();if(!c.ok&&wl>0){b2.disabled=true;b2.textContent="NEXT IN "+wl}}
   else{b2=el("button","btn","CHECK");b2.disabled=!hasAnswer();b2.onclick=checkQ}
   act.append(b2);st.append(act);
+}
+// Punctuation items. A word can end in [x] (one right mark), [xy] (any of these marks is right), or [x_] (that mark
+// or nothing). A digit links spots that must get the same mark, like a pair of commas or dashes: [,—1] ... [,—1].
+// If the last word has no end mark printed, players place the end mark too. (Copied from Grammar_Quest.html; keep in step.)
+function plParse(s){return s.split(" ").map(function(w){var m=w.match(/^(.*)\[([^\]]+)\]$/);return m?{w:m[1],a:m[2]}:{w:w,a:null}})}
+function plSlots(parts){var lw=parts[parts.length-1];return lw.a||!/[.?!]["'\u201d\u2019)]*$/.test(lw.w)?parts.length:parts.length-1}
+function plWrong(parts,placed,n){
+  var bad=0,grp={},i,a,got,set,g;
+  for(i=0;i<n;i++){
+    a=parts[i].a;got=placed[i]||null;
+    if(!a){if(got)bad++;continue}
+    set=a.replace(/[0-9]/g,"");
+    if(got?set.indexOf(got)<0:set.indexOf("_")<0){bad++;continue}
+    g=a.match(/[0-9]/);if(g){g=g[0];if(!(g in grp))grp[g]=got;else if(grp[g]!==got)bad++}
+  }
+  return bad;
 }
 function gaps(){return Array.prototype.slice.call(document.querySelectorAll("#qStage .pw[data-i]"))}
 function nearGap(x,y){var best=null,bd=70;gaps().forEach(function(g){var r=g.getBoundingClientRect(),d=Math.hypot(x-r.right,y-(r.top+r.height/2));if(d<bd){bd=d;best=g}});return best}
@@ -2236,13 +2257,13 @@ function checkQ(){
   if(it.t==="or")ok=c.ord.every(function(x,i){return x===i});
   if(it.t==="ev")ok=c.sel[0]===1&&c.pick===it.k;
   if(it.t==="mc"){var n=it.c||1,ks=keys(c.sel).map(Number);ok=ks.length===n&&ks.every(function(x){return x<n})}
-  if(it.t==="pl"){ok=true;for(i=0;i<c.parts.length-1;i++)if((c.placed[i]||null)!==c.parts[i].a)ok=false}
+  var bad=0;if(it.t==="pl"){bad=plWrong(c.parts,c.placed,c.slots);ok=!bad}
   if(it.t==="tp"||it.t==="sn")ok=c.pick>=0&&c.parts[c.pick].a;
   c.done=true;c.ok=ok;
   var rule=BANK.SK[c.k].rule||"",rate=teamRate(myTeam()),gain=c.retry?rate*SETTINGS.RETRY_CREDIT:rate;
   var back=recordAnswer(c.k,c.id,ok,!!c.retry);
   if(ok){c.fb={hd:(c.retry?"GOT IT!  +":"CORRECT!  +")+fmtTroops(gain)+" "+unitW(gain),msg:it.w||rule};floatText("+"+fmtTroops(gain),$("tMineBox"))}
-  else c.fb={hd:"NOT QUITE.",msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
+  else c.fb={hd:"NOT QUITE."+(bad?" "+bad+(bad===1?" SPOT WAS":" SPOTS WERE")+" OFF.":""),msg:"Hint: "+rule+(back?" This question will come back later for a second chance.":"")+(P.prog.mc>=2?" Slow down and read carefully: careful answers earn more "+unitW(2).toLowerCase()+" than quick guesses.":"")};
   drawQ();hudNumbers();
   if(ok){var bx=$("tMineBox");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop")}
 }
@@ -3519,7 +3540,7 @@ var BAND_COLOR={strong:"#38b764",ok:"#ffcd75",prac:"#ef7d57",few:"#566c86"};
 var QTYPE={pl:"ADD PUNCTUATION",tp:"FIND THE ERROR",mc:"MULTIPLE CHOICE",or:"PUT IN ORDER",sn:"ODD SENTENCE OUT",ev:"TWO-PART"};
 function qPreview(id){
   var x=itemById(id);if(!x)return id;var it=x.item.q,t;
-  if(it.t==="pl")t=it.s.replace(/\[.\]/g,"");
+  if(it.t==="pl")t=it.s.replace(/\[[^\]]+\]/g,"");
   else if(it.t==="tp")t=it.s.replace(/\*/g,"");
   else if(it.t==="sn")t=it.s.replace(/\*/g,"").split(" | ").join(" ");
   else if(it.t==="or")t=it.o.join(" ");
@@ -3580,7 +3601,7 @@ function qViewEl(id,ans){
   box.append(el("div","qvp",it.t!=="ev"&&it.q?it.q:DEFQV[it.t]||""));
   if(it.t==="pl"){
     s=el("div","qvs");var any=false,ws=it.s.split(" ");
-    ws.forEach(function(w,i){var m=w.match(/^(.*)\[(.)\]$/);s.append(document.createTextNode(m?m[1]:w));if(m){any=true;if(ans)s.append(el("span","qmk",m[2]))}if(i<ws.length-1)s.append(sp())});
+    plParse(it.s).forEach(function(p,i){s.append(document.createTextNode(p.w));if(p.a&&p.a.indexOf("_")<0){any=true;if(ans)s.append(el("span","qmk",p.a.charAt(0)))}if(i<ws.length-1)s.append(sp())}); // shows the first accepted mark; optional marks are left out
     box.append(s);if(ans&&!any)box.append(el("div","qvok","NO PUNCTUATION NEEDED: THE SENTENCE IS ALREADY CORRECT."));
   }
   if(it.t==="tp"){
@@ -3591,7 +3612,7 @@ function qViewEl(id,ans){
   if(it.t==="sn"){
     s=el("div","qvs qvpara");
     it.s.split(" | ").forEach(function(w,i){var m=w.match(/^\*(.+)\*$/),e=el("span","qsn"+(m&&ans?" qbad":""));e.append(el("sup",null,String(i+1)),document.createTextNode(m?m[1]:w));s.append(e,sp())});
-    box.append(s);if(ans)box.append(el("div","qvok","SENTENCE "+(it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1)+" DOESN'T BELONG."));
+    box.append(s);if(ans){var sn=it.s.split(" | ").findIndex(function(w){return /^\*.+\*$/.test(w)})+1;box.append(el("div","qvok",it.q?"ANSWER: PART "+sn+".":"SENTENCE "+sn+" DOESN'T BELONG."))}
   }
   if(it.t==="mc"||it.t==="ev"){
     if(it.t==="ev"){
@@ -3601,7 +3622,7 @@ function qViewEl(id,ans){
     var right=it.t==="ev"?1:(it.c||1),ord=stableOrder(id,it.o.length),ol=el("div","qvo");
     ord.forEach(function(oi,j){var ok=ans&&oi<right,r=el("div","qopt"+(ok?" qgood":""));r.append(el("span","ql",LET[j]),el("span","qt",it.o[oi]));if(ok)r.append(el("span","qck","\u2714"));ol.append(r)});
     box.append(ol);
-    if(it.t==="ev")box.append(el("div","qvp2","Part B: Which sentence in the passage best supports your answer?"),ans?el("div","qvok","PART B: SENTENCE "+(it.k+1)+"."):el("span"));
+    if(it.t==="ev")box.append(el("div","qvp2","Part B: "+(it.pb||"Which sentence in the passage best supports your answer?")),ans?el("div","qvok","PART B: SENTENCE "+(it.k+1)+"."):el("span"));
   }
   if(it.t==="or"){
     var od=stableOrder(id,it.o.length),ol2=el("div","qvo");
