@@ -104,7 +104,14 @@ h1 {
 }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
 
+.picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.kinds { display: flex; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.kinds button { border: 0; background: var(--sheet); padding: 0 14px; height: 38px; font-weight: 700; font-size: .92rem; }
+.kinds button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.kinds button:focus-visible { outline-offset: -4px; }
 .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.picker .lead:not(:first-child) { margin-left: 10px; }
+@media (max-width: 560px) { .picker .lead { flex-basis: 100%; } .picker .lead:not(:first-child) { margin-left: 0; } }
 .picker .lead { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-right: 4px; }
 .picker button {
   border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px;
@@ -179,7 +186,11 @@ h1 {
 .seg.blind, .seg.core.blind, .seg.t-ic.blind, .seg.t-cverb.blind {
   background: transparent; font-weight: 400; text-decoration: none; padding-left: 0; padding-right: 0;
 }
-.seg.blind .join { color: inherit; font-weight: inherit; }
+.seg.blind .join, .seg.blind .pt { color: inherit; font-weight: inherit; }
+.seg .pt { color: var(--accent); font-weight: 800; }
+.seg.err .pt { color: var(--bad); }
+.seg.chg { animation: pulse 1.1s ease-out; }
+@keyframes pulse { 0%, 45% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 4px transparent; } }
 .seg.blind:hover { background: var(--comp-bg); }
 .seg.shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
@@ -187,6 +198,7 @@ h1 {
 
 .t-intro { --hue: 50; } .t-dep { --hue: 22; } .t-app { --hue: 335; } .t-rel { --hue: 270; }
 .t-par { --hue: 130; } .t-adj { --hue: 198; } .t-adv { --hue: 230; } .t-prep { --hue: 168; }
+.t-src { --hue: 50; } .t-sit { --hue: 22; } .t-spk { --hue: 205; } .t-to { --hue: 335; } .t-cred { --hue: 270; } .t-cite { --hue: 130; }
 .t-part { --hue: 88; } .t-inf { --hue: 300; } .t-abs { --hue: 2; }
 
 .status {
@@ -298,6 +310,9 @@ h2 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
 .write .dot { width: 12px; height: 12px; border-radius: 3px; background: hsl(var(--hue) var(--dot-s) var(--dot-l)); }
 .write .t-ic .dot, .write .t-cverb .dot { background: var(--muted); }
 .write .note { color: var(--muted); margin: 0; }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; max-width: 65ch; }
+.facts dt { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding-top: 3px; }
+.facts dd { margin: 0; }
 
 /* Presentation view */
 .present .wrap { max-width: 1240px; }
@@ -420,7 +435,7 @@ button:disabled { opacity: .45; cursor: default; }
 
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .seg, .seg.enter, .seg.shake { animation: none; transition: none; }
+  .seg, .seg.enter, .seg.shake, .seg.chg { animation: none; transition: none; }
   .side.done .clock, .side.done .rail, .tbar span { animation: none; transition: none; }
 }
 </style>
@@ -465,12 +480,18 @@ button:disabled { opacity: .45; cursor: default; }
   </header>
 
   <section class="settings" id="settings" hidden aria-label="Teacher settings">
-    <label for="set-errors"><input type="checkbox" id="set-errors"><span>Show error options<small>Adds comma splice and run-on to the joiner choices, and a wrong spot for some participial phrases.</small></span></label>
+    <label for="set-errors"><input type="checkbox" id="set-errors"><span>Show error options<small>Adds comma splice and run-on to the joiner choices, a wrong spot for some participial phrases, and common citation mistakes to Evidence.</small></span></label>
     <label for="set-present"><input type="checkbox" id="set-present"><span>Presentation view<small>Larger type for projecting.</small></span></label>
     <label for="set-predict"><input type="checkbox" id="set-predict"><span>Predict first<small>Tapping a part shows it and waits. Students guess where it goes and how to punctuate it, then you reveal.</small></span></label>
   </section>
 
-  <div class="picker" id="picker" aria-label="Choose a sentence"><span class="lead">Sentence</span></div>
+  <div class="picker-row">
+    <div class="kinds" role="group" aria-label="What to build">
+      <button id="kind-sent" aria-pressed="true">Sentences</button>
+      <button id="kind-evid" aria-pressed="false">Evidence</button>
+    </div>
+    <div class="picker" id="picker" role="group" aria-label="Choose an example"></div>
+  </div>
 
   <div class="subnav" id="subnav" hidden>
     <button id="act-spot">Spot the part</button>
@@ -479,7 +500,7 @@ button:disabled { opacity: .45; cursor: default; }
   </div>
 
   <section class="goal" id="goal" hidden>
-    <span class="eyebrow">Target sentence</span>
+    <span class="eyebrow">Target</span>
     <p id="goal-text"></p>
     <div class="row"><span class="left" id="goal-left"></span><button id="btn-newgoal">New target</button></div>
   </section>
@@ -515,8 +536,9 @@ button:disabled { opacity: .45; cursor: default; }
   </section>
 
   <section class="write" id="write-panel" hidden>
-    <span class="eyebrow">Your new core</span>
+    <span class="eyebrow" id="write-eyebrow">Your new core</span>
     <p class="newcore" id="newcore"></p>
+    <dl class="facts" id="write-facts" hidden></dl>
     <p class="note" id="write-note"></p>
     <ul id="write-parts"></ul>
     <textarea id="write-text" aria-label="Your sentence" placeholder="Write your sentence here."></textarea>
@@ -550,7 +572,13 @@ const TYPES = {
   inf:   { name: "Infinitive phrase", what: "To plus a verb, along with the words that complete it. It often tells why.", punct: "At the front of the sentence, put a comma after it. At the end, no comma." },
   abs:   { name: "Absolute phrase", what: "A noun plus a participle, with no full verb. It describes the whole scene instead of a single word.", punct: "Set it off with a comma." },
   cverb: { name: "Compound verb", what: "A second verb for the same subject, joined with and.", punct: "No comma, because there is no new subject. Compare it with an added independent clause, which brings its own subject and needs a comma." },
-  ic:    { name: "Independent clause", what: "A complete thought with its own subject and verb. It could be a sentence by itself." }
+  ic:    { name: "Independent clause", what: "A complete thought with its own subject and verb. It could be a sentence by itself." },
+  src:   { name: "Source", what: "The title of the work and, when it isn't already clear, its author.", punct: "Italics for books and plays. Quotation marks for short stories, essays, and articles. A comma follows either one here." },
+  sit:   { name: "Situation", what: "What is happening when these words are said or written.", punct: "It opens the sentence, so a comma follows it." },
+  spk:   { name: "Speaker and lead-in", what: "Who says the words, plus the words that carry your reader into the quotation. The rest of the context hangs on this part, so adding any of it brings the speaker along." },
+  to:    { name: "Listener", what: "Who the speaker is talking to. The same words can mean something different to a different listener." },
+  cred:  { name: "Credibility", what: "Why this person is worth listening to on this subject: a job, an experience, an accomplishment.", punct: "It is extra information about the speaker, so it gets a comma on each side." },
+  cite:  { name: "Citation", what: "Tells readers exactly where to find the words. It points to an entry on your Works Cited page." }
 };
 const JOIN_RULE = {
   cc: "Comma, then a coordinating conjunction (for, and, nor, but, or, yet, so).",
@@ -727,9 +755,232 @@ const SENTENCES = [
 ];
 SENTENCES.forEach(s => s.segs.forEach(g => { if (g.t === "rel" || g.t === "dep") g.clause = true; }));
 
+/* Evidence: each example is a quotation plus the context and citation that can surround it.
+   Markup inside the text: *italics* and {punctuation to highlight}.
+   Each lead-in version has: v (words after the speaker), to (listener wording), v2 (words before the quotation), q (quoted words), tail (words after).
+   Page numbers are samples. To change one, edit pg. */
+const LEADS = [["comma", ", comma"], ["that", "that"], ["colon", ": colon"], ["end", "Flow: quote at end"], ["mid", "Flow: quote in middle"]];
+const isFlow = k => k === "end" || k === "mid";
+const EVID = [
+  { kind: "Fiction", work: "*Frankenstein*, a novel by Mary Shelley", name: "Shelley", pg: "172",
+    full: "Beware, for I am fearless and therefore powerful",
+    src: "in Mary Shelley's *Frankenstein*{,}",
+    sit: ["after Victor destroys the companion he promised to build{,}", "Readers learn why the speaker is angry enough to threaten someone."],
+    spk: "the creature",
+    to: ["his maker", "The threat means more once readers know it is aimed at the man who created him."],
+    ver: {
+      comma: { v: "warns", to: "his maker" },
+      that: { v: "warns", to: "his maker", v2: "{that} he is", q: "fearless and therefore powerful" },
+      colon: { v: "makes a threat", to: "to his maker" },
+      end: { v: "now presents himself", to: "to his maker", v2: "as", q: "fearless and therefore powerful" },
+      mid: { v: "stands", to: "before his maker", q: "fearless and therefore powerful", tail: "because he has nothing left to lose" } } },
+  { kind: "Fiction", work: "*Julius Caesar*, a play by William Shakespeare", name: "Shakespeare", pg: "3.2.22-23", play: "act 3, scene 2",
+    full: "Not that I loved Caesar less, but that I loved Rome more",
+    src: "in William Shakespeare's *Julius Caesar*{,}",
+    sit: ["after helping to murder Caesar{,}", "Without this, readers can't tell what the speaker is trying to excuse."],
+    spk: "Brutus",
+    to: ["the crowd", "He is not confessing to a friend. He is trying to win over a crowd that could turn on him."],
+    ver: {
+      comma: { v: "explains", to: "to the crowd" },
+      that: { v: "insists", to: "to the crowd", v2: "{that} he", q: "loved Rome more" },
+      colon: { v: "defends himself", to: "to the crowd", v2: "with a simple reason" },
+      end: { v: "excuses the killing", to: "to the crowd", v2: "by claiming that he", q: "loved Rome more" },
+      mid: { v: "argues", to: "to the crowd", v2: "that a man who", q: "loved Rome more", tail: "had no choice but to kill his friend" } } },
+  { kind: "Fiction", work: "*Jane Eyre*, a novel by Charlotte Brontë", name: "Brontë", pg: "292",
+    full: "Do you think, because I am poor, obscure, plain, and little, I am soulless and heartless?",
+    src: "in Charlotte Brontë's *Jane Eyre*{,}",
+    sit: ["believing she must leave Thornfield forever{,}", "She thinks she has nothing left to lose, which explains why she finally speaks up."],
+    spk: "Jane",
+    to: ["Mr. Rochester", "He is her wealthy employer, so asking him this takes courage."],
+    ver: {
+      comma: { v: "asks", to: "Mr. Rochester" },
+      that: { v: "insists", to: "to Mr. Rochester", v2: "{that} being", q: "poor, obscure, plain, and little", tail: "does not make her less human" },
+      colon: { v: "puts a hard question", to: "to Mr. Rochester" },
+      end: { v: "demands respect", to: "from Mr. Rochester", v2: "even though she is", q: "poor, obscure, plain, and little" },
+      mid: { v: "stands up", to: "to Mr. Rochester", v2: "as a", q: "poor, obscure, plain, and little", tail: "woman who knows her own worth" } } },
+  { kind: "Fiction", work: "“The Most Dangerous Game,” a short story by Richard Connell", name: "Connell", pg: "12",
+    full: "Life is for the strong, to be lived by the strong, and, if needs be, taken by the strong",
+    src: "in Richard Connell's “The Most Dangerous Game{,}”",
+    sit: ["while defending his habit of hunting humans{,}", "Without this, the line sounds like tough talk. With it, readers know he means murder."],
+    spk: "General Zaroff",
+    to: ["Rainsford", "Zaroff is speaking to the man he will soon hunt."],
+    ver: {
+      comma: { v: "declares", to: "to Rainsford" },
+      that: { v: "argues", to: "to Rainsford", v2: "{that} life should", q: "be lived by the strong" },
+      colon: { v: "explains his philosophy", to: "to Rainsford" },
+      end: { v: "shrugs off murder", to: "in front of Rainsford", v2: "because weaker lives can be", q: "taken by the strong" },
+      mid: { v: "describes", to: "to Rainsford", v2: "lives", q: "taken by the strong", tail: "as if murder were a sport" } } },
+  { kind: "Fiction", work: "“The Cask of Amontillado,” a short story by Edgar Allan Poe", name: "Poe", pg: "3",
+    full: "I must not only punish, but punish with impunity",
+    src: "in Edgar Allan Poe's “The Cask of Amontillado{,}”",
+    sit: ["before describing the murder{,}", "Readers learn that this is a plan, made before anything happens."],
+    spk: "Montresor",
+    to: ["an unnamed listener", "He is telling this story to someone. Pointing that out makes the line sound like a confession."],
+    ver: {
+      comma: { v: "confides", to: "to an unnamed listener" },
+      that: { v: "confides", to: "to an unnamed listener", v2: "{that} he must", q: "not only punish, but punish with impunity" },
+      colon: { v: "states his rule for revenge", to: "to an unnamed listener" },
+      end: { v: "boasts", to: "to an unnamed listener", v2: "about his plan to", q: "punish with impunity" },
+      mid: { v: "admits", to: "to an unnamed listener", v2: "that his need to", q: "punish with impunity", tail: "matters more to him than justice" } } },
+  { kind: "Nonfiction", work: "“A Modest Proposal,” an essay by Jonathan Swift", name: "Swift", pg: "15",
+    full: "I grant this food will be somewhat dear, and therefore very proper for landlords, who, as they have already devoured most of the parents, seem to have the best title to the children",
+    src: "in “A Modest Proposal{,}”",
+    sit: ["as families starve in Ireland{,}", "The satire only works if readers know the hunger was real."],
+    spk: "Jonathan Swift's narrator",
+    cred: ["who claims many years of study on the problem", "Swift gives his narrator the credentials of an expert. That is part of the joke, and readers need to know it."],
+    ver: {
+      comma: { v: "reasons" },
+      that: { v: "argues", v2: "{that} landlords", q: "have already devoured most of the parents" },
+      colon: { v: "names his ideal customers" },
+      end: { v: "recommends the meal to landlords who", q: "seem to have the best title to the children" },
+      mid: { v: "believes landlords who", q: "have already devoured most of the parents", tail: "deserve the first taste" } } },
+  { kind: "Nonfiction", work: "*Narrative of the Life of Frederick Douglass*, an autobiography", name: "Douglass", pg: "65",
+    full: "You have seen how a man was made a slave; you shall see how a slave was made a man",
+    src: "in his 1845 *Narrative*{,}",
+    sit: ["before describing his fight with the slave breaker Edward Covey{,}", "Readers learn which event is about to change him."],
+    spk: "Frederick Douglass",
+    cred: ["who escaped slavery in 1838", "He lived what he describes. Firsthand experience is a strong kind of credibility."],
+    ver: {
+      comma: { v: "promises" },
+      that: { v: "promises", v2: "{that} readers", q: "shall see how a slave was made a man" },
+      colon: { v: "marks the turning point of his story" },
+      end: { v: "presents his story as proof of how", q: "a slave was made a man" },
+      mid: { v: "treats the day", q: "a slave was made a man", tail: "as the turning point of his life" } } },
+  { kind: "Nonfiction", work: "The Gettysburg Address, a speech by Abraham Lincoln, read on a website", name: "Lincoln", pg: "",
+    full: "The world will little note, nor long remember what we say here, but it can never forget what they did here",
+    src: "in his 1863 speech at Gettysburg{,}",
+    sit: ["while honoring fallen soldiers{,}", "This tells readers who “they” are."],
+    spk: "Abraham Lincoln",
+    cred: ["the president leading the Union through the Civil War", "He is responsible for this war, so his words about its dead carry weight."],
+    ver: {
+      comma: { v: "predicts" },
+      that: { v: "insists", v2: "{that} the world", q: "can never forget what they did here" },
+      colon: { v: "puts the soldiers ahead of his own speech" },
+      end: { v: "ranks his own words below", q: "what they did here" },
+      mid: { v: "believes", q: "what they did here", tail: "will outlast any speech" } } },
+  { kind: "Nonfiction", work: "*The Souls of Black Folk*, a book by W. E. B. Du Bois", name: "Du Bois", pg: "24",
+    full: "The problem of the Twentieth Century is the problem of the color-line",
+    src: "in *The Souls of Black Folk*{,}",
+    sit: ["writing forty years after emancipation{,}", "Readers see how much time had passed, and how much had not changed."],
+    spk: "W. E. B. Du Bois",
+    cred: ["a sociologist and the first Black American to earn a Harvard doctorate", "He studied society for a living, so this is an expert's conclusion."],
+    ver: {
+      comma: { v: "declares" },
+      that: { v: "argues", v2: "{that} the greatest challenge of his time", q: "is the problem of the color-line" },
+      colon: { v: "names the issue that will define his era" },
+      end: { v: "urges the nation to face", q: "the problem of the color-line" },
+      mid: { v: "sees", q: "the problem of the color-line", tail: "as the unfinished work of emancipation" } } },
+  { kind: "Nonfiction", work: "*Ten Days in a Mad-House*, a book by Nellie Bly", name: "Bly", pg: "63",
+    full: "The insane asylum on Blackwell's Island is a human rat-trap",
+    src: "in *Ten Days in a Mad-House*{,}",
+    sit: ["after going undercover as a patient{,}", "She saw the asylum from the inside. That changes how much we trust the claim."],
+    spk: "Nellie Bly",
+    cred: ["an investigative reporter for the *New York World*", "Finding and reporting facts was her job."],
+    ver: {
+      comma: { v: "writes" },
+      that: { v: "warns", v2: "{that} the asylum", q: "is a human rat-trap" },
+      colon: { v: "sums up what she saw" },
+      end: { v: "exposes the asylum as", q: "a human rat-trap" },
+      mid: { v: "shows how", q: "a human rat-trap", tail: "could pass for a hospital" } } }
+];
+const LEAD_RULE = {
+  comma: "A comma after a signal verb such as says, warns, or asks. The quotation is a full sentence, so it keeps its capital letter.",
+  that: "No comma. The word that makes the quoted words part of your own sentence.",
+  colon: "A colon, because the words before it are a complete sentence. If they can't stand alone, a colon is wrong.",
+  end: "None before the quotation. Punctuate as if the quotation marks weren't there.",
+  mid: "None around the quotation. Punctuate as if the quotation marks weren't there. The citation waits until the end of the sentence."
+};
+const LEAD_EFFECT = {
+  comma: "The quotation gets its own moment. Best for a line worth hearing in full.",
+  that: "Your sentence stays in charge and the quotation supplies the key words.",
+  colon: "Your sentence makes a promise and the quotation keeps it.",
+  end: "You state the idea and the author's words finish it.",
+  mid: "The author's words sit inside your point, so your idea gets the last word."
+};
+(function prepare() {
+  const curl = v => typeof v === "string" ? v.replace(/'/g, "’") : Array.isArray(v) ? v.map(curl) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curl(x)])) : v;
+  EVID.forEach((e, n) => {
+    Object.assign(e, curl(e));
+    e.ev = true;
+    e.fiction = e.kind === "Fiction";
+    const who = e.to ? { t: "to", x: e.to[0], note: e.to[1], req: "spk" } : { t: "cred", x: e.cred[0], note: e.cred[1], req: "spk" };
+    e.segs = [
+      { t: "src", x: e.src, note: "Readers know which work these words come from.", req: "spk" },
+      { t: "sit", x: e.sit[0], note: e.sit[1], req: "spk" },
+      { t: "spk", x: e.spk, note: "Now readers know whose words these are.", key: "spk" },
+      who,
+      { t: "core", x: e.full },
+      { t: "cite", x: "", note: e.pg ? "Now readers can find the exact spot." : "", nopage: !e.pg }
+    ];
+  });
+})();
+const evLine = ex => ex.full + (/[?!]$/.test(ex.full) ? "" : ".");
+const evIndex = (ex, t) => ex.segs.findIndex(g => g.t === t);
+const evHas = (ex, on, t) => { const i = evIndex(ex, t); return i >= 0 && on.has(i); };
+// In fiction the source names the author. In nonfiction the speaker does.
+const evNamed = (ex, on) => evHas(ex, on, ex.fiction ? "src" : "spk");
+function evCite(ex, on, bad) {
+  const named = evNamed(ex, on);
+  if (!ex.pg) return named ? "" : "(" + ex.name + ")";
+  if (bad === "p") return "(" + (named ? "" : ex.name + " ") + (ex.play || "p. " + ex.pg) + ")";
+  if (bad === "name") return named ? "(" + ex.name + " " + ex.pg + ")" : "(" + ex.name + ", " + ex.pg + ")";
+  return named ? "(" + ex.pg + ")" : "(" + ex.name + " " + ex.pg + ")";
+}
+function evError(ex, on, bad, lead) {
+  if (bad === "period") return /[?!]$/.test(ex.full) && !(lead && ex.ver[lead].q)
+    ? ["Missing period", "The question mark ends the quotation. It doesn't end your sentence.", "Add a period after the parentheses."]
+    : ["Period in the wrong place", "The sentence ends too soon and leaves the citation floating outside it.", "Move the period to the other side of the parentheses."];
+  if (bad === "p") return ex.play ? ["Extra words", "MLA uses only the numbers for act, scene, and line.", "Write " + ex.pg + " with periods between the numbers."]
+    : ["Extra abbreviation", "MLA uses the page number by itself.", "Take out the p."];
+  if (bad === "name") return evNamed(ex, on) ? ["Repeated name", "Your sentence already names the author, so the parentheses shouldn't.", "Leave only the number in the parentheses."]
+    : ["Extra comma", "MLA puts nothing between the author's name and the number.", "Take out the comma."];
+  return null;
+}
+function evCompose(ex, on, opt, errs) {
+  const out = [], has = t => evHas(ex, on, t);
+  const push = (t, m, tight) => out.push({ i: evIndex(ex, t), t, m, space: out.length > 0 && !tight, err: null });
+  const lead = has("spk") ? choice(ex, opt, evIndex(ex, "spk"), errs) : null, v = lead ? ex.ver[lead] : null;
+  if (has("src")) push("src", ex.src);
+  if (has("sit")) push("sit", ex.sit[0]);
+  if (v) {
+    push("spk", ex.spk);
+    if (has("cred")) push("cred", "{,} " + ex.cred[0] + "{,}", true);
+    push("spk", v.v);
+    if (has("to")) push("to", v.to);
+    if (v.v2) push("spk", v.v2);
+    if (lead === "comma") out[out.length - 1].m += "{,}";
+    if (lead === "colon") out[out.length - 1].m += "{:}";
+  }
+  const q = v && v.q ? v.q : ex.full, asks = /[?!]$/.test(q), tail = v && v.tail;
+  const cite = has("cite") ? evCite(ex, on, null) : "";
+  const bad = cite ? choice(ex, opt, evIndex(ex, "cite"), errs) : null;
+  const early = bad === "period";
+  push("core", "“" + q + (!tail && !asks && (!cite || early) ? "{.}" : "") + "”");
+  if (tail) push("spk", tail + (!cite || early ? "{.}" : ""));
+  if (cite) {
+    push("cite", evCite(ex, on, bad) + (early ? "" : "{.}"));
+    if (bad && bad !== "ok") out[out.length - 1].err = bad;
+  }
+  if (out[0].t !== "core") out[0].m = out[0].m.charAt(0).toUpperCase() + out[0].m.slice(1);
+  return out;
+}
+const evMark = parts => parts.map(p => (p.space ? " " : "") + p.m).join("").replace(/[{}]/g, "");
+function evClassify(ex, on, opt, errs) {
+  const spk = evHas(ex, on, "spk"), cite = evHas(ex, on, "cite");
+  const bad = evCompose(ex, on, opt, errs).find(p => p.err);
+  if (bad) { const e = evError(ex, on, bad.err, spk && choice(ex, opt, evIndex(ex, "spk"), errs)); return ["Citation error", e[0] + ". " + e[1], true]; }
+  if (!spk) return ["Dropped quote", cite ? "It has a citation, but nothing introduces it. Who is speaking, and why?" : "The quotation stands alone. Readers don't know who is speaking or where it comes from.", true];
+  const flow = isFlow(choice(ex, opt, evIndex(ex, "spk"), errs));
+  if (!cite) return [flow ? "Flow quote" : "Introduced", (flow ? "The quoted words blend into your sentence. " : "Readers know who is speaking. ") + "The citation is still missing."];
+  return [flow ? "Flow quote, cited" : "Introduced and cited", ex.pg ? (flow ? "The quoted words blend into your sentence, and readers can find them." : "Readers know who is speaking and where to find the words.")
+    : "The author is named and this source has no page numbers, so MLA needs no parentheses."];
+}
+
 // Choices a part offers: where a clause sits, how an aside is wrapped, how a clause is joined.
 // With errs on, the incorrect choices are offered too.
 function choices(g, errs) {
+  if (g.t === "spk") return LEADS;
+  if (g.t === "cite") return errs && !g.nopage ? [["ok", "Correct"], ["period", "✗ period"], ["p", "✗ p."], ["name", "✗ name"]] : null;
   if (g.t === "dep" && g.move) return [["front", "Front"], ["back", "Back"]];
   if (g.t === "par") return [["dash", "— dashes —"], ["paren", "( parentheses )"]];
   if (g.t === "part" && g.wrong && errs) return [["ok", "Right spot"], ["wrong", "✗ Wrong spot"]];
@@ -749,6 +1000,7 @@ function choice(sent, opt, i, errs) {
 
 // Turns the visible segments into strings, working out commas, dashes, semicolons and the capital letter.
 function compose(sent, on, opt, errs) {
+  if (sent.ev) return evCompose(sent, on, opt, errs);
   let vis = [];
   sent.segs.forEach((s, i) => {
     if (s.t !== "core" && !on.has(i)) return;
@@ -792,9 +1044,11 @@ function compose(sent, on, opt, errs) {
   });
 }
 function plain(sent, on, opt, errs) {
+  if (sent.ev) return evMark(evCompose(sent, on, opt, errs)).replace(/\*/g, "");
   return compose(sent, on, opt, errs).map(p => (p.space ? " " : "") + p.pre + p.text + p.post).join("") + ".";
 }
 function classify(sent, on, opt, errs) {
+  if (sent.ev) return evClassify(sent, on, opt, errs);
   const bad = compose(sent, on, opt, errs).find(p => p.err);
   if (bad) return [ERR[bad.err][0], ERR[bad.err][1], true];
   const dep = sent.segs.some((s, i) => on.has(i) && s.clause);
@@ -810,7 +1064,7 @@ function distance(sent, goal, work) {
   const g = new Set(goal.on), w = new Set(work.on);
   let n = 0;
   sent.segs.forEach((s, i) => {
-    if (s.t === "core") return;
+    if (s.t === "core" || s.nopage) return;
     if (g.has(i) !== w.has(i)) n++;
     else if (g.has(i) && choice(sent, goal.opt, i, false) !== choice(sent, work.opt, i, false)) n++;
   });
@@ -825,9 +1079,13 @@ const settings = { errors: false, present: false, predict: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("sb-settings") || "{}")); } catch (e) {}
 const saveSettings = () => { try { localStorage.setItem("sb-settings", JSON.stringify(settings)); } catch (e) {} };
 
-const cur = () => SENTENCES[state.si];
+const evid = () => state.kind === "evid";
+const pool = () => evid() ? EVID : SENTENCES;
+const at = () => evid() ? state.ei : state.si;
+const cur = () => pool()[at()];
+const base = () => evid() ? state.ew[state.ei] : state.w[state.si];
 const view = () => state.mode === "build" ? "build" : state.act;
-const work = () => view() === "target" ? state.tg.w : state.w[state.si];
+const work = () => view() === "target" ? state.tg.w : base();
 const errs = () => settings.errors && view() === "build";
 const optional = sent => sent.segs.map((g, i) => i).filter(i => sent.segs[i].t !== "core");
 const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
@@ -861,7 +1119,35 @@ function marked(text, subj, verb, done) {
   return out;
 }
 
+// Writes marked-up text into an element: *italics* and {highlighted punctuation}.
+function setMark(el, m) {
+  el.textContent = "";
+  let em = null;
+  m.split(/(\*|\{[^}]*\})/).forEach(s => {
+    if (!s) return;
+    if (s === "*") { if (em) em = null; else { em = document.createElement("em"); el.append(em); } return; }
+    if (s.charAt(0) === "{") { const b = document.createElement("span"); b.className = "pt"; b.textContent = s.slice(1, -1); (em || el).append(b); return; }
+    (em || el).append(s);
+  });
+}
+function drawEvidence(el, parts, opts) {
+  el.textContent = "";
+  parts.forEach(p => {
+    if (p.space) el.append(" ");
+    const sp = document.createElement("span");
+    sp.className = "seg " + (p.t === "core" ? "core" : "t-" + p.t) + (p.err ? " err" : "");
+    sp.dataset.i = p.i;
+    setMark(sp, p.m);
+    if (opts.interactive) { sp.tabIndex = 0; sp.setAttribute("role", "button"); }
+    if (opts.blind && !opts.blind(p)) sp.classList.add("blind");
+    if (opts.sel !== undefined && (opts.sel === p.i || (opts.sel === "core" && p.t === "core"))) sp.classList.add("sel");
+    if (opts.enter === p.i) sp.classList.add("enter");
+    else if (opts.changed && p.t === "cite") sp.classList.add("chg");
+    el.append(sp);
+  });
+}
 function drawSentence(el, sent, parts, opts = {}) {
+  if (sent.ev) { drawEvidence(el, parts, opts); return; }
   el.textContent = "";
   const done = {};
   parts.forEach(p => {
@@ -889,8 +1175,13 @@ function drawSentence(el, sent, parts, opts = {}) {
 
 function reserveHeight() {
   const sent = cur();
-  drawSentence($("measure"), sent, compose(sent, new Set(optional(sent)), {}, false), { sv: state.sv });
-  $("sentence").style.minHeight = $("measure").offsetHeight + "px";
+  const all = new Set(optional(sent));
+  let h = 0;
+  (sent.ev ? LEADS.map(l => ({ [evIndex(sent, "spk")]: l[0] })) : [{}]).forEach(o => {
+    drawSentence($("measure"), sent, compose(sent, all, o, false), { sv: state.sv });
+    h = Math.max(h, $("measure").offsetHeight);
+  });
+  $("sentence").style.minHeight = h + "px";
   $("measure").textContent = "";
 }
 
@@ -913,19 +1204,26 @@ function render(enter) {
   $("spot-panel").hidden = v !== "spot";
   $("goal").hidden = v !== "target";
   $("write-panel").hidden = v !== "write";
-  $("picker").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.si));
+  $("picker").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === at()));
+  $("kind-sent").setAttribute("aria-pressed", !evid());
+  $("kind-evid").setAttribute("aria-pressed", evid());
+  $("btn-strip").textContent = evid() ? "Quotation only" : "Strip to core";
 
   if (build) {
     const w = work(), on = new Set(w.on);
-    drawSentence($("sentence"), sent, compose(sent, on, w.opt, errs()), { interactive: true, sel: state.sel, enter, sv: state.sv });
+    // Point out the citation when adding or removing context rewrites it.
+    const cite = sent.ev && evHas(sent, on, "cite") ? state.ei + evCite(sent, on, null) : "";
+    const changed = cite && state.lastCite && cite !== state.lastCite && parseInt(cite, 10) === parseInt(state.lastCite, 10);
+    state.lastCite = cite;
+    drawSentence($("sentence"), sent, compose(sent, on, w.opt, errs()), { interactive: true, sel: state.sel, enter, sv: state.sv, changed });
     const [type, why, bad] = classify(sent, on, w.opt, errs());
     const words = plain(sent, on, w.opt, errs()).split(/\s+/).filter(x => /\w/.test(x)).length;
     const ct = document.createElement("span"); ct.className = "count"; ct.textContent = words + " words";
     const sv = document.createElement("button"); sv.className = "svbtn"; sv.id = "btn-sv"; sv.textContent = "Subject + verb";
     sv.setAttribute("aria-pressed", state.sv);
     sv.addEventListener("click", () => { state.sv = !state.sv; reserveHeight(); render(); });
-    statusLine(type, why, bad, [ct, sv]);
-    $("tray-title").textContent = "Tap a part to add it. Tap again to take it out. Dashed boxes have choices.";
+    statusLine(type, why, bad, sent.ev ? [ct] : [ct, sv]);
+    $("tray-title").textContent = sent.ev ? "Tap to add context before the quotation and a citation after it. Tap again to take it out." : "Tap a part to add it. Tap again to take it out. Dashed boxes have choices.";
     renderChips(sent, on, w.opt);
     renderCard(sent, on, w.opt);
   } else if (v === "spot") renderSpot(sent);
@@ -950,13 +1248,16 @@ function renderChips(sent, on, opt) {
     if (!c) { box.append(b); return; }
     const grp = document.createElement("div"); grp.className = "group";
     const os = document.createElement("div"); os.className = "opts"; os.setAttribute("role", "group");
-    os.setAttribute("aria-label", g.t === "ic" ? "Join with" : g.t === "par" ? "Punctuation" : "Position");
+    os.setAttribute("aria-label", g.t === "ic" ? "Join with" : g.t === "spk" ? "Lead-in" : g.t === "par" || g.t === "cite" ? "Punctuation" : "Position");
     const now = choice(sent, opt, i, e);
     c.forEach(([key, text]) => {
       const ob = document.createElement("button");
       ob.id = "opt-" + i + "-" + key;
       ob.textContent = text;
       if (text.charAt(0) === "✗") ob.className = "bad";
+      if (g.t === "cite" && key === "period") ob.textContent = "✗ period first";
+      if (g.t === "cite" && key === "p" && sent.play) ob.textContent = "✗ act, scene";
+      if (g.t === "cite" && key === "name") ob.textContent = evNamed(sent, on) ? "✗ repeats name" : "✗ extra comma";
       ob.setAttribute("aria-pressed", on.has(i) && now === key);
       ob.addEventListener("click", () => choose(i, key));
       os.append(ob);
@@ -966,6 +1267,39 @@ function renderChips(sent, on, opt) {
   });
 }
 
+const bare = x => x.replace(/[{}]/g, "").replace(/,(”?)$/, "$1");
+function evRows(ex, g, on, opt, c, rows) {
+  const T = TYPES[g.t];
+  if (g.t === "spk") {
+    const v = ex.ver[c], flow = isFlow(c);
+    rows.push(["Text", null, ex.spk], ["What it is", T.what], ["Punctuation", LEAD_RULE[c]], ["Effect", LEAD_EFFECT[c]]);
+    if (flow) rows.push(["Check it", "Read the sentence aloud. If a listener can't tell where the quotation starts, it flows."]);
+    if (v.q) rows.push(["Shortened", "Only the words you need are quoted, starting where they fit your grammar. The full line is “" + evLine(ex) + "”"]);
+    else rows.push(["Try it", "Switch to a flow quote and watch the quotation shrink to fit your sentence."]);
+    return;
+  }
+  if (g.t === "cite") {
+    const named = evNamed(ex, on), text = evCite(ex, on, c), lead = evHas(ex, on, "spk") ? choice(ex, opt, evIndex(ex, "spk"), errs()) : null;
+    const e = evError(ex, on, c, lead), asks = /[?!]$/.test(ex.full) && !(lead && ex.ver[lead].q);
+    rows.push(["Text", text ? null : "Nothing to show. No parentheses are needed.", text || undefined], ["What it is", T.what]);
+    if (e && on.has(evIndex(ex, "cite"))) { rows.push(["Problem", e[0] + ". " + e[1]], ["Fix", e[2]]); return; }
+    if (!ex.pg) {
+      rows.push(["Here", named ? "Your sentence already names " + ex.name + ", and a web page has no page numbers. Nothing is left to put in parentheses." : "A web page has no page numbers, so only the author's name goes in the parentheses. Add the speaker and watch what happens."]);
+      return;
+    }
+    const num = ex.play ? "act, scene, and line numbers" : "page number";
+    rows.push(["Here", named ? "Your sentence already names " + ex.name + ", so the parentheses hold only the " + num + "."
+      : "Nothing in your sentence names " + ex.name + ", so the parentheses do. Add the " + (ex.fiction ? "source" : "speaker") + " and watch the name drop out."]);
+    rows.push(["Punctuation", asks ? "The question mark belongs to the quotation, so it stays inside the quotation marks. Your sentence still ends with a period after the parentheses."
+      : "The period moves. Without a citation it sits inside the quotation marks. With one, it comes after the parentheses."]);
+    rows.push([ex.play ? "Numbers" : "Page number", ex.play ? "A play uses act.scene.line instead of a page. Line numbers vary, so check your own copy." : ex.pg + " is a sample. Use the page from your own copy."]);
+    return;
+  }
+  const v = evHas(ex, on, "spk") ? ex.ver[choice(ex, opt, evIndex(ex, "spk"), errs())] : null;
+  rows.push(["Text", null, bare(g.t === "to" && v ? v.to : g.x)], ["What it is", T.what], ["Here", g.note]);
+  if (T.punct) rows.push(["Punctuation", T.punct]);
+  if (g.t === "src" && ex.fiction) rows.push(["Watch the citation", "This names the author, so the citation no longer needs to."]);
+}
 function renderCard(sent, on, opt) {
   const card = $("card");
   card.textContent = "";
@@ -973,7 +1307,13 @@ function renderCard(sent, on, opt) {
   const top = document.createElement("div"); top.className = "top";
   const h = document.createElement("h3");
   top.append(h);
-  if (state.sel === "core" || state.sel === undefined) {
+  if (sent.ev && (state.sel === "core" || state.sel === undefined)) {
+    card.className = "card";
+    h.textContent = "The quotation";
+    rows.push(["Text", null, evLine(sent)], ["From", sent.work + "."],
+      ["What it is", "The author's exact words, copied letter for letter."],
+      ["Why it needs help", "By itself this is a dropped quote. Readers don't know who is speaking, what is going on, or where to find it."]);
+  } else if (state.sel === "core" || state.sel === undefined) {
     card.className = "card";
     h.textContent = "The core (independent clause 1)";
     rows.push(["Text", null, sent.core],
@@ -988,11 +1328,13 @@ function renderCard(sent, on, opt) {
       btn.textContent = "Reveal";
       btn.addEventListener("click", () => { state.pending = null; addPart(state.sel); render(state.sel); });
       top.append(btn);
-      rows.push(["Text", null, g.x], ["Predict", "Where does this go in the sentence? What punctuation will it need?"]);
+      rows.push(["Text", null, g.t === "cite" ? evCite(sent, on, null) || "(" + sent.name + ")" : bare(g.x)], ["Predict", "Where does this go in the sentence? What punctuation will it need?"]);
     } else {
       btn.textContent = on.has(state.sel) ? "Take it out" : "Add it";
       btn.addEventListener("click", () => toggle(state.sel));
       top.append(btn);
+      if (sent.ev) evRows(sent, g, on, opt, c, rows);
+      else {
       rows.push(["Text", null, g.x], ["What it is", T.what], ["Here", g.note]);
       const e = c === "splice" || c === "runon" ? c : c === "wrong" ? "misplaced" : null;
       if (e) {
@@ -1010,6 +1352,7 @@ function renderCard(sent, on, opt) {
         if (punct) rows.push(["Punctuation", punct]);
         if (effect) rows.push(["Effect", effect]);
       }
+      }
     }
   }
   card.append(top);
@@ -1017,7 +1360,8 @@ function renderCard(sent, on, opt) {
   rows.forEach(([k, v, quote]) => {
     const dt = document.createElement("dt"); dt.textContent = k;
     const dd = document.createElement("dd");
-    if (quote) { const q = document.createElement("q"); q.textContent = quote; dd.append(q); } else dd.textContent = v;
+    if (quote) { const q = document.createElement("q"); if (sent.ev) { setMark(q, quote); if (/^[“(]/.test(quote)) q.style.quotes = "none"; } else q.textContent = quote; dd.append(q); }
+    else if (sent.ev) setMark(dd, v); else dd.textContent = v;
     dl.append(dt, dd);
   });
   card.append(dl);
@@ -1040,8 +1384,8 @@ function toggle(i) {
     w.on = w.on.filter(j => j !== i && !(g.key && sent.segs[j].req === g.key));
     render();
   };
-  const sp = $("sentence").querySelector('[data-i="' + i + '"]');
-  if (sp && !reduce) { sp.classList.add("leave"); setTimeout(finish, 200); } else finish();
+  const sps = $("sentence").querySelectorAll('[data-i="' + i + '"]');
+  if (sps.length && !reduce) { sps.forEach(sp => sp.classList.add("leave")); setTimeout(finish, 200); } else finish();
 }
 function choose(i, key) {
   work().opt[i] = key;
@@ -1052,19 +1396,22 @@ function choose(i, key) {
 
 /* Practice: spot the part */
 function startSpot() {
-  state.spot = { queue: [...shuffle(optional(cur())), "core"], found: [], fb: "", ok: true };
+  const sent = cur();
+  state.spot = { queue: [...shuffle(optional(sent).filter(i => !sent.segs[i].nopage)), "core"], found: [], fb: "", ok: true };
 }
+const EV_ASK = { src: "Tap the words that name the source.", sit: "Tap the situation.", spk: "Tap the speaker, or the words that lead into the quotation.", to: "Tap the listener.", cred: "Tap the words that tell us why to trust the speaker.", cite: "Tap the citation." };
 function renderSpot(sent) {
   if (!state.spot) startSpot();
   const sp = state.spot, found = new Set(sp.found), all = new Set(optional(sent));
-  drawSentence($("sentence"), sent, compose(sent, all, state.w[state.si].opt, false), {
+  drawSentence($("sentence"), sent, compose(sent, all, base().opt, false), {
     interactive: true,
     blind: p => p.t === "core" ? found.has("core") : found.has(p.i)
   });
   statusLine("", "The colors are hidden. Tap the words that match the prompt.");
-  const target = sp.queue[0], total = optional(sent).length + 1, done = target === undefined;
+  const target = sp.queue[0], total = sp.queue.length + sp.found.length, done = target === undefined;
   let ask;
   if (done) ask = "You found all " + total + " parts.";
+  else if (sent.ev) ask = target === "core" ? "Last one. Tap the quotation itself." : EV_ASK[sent.segs[target].t];
   else if (target === "core") ask = "Last one. Tap the core of the sentence.";
   else if (sent.segs[target].t === "ic") ask = "Tap an independent clause that was added to the core.";
   else ask = "Tap the " + TYPES[sent.segs[target].t].name.toLowerCase() + ".";
@@ -1086,7 +1433,7 @@ function spotTap(i, el) {
     const id = target === "core" ? "core" : i;
     sp.queue.splice(sp.queue.indexOf(id), 1);
     sp.found.push(id);
-    sp.fb = target === "core" ? "Yes. " + sent.core + " Everything else hangs on it." : "Yes. " + (g.note || "");
+    sp.fb = target === "core" ? (sent.ev ? "Yes. These are the author's exact words." : "Yes. " + sent.core + " Everything else hangs on it.") : "Yes. " + (g.note || "");
     sp.ok = true;
     render();
   } else {
@@ -1100,7 +1447,8 @@ function spotTap(i, el) {
 /* Practice: build to a target */
 function newTarget() {
   const sent = cur(), ids = shuffle(optional(sent));
-  const on = ids.slice(0, Math.min(ids.length, 3 + Math.floor(Math.random() * 3)));
+  const on = sent.ev ? ids.filter(i => ["spk", "cite"].includes(sent.segs[i].t) && !sent.segs[i].nopage).concat(ids.filter(i => ["src", "sit", "to", "cred"].includes(sent.segs[i].t)).slice(0, 1 + Math.floor(Math.random() * 3)))
+    : ids.slice(0, Math.min(ids.length, 3 + Math.floor(Math.random() * 3)));
   on.slice().forEach(i => { const g = sent.segs[i]; if (g.req) { const r = sent.segs.findIndex(x => x.key === g.req); if (!on.includes(r)) on.push(r); } });
   const opt = {};
   on.forEach(i => { const c = choices(sent.segs[i], false); if (c) opt[i] = c[Math.floor(Math.random() * c.length)][0]; });
@@ -1110,35 +1458,50 @@ function renderTarget(sent, enter) {
   if (!state.tg) newTarget();
   const { goal, w } = state.tg, on = new Set(w.on);
   drawSentence($("sentence"), sent, compose(sent, on, w.opt, false), { interactive: false, enter });
-  $("goal-text").textContent = plain(sent, new Set(goal.on), goal.opt, false);
+  if (sent.ev) setMark($("goal-text"), evMark(evCompose(sent, new Set(goal.on), goal.opt, false)));
+  else $("goal-text").textContent = plain(sent, new Set(goal.on), goal.opt, false);
   const n = distance(sent, goal, w);
   $("goal-left").textContent = n === 0 ? "Matched. You built it." : n === 1 ? "1 change to go" : n + " changes to go";
   $("goal-left").className = "left" + (n === 0 ? " done" : "");
-  statusLine("", "Start from the core and build the target. Check the order and the punctuation.");
-  $("tray-title").textContent = "Add parts and pick positions and joiners until your sentence matches the target.";
+  statusLine("", sent.ev ? "Start from the quotation and build the target. Check the lead-in and the citation." : "Start from the core and build the target. Check the order and the punctuation.");
+  $("tray-title").textContent = sent.ev ? "Add context, pick a lead-in, and cite it until yours matches the target." : "Add parts and pick positions and joiners until your sentence matches the target.";
   renderChips(sent, on, w.opt);
 }
 
 /* Practice: your turn */
 function renderWrite(sent) {
-  const w = state.w[state.si], on = new Set(w.on), wr = state.write;
+  const w = base(), on = new Set(w.on), wr = state.write, tkey = sent.ev ? "etext" : "text", ck = (sent.ev ? "e" : "") + at() + "-";
   drawSentence($("sentence"), sent, compose(sent, on, w.opt, false), {});
-  statusLine("Model", on.size ? "This is the sentence you built. Use it as your pattern." : "Go to Build and add some parts to this sentence first. Then come back.");
-  $("newcore").textContent = NEW_CORES[wr.core % NEW_CORES.length];
-  $("write-note").textContent = on.size ? "Grow this core with the same parts as the model. Check each one off as you use it." : "";
+  statusLine("Model", on.size ? "This is the sentence you built. Use it as your pattern." : sent.ev ? "Go to Build and add some context to this quotation first. Then come back." : "Go to Build and add some parts to this sentence first. Then come back.");
+  $("write-eyebrow").textContent = sent.ev ? "Your new quotation" : "Your new core";
+  $("btn-core").textContent = sent.ev ? "Different quotation" : "Different core";
+  $("write-facts").hidden = !sent.ev;
+  if (sent.ev) {
+    const nx = EVID[(state.ei + 1 + wr.core % (EVID.length - 1)) % EVID.length], dl = $("write-facts");
+    $("newcore").textContent = "“" + evLine(nx) + "”";
+    dl.textContent = "";
+    [["From", nx.work], ["Speaker", nx.spk], nx.to ? ["Listener", nx.to[0]] : ["Credibility", bare(nx.cred[0])], ["Situation", bare(nx.sit[0])],
+      [nx.play ? "Act, scene, lines" : "Page", nx.pg ? nx.pg + (nx.play ? "" : " (sample)") : "none (website)"]].forEach(([k, v]) => {
+      const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; setMark(dd, v); dl.append(dt, dd);
+    });
+    $("write-note").textContent = on.size ? "Introduce and cite this quotation with the same parts as the model. When you finish, compare yours with number " + (EVID.indexOf(nx) + 1) + " in Build." : "";
+  } else {
+    $("newcore").textContent = NEW_CORES[wr.core % NEW_CORES.length];
+    $("write-note").textContent = on.size ? "Grow this core with the same parts as the model. Check each one off as you use it." : "";
+  }
   const ul = $("write-parts");
   ul.textContent = "";
   optional(sent).filter(i => on.has(i)).forEach(i => {
     const g = sent.segs[i], li = document.createElement("li"), lab = document.createElement("label"), cb = document.createElement("input");
     li.className = "t-" + g.t;
-    cb.type = "checkbox"; cb.id = "wr-" + i; cb.checked = !!wr.checks[state.si + "-" + i];
-    cb.addEventListener("change", () => { wr.checks[state.si + "-" + i] = cb.checked; });
+    cb.type = "checkbox"; cb.id = "wr-" + i; cb.checked = !!wr.checks[ck + i];
+    cb.addEventListener("change", () => { wr.checks[ck + i] = cb.checked; });
     lab.htmlFor = cb.id;
     const dot = document.createElement("span"); dot.className = "dot";
     lab.append(cb, dot, TYPES[g.t].name);
     li.append(lab); ul.append(li);
   });
-  if ($("write-text").value !== wr.text) $("write-text").value = wr.text;
+  if ($("write-text").value !== (wr[tkey] || "")) $("write-text").value = wr[tkey] || "";
   $("copy-msg").textContent = "";
 }
 
@@ -1163,17 +1526,18 @@ $("btn-all").addEventListener("click", () => { work().on = optional(cur()); stat
 $("btn-show").addEventListener("click", () => {
   const sp = state.spot, sent = cur(), t = sp.queue.shift();
   sp.found.push(t);
-  sp.fb = t === "core" ? "The core is: " + sent.core : "Here it is: " + sent.segs[t].x + ".";
+  if (sent.ev) sp.fb = t === "core" ? "The quotation is everything inside the quotation marks." : "Here it is, in color. " + sent.segs[t].note;
+  else sp.fb = t === "core" ? "The core is: " + sent.core : "Here it is: " + sent.segs[t].x + ".";
   sp.ok = true; render();
 });
 $("btn-again").addEventListener("click", () => { state.spot = null; render(); });
-$("btn-next").addEventListener("click", () => pick((state.si + 1) % SENTENCES.length));
+$("btn-next").addEventListener("click", () => pick((at() + 1) % pool().length));
 $("btn-newgoal").addEventListener("click", () => { newTarget(); render(); });
-$("write-text").addEventListener("input", e => { state.write.text = e.target.value; });
+$("write-text").addEventListener("input", e => { state.write[evid() ? "etext" : "text"] = e.target.value; });
 $("btn-core").addEventListener("click", () => { state.write.core++; render(); });
 $("btn-copy").addEventListener("click", () => {
   const done = ok => { $("copy-msg").textContent = ok ? "Copied." : "Copy didn't work here. Select the text and copy it yourself."; };
-  try { navigator.clipboard.writeText(state.write.text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  try { navigator.clipboard.writeText($("write-text").value).then(() => done(true), () => done(false)); } catch (e) { done(false); }
 });
 $("btn-gear").addEventListener("click", () => {
   const open = $("settings").hidden;
@@ -1184,7 +1548,25 @@ $("btn-gear").addEventListener("click", () => {
   $("set-" + k).checked = settings[k];
   $("set-" + k).addEventListener("change", e => { settings[k] = e.target.checked; state.pending = null; saveSettings(); render(); reserveHeight(); });
 });
-function pick(i) { state.si = i; state.sel = "core"; state.pending = null; state.spot = null; state.tg = null; reserveHeight(); render(); }
+function setKind(k) { state.kind = k; buildPicker(); pick(at()); }
+$("kind-sent").addEventListener("click", () => setKind("sent"));
+$("kind-evid").addEventListener("click", () => setKind("evid"));
+function buildPicker() {
+  const box = $("picker");
+  box.textContent = "";
+  let group = "";
+  pool().forEach((s, i) => {
+    if (s.ev && s.kind !== group) { group = s.kind; const l = document.createElement("span"); l.className = "lead"; l.textContent = group; box.append(l); }
+    const b = document.createElement("button"), name = s.ev ? s.work.replace(/\*/g, "") : s.core;
+    b.id = "pick-" + i;
+    b.textContent = i + 1;
+    b.title = name;
+    b.setAttribute("aria-label", (s.ev ? "Quotation " : "Sentence ") + (i + 1) + ": " + name);
+    b.addEventListener("click", () => pick(i));
+    box.append(b);
+  });
+}
+function pick(i) { if (evid()) state.ei = i; else state.si = i; state.lastCite = ""; state.sel = "core"; state.pending = null; state.spot = null; state.tg = null; reserveHeight(); render(); }
 
 let rz;
 window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(reserveHeight, 150); });
@@ -1370,22 +1752,15 @@ function buildBank() {
 }
 
 function start(saved) {
-  state = { si: 0, w: SENTENCES.map(() => ({ on: [], opt: {} })), mode: "build", act: "spot", sel: "core", sv: false, pending: null, spot: null, tg: null, write: { core: 0, text: "", checks: {} } };
+  state = { kind: "sent", si: 0, ei: 0, lastCite: "", w: SENTENCES.map(() => ({ on: [], opt: {} })), ew: EVID.map(() => ({ on: [], opt: {} })), mode: "build", act: "spot", sel: "core", sv: false, pending: null, spot: null, tg: null, write: { core: 0, text: "", checks: {} } };
   if (saved && Array.isArray(saved.w) && saved.w.length === SENTENCES.length) {
     state.si = Math.min(saved.si | 0, SENTENCES.length - 1); state.w = saved.w; state.sv = !!saved.sv;
     state.mode = saved.mode === "practice" ? "practice" : "build";
     if (["spot", "target", "write"].includes(saved.act)) state.act = saved.act;
     if (saved.write) state.write = saved.write;
+    if (Array.isArray(saved.ew) && saved.ew.length === EVID.length) { state.ew = saved.ew; state.ei = Math.min(saved.ei | 0, EVID.length - 1); if (saved.kind === "evid") state.kind = "evid"; }
   }
-  SENTENCES.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.id = "pick-" + i;
-    b.textContent = i + 1;
-    b.title = s.core;
-    b.setAttribute("aria-label", "Sentence " + (i + 1) + ": " + s.core);
-    b.addEventListener("click", () => pick(i));
-    $("picker").append(b);
-  });
+  buildPicker();
   document.body.classList.toggle("present", settings.present);
   buildBank();
   tSet(timer.base);
@@ -1399,7 +1774,7 @@ function start(saved) {
   render();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveHeight);
 }
-window.claude?.hot?.snapshot?.(() => ({ si: state.si, w: state.w, mode: state.mode, act: state.act, sv: state.sv, write: state.write }));
+window.claude?.hot?.snapshot?.(() => ({ kind: state.kind, ei: state.ei, ew: state.ew, si: state.si, w: state.w, mode: state.mode, act: state.act, sv: state.sv, write: state.write }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
 </script>
 </body>
