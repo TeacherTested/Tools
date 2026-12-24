@@ -182,6 +182,7 @@ svg.cov{flex:none;image-rendering:pixelated;display:block}
 @media (max-width:520px){.bookhd h1{font-size:17px}.bk .bt{font-size:12px}}
 .hud .sm{display:none}
 @media (max-width:520px){.hud .big{display:none}.hud .sm{display:inline}}
+.sent.own .tw{border:2px solid #b9c3cf;padding:9px 11px;margin:0 0 8px}.sent.own .tw.sel,.sent.own .tw.right{border-style:solid}
 </style>
 </head>
 <body>
@@ -353,7 +354,7 @@ var SKILLS={
 // -------------------------------------------
 var KEY="book-quest-v1";
 var LN=["NEW","STARTED","FINISHED"],LC=["#566c86","#41a6f6","#ffcd75"],LT=["#94b0c2","#73eff7","#ffcd75"];
-var DEFQ={or:"Put the events in order. Use the arrows to move one up or down.",sn:"Tap the part of the passage that answers the question.",ev:"Read the passage. Answer Part A, then do Part B."};
+var DEFQ={or:"Put the events in order. Use the arrows to move one up or down.",sn:"Tap the part of the passage that answers the question.",ev:"Read the passage. Answer Part A, then do Part B.",own:"Look at these four details from the chapter. Answer Part A, then do Part B."}; // own: for books that can't be quoted
 var $=function(id){return document.getElementById(id)};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null){if(typeof text==="string"&&text.indexOf("<i>")>=0){e.textContent=text;e.innerHTML=e.innerHTML.replace(/&lt;i&gt;/g,"<i>").replace(/&lt;\/i&gt;/g,"</i>")}else e.textContent=text}return e}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -366,7 +367,7 @@ var LIST=[],BK={},CH={},LOCK=null,HERE=null; // LOCK: the page was opened from o
 window.SHELF=function(l){LIST=l};
 window.BOOK=function(b){
   BK[b.id]=b;b.keys=[];
-  b.parts.forEach(function(p){p.k=p.ch.filter(function(n){return b.ch[n]}).map(function(n){var k=b.id+"-"+n;CH[k]=b.ch[n];CH[k].b=b.id;CH[k].num=n;b.keys.push(k);return k})});
+  b.parts.forEach(function(p){p.k=p.ch.filter(function(n){return b.ch[n]}).map(function(n){var k=b.id+"-"+n;CH[k]=b.ch[n];CH[k].b=b.id;CH[k].own=b.own;CH[k].num=n;b.keys.push(k);return k})});
 };
 function load(src,ok,no){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}
 function listed(id){return LIST.filter(function(b){return b.id===id})[0]}
@@ -501,7 +502,7 @@ function hasAnswer(){
   return Object.keys(cur.sel).length>0;
 }
 function passage(cls){
-  var pv=el("div",cls);
+  var pv=el("div",cls+(CH[cur.k].own?" lines own":""));
   cur.parts.forEach(function(p,i){
     var w=el("span","tw"+tapCls(i,p),p.w);w.setAttribute("role","button");
     w.onclick=function(){if(cur.done||cur.out[i])return;cur.pick=i;draw()};pv.append(w);
@@ -511,7 +512,7 @@ function passage(cls){
 }
 function draw(){
   var it=cur.it,st=$("stage");hud();st.innerHTML="";
-  st.append(el("div","prompt",it.t==="ev"?DEFQ.ev:(it.q||DEFQ[it.t])));
+  st.append(el("div","prompt",it.t==="ev"?(CH[cur.k].own?DEFQ.own:DEFQ.ev):(it.q||DEFQ[it.t])));
   if(it.t==="or"){
     var ol=el("div");
     cur.ord.forEach(function(idx,pos){
