@@ -180,6 +180,8 @@ svg.cov{flex:none;image-rendering:pixelated;display:block}
 @media (max-width:759px){.sumc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.s-tb table{font-size:.9em}}
 @media (max-width:520px){.bookhd h1{font-size:17px}.bk .bt{font-size:12px}}
+.hud .sm{display:none}
+@media (max-width:520px){.hud .big{display:none}.hud .sm{display:inline}}
 </style>
 </head>
 <body>
@@ -489,7 +491,7 @@ function next(){
 }
 function hud(){
   var A=ses.as,left=ses.queue.length,k=cur.k,q=A?A.c[k]:S.c[k]&&S.c[k].q,L=A?(clear(q)>=CH[k].q.length?2:1):lvl(k)||1;
-  $("hTitle").textContent=ses.name+"  \u2022  "+(left?count(left,"QUESTION","QUESTIONS")+" LEFT":"LAST ONE DONE");
+  var ti=$("hTitle");ti.innerHTML="";ti.append(el("span","big",ses.name+"  \u2022  "+(left?count(left,"QUESTION","QUESTIONS")+" LEFT":"LAST ONE DONE")),el("span","sm",left?left+" LEFT":"LAST ONE"));
   $("hStreak").textContent=ses.streak;$("hXp").textContent=ses.xp;
   $("hGem").innerHTML=gem(L,32);$("hSkill").textContent=CH[k].n.toUpperCase();$("hPips").innerHTML=pips(k,q);
   $("hStd").textContent="Skill: "+SKILLS[cur.it.sk][0]+(cur.back?"  \u2022  Back for another try":"");
