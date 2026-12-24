@@ -3611,8 +3611,10 @@ $("toProg").onclick=progress;$("dProg").onclick=progress;$("dHome").onclick=home
 $("quit").onclick=function(){if(ses.as){finish(false);return}if(ses.n===0&&!(cur&&cur.missed)){ses=null;cur=null;home()}else finish(false)};
 $("pReset").onclick=function(){var b=$("pReset");if(b.dataset.arm){S={m:{},days:{},r:{},g:{},a:{}};save();progress()}else{b.dataset.arm=1;b.textContent="TAP AGAIN TO ERASE ALL PROGRESS"}};
 window.__gq={S:function(){return S},cur:function(){return cur},ses:function(){return ses}};
+// ?practice=rinf opens one skill to practice. Book Quest links here when a student misses a question.
+var PR=(new URLSearchParams(location.search).get("practice")||"").toLowerCase();
 ASG=readLink(location.search);
-if(ASG&&!ASG.bad)asgScreen();else{home();if(ASG)toast("THIS LINK DOESN'T MATCH ANY SKILLS. ASK YOUR TEACHER FOR A NEW ONE.");ASG=null}
+if(ASG&&!ASG.bad)asgScreen();else if(!ASG&&Object.prototype.hasOwnProperty.call(SK,PR)){home();start(SK[PR].n,[PR],{kind:"skill"})}else{home();if(ASG)toast("THIS LINK DOESN'T MATCH ANY SKILLS. ASK YOUR TEACHER FOR A NEW ONE.");ASG=null}
 })();
 </script>
 </body>
