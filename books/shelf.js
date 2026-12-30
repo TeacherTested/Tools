@@ -8,5 +8,6 @@
 // c is the color of the cover.
 SHELF([
   {id:"pp", file:"pride_and_prejudice.js", t:"Pride and Prejudice", a:"Jane Austen", c:"#b13e53"},
-  {id:"cr", file:"catcher_in_the_rye.js", t:"The Catcher in the Rye", a:"J. D. Salinger", c:"#257179"}
+  {id:"cr", file:"catcher_in_the_rye.js", t:"The Catcher in the Rye", a:"J. D. Salinger", c:"#257179"},
+  {id:"mm", file:"of_mice_and_men.js", t:"Of Mice and Men", a:"John Steinbeck", c:"#8a4f2a"}
 ]);
