@@ -235,7 +235,7 @@ svg.cov{flex:none;image-rendering:pixelated;display:block}
   <div class="card"><h2>3. TITLE (OPTIONAL)</h2><input id="mTitle" type="text" maxlength="70" autocomplete="off" placeholder="Week 1 Reading"></div>
   <div class="card mkout"><h2>4. YOUR LINK</h2><p id="mSum"></p><input id="mLink" type="text" readonly aria-label="Link">
     <div class="row"><button class="btn go" id="mCopy">COPY LINK</button><button class="btn sec" id="mTry">TRY IT</button></div></div>
-  <div class="note">When students finish assigned chapters, they get a one-page summary with a confirmation code. They screenshot it and turn it in, and you check it with the same checker you use for Grammar Quest. No names or scores are sent anywhere. In Canvas, set the link to open in a new tab so progress saves.</div>
+  <div class="note">When students finish assigned chapters, they get a one-page summary with a confirmation code. They screenshot it and turn it in, and you check it with the same checker you use for English Quest. No names or scores are sent anywhere. In Canvas, set the link to open in a new tab so progress saves.</div>
   <div class="row"><button class="btn sec" id="mHome">BACK TO BOOKS</button><button class="btn sec" id="mCheck">CHECK SCREENSHOTS</button></div>
 </div>
 
@@ -643,7 +643,7 @@ function finish(complete){
   var box=$("dSkills"),ms=Object.keys(ses.miss).sort(function(x,y){return ses.miss[y]-ses.miss[x]});box.innerHTML="";
   if(!ms.length)box.append(el("p",null,ses.n?"You didn't miss any on the first try. Nothing to review.":"No questions answered yet."));
   ms.forEach(function(s){
-    var r=el("div","prac"),t=el("span"),a=el("a",null,"Practice in Grammar Quest \u25B6");t.append(el("b",null,SKILLS[s][0]),el("small",null,count(ses.miss[s],"question","questions")+" missed on the first try"));
+    var r=el("div","prac"),t=el("span"),a=el("a",null,"Practice in English Quest \u25B6");t.append(el("b",null,SKILLS[s][0]),el("small",null,count(ses.miss[s],"question","questions")+" missed on the first try"));
     a.href="Grammar_Quest.html?practice="+SKILLS[s][1];a.target="_blank";a.rel="noopener";r.append(t,a);box.append(r);
   });
   var n=$("dNext");n.style.display="";
