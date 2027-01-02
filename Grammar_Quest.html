@@ -3550,7 +3550,7 @@ SBQ("What does this conclusion need most?",[["",AP],["Conclusion","New equipment
 ]};
 })();
 
-PL.push({id:"cwrite",n:"WRITE AND REVISE",d:"Questions like the ones on the test",s:["cfix","cword","cpar","cshort","cessay"]});
+PL.push({id:"cwrite",n:"WRITE AND REVISE",d:"",s:["cfix","cword","cpar","cshort","cessay"]});
 
 // ===== HOME SCREEN SECTIONS =====
 // This is the one place that sets the order of the home screen: each section lists its playlists by id, in order.
@@ -3558,7 +3558,7 @@ PL.push({id:"cwrite",n:"WRITE AND REVISE",d:"Questions like the ones on the test
 // renaming what students see (n), or reordering sections keeps every student's levels. Changing a skill KEY resets it.
 // A playlist that is not listed in any section still appears, in a "MORE PLAYLISTS" section at the bottom.
 const SEC=[
-{n:"CAASPP",d:"Practice that looks like the real test",p:["cwrite"]},
+{n:"CAASPP",d:"",p:["cwrite"]},
 {n:"GRAMMAR QUEST",d:"Conventions: sentences, punctuation, grammar, and editing",p:["cmpd","ccx","tool","gram","edit"]},
 {n:"WRITING & REVISING",d:"Stronger sentences and stronger arguments",p:["rev","arg"]},
 {n:"RESEARCH & CITATION",d:"Judging sources, quoting evidence, and MLA",p:["res","quote","mla"]},
@@ -3737,7 +3737,7 @@ function home(){
 function plCard(pl){
     var gold=pl.s.filter(isGold).length,all=gold===pl.s.length;
     var c=el("div","card"),top=el("div","cardtop"),left=el("div");
-    left.append(el("h2",null,pl.n),el("p",null,pl.d+"  •  "+gold+" of "+pl.s.length+" skills at Gold"));
+    left.append(el("h2",null,pl.n),el("p",null,(pl.d?pl.d+"  •  ":"")+gold+" of "+pl.s.length+" skills at Gold"));
     var b=el("button","btn go",all?"REVIEW":"PLAY"); // REVIEW mixes every skill in the playlist and keeps the Gold
     b.onclick=function(){start(pl.n,pl.s,all?{kind:"review"}:{kind:"list",seq:pl.seq,tiers:pl.tiers})};
     top.append(left,b);c.append(top);
