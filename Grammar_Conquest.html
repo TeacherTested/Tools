@@ -1564,6 +1564,9 @@ function loadBank(){
     while((m=re.exec(html))){if(/const SK\s*=/.test(m[1])){code=m[1];break}}
     if(!code)throw new Error("no question block found");
     var out=new Function(code+"\n;return {SK:SK,PL:PL};")();
+    // Skills marked solo (the CAASPP ones) have passages and traps that this game doesn't show, so they stay out.
+    Object.keys(out.SK).forEach(function(k){if(out.SK[k].solo)delete out.SK[k]});
+    out.PL.forEach(function(p){p.s=p.s.filter(function(k){return out.SK[k]})});out.PL=out.PL.filter(function(p){return p.s.length});
     var items={},total=0;
     Object.keys(out.SK).forEach(function(k){items[k]=out.SK[k].q.map(function(q,i){total++;return {id:k+"_"+i,q:q,tier:tierOf(q)}})});
     BANK={SK:out.SK,PL:out.PL,items:items,total:total};
@@ -2386,8 +2389,8 @@ function skillReportEl(p,o){
     var sk=BANK.SK[nx.k]||{},pn=playlistOf(nx.k);
     n.append(el("b",null,"PRACTICE NEXT: "+skillName(nx.k).toUpperCase()));
     if(me&&sk.rule)n.append(el("p",null,"Remember: "+sk.rule));
-    n.append(el("p",null,(me?"Practice it in Grammar Quest":"In Grammar Quest")+(pn?": "+pn+" playlist.":".")));box.append(n);
-  }else if(strong){n.append(el("b",null,"NICE WORK!"),el("p",null,me?"Every skill you had enough questions on is STRONG. Try a new playlist in Grammar Quest to keep leveling up.":"Every skill with enough questions is STRONG."));box.append(n)}
+    n.append(el("p",null,(me?"Practice it in English Quest":"In English Quest")+(pn?": "+pn+" playlist.":".")));box.append(n);
+  }else if(strong){n.append(el("b",null,"NICE WORK!"),el("p",null,me?"Every skill you had enough questions on is STRONG. Try a new playlist in English Quest to keep leveling up.":"Every skill with enough questions is STRONG."));box.append(n)}
   else if(me){n.append(el("b",null,"KEEP GOING!"),el("p",null,"Answer at least "+MIN+" questions on a skill to see how you're doing on it."));box.append(n)}
   if(me&&ks.some(function(k){return levelEl(k,st[k].h)}))box.append(el("div","sfoot","LEVEL shows how far up the difficulty levels you climbed. Questions get harder after "+SETTINGS.TIER_UP_STREAK+" first-try correct answers in a row."));
   return box;

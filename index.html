@@ -354,6 +354,7 @@
       To give a tool a picture and a one-line description, add it to
       TOOL_INFO below (file name in lower case). Tools that aren't listed
       still appear, with a floppy-disk picture and no description.
+      Add name: 'New Name' to show something other than the file name.
       Pictures to choose from: domino, grading, flag, chest, mystery,
       hourglass, car, die, bricks, tile, quizjack, book, pen, slides, disk.
 
@@ -367,8 +368,8 @@
       'domino_timer.html':      { icon: 'domino',    about: 'A countdown that topples one domino every second.' },
       'grading_sprints.html':   { icon: 'grading',   about: 'Paces you through a stack of papers in timed sprints.' },
       'grammar_conquest.html':  { icon: 'flag',      about: 'Teams answer grammar questions to conquer the map.' },
-      'grammar_quest.html':     { icon: 'chest',     about: 'Grammar practice playlists with XP, streaks and mastery levels.' },
-      'grammar_quest_checker.html': { icon: 'grading', about: 'For teachers: checks summary screenshots from Grammar Quest and Book Quest.' },
+      'grammar_quest.html':     { name: 'English Quest', icon: 'chest', about: 'Grammar, writing, reading and CAASPP practice with XP, streaks and mastery levels.' },
+      'grammar_quest_checker.html': { name: 'English Quest Checker', icon: 'grading', about: 'For teachers: checks summary screenshots from English Quest and Book Quest.' },
       'hangman.html':           { icon: 'mystery',   about: 'Guess the word letter by letter from 20 categories, or use your own.' },
       'pixel_trail_timer.html': { icon: 'hourglass', about: 'A countdown where a pixel hero walks the trail.' },
       'scene_randomizer.html':  { icon: 'die',       about: 'Rolls a scene type, point of view and tense for writing.' },
@@ -494,7 +495,7 @@
       const info = TOOL_INFO[path.toLowerCase()] || TOOL_INFO[file.toLowerCase()] || {};
 
       return {
-        label: name
+        label: info.name || name
           .replace(/_+/g, ' ')
           .replace(/(\S)-+(?=\S)/g, '$1 ')
           .replace(/\s+/g, ' ')
